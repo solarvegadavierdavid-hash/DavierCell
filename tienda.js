@@ -17,11 +17,6 @@
   const API = SUPABASE_URL + '/rest/v1/';
   const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   const peso = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
-  const ICONOS = {
-    todos: 'fa-store', audio: 'fa-headphones', 'cargadores-y-energia': 'fa-plug', cables: 'fa-link',
-    'relojes-inteligentes': 'fa-clock', videojuegos: 'fa-gamepad', 'cuidado-personal': 'fa-scissors',
-    'iluminacion-y-fotografia': 'fa-lightbulb', 'tecnologia-y-accesorios': 'fa-microchip', 'hogar-y-variedades': 'fa-house'
-  };
   const SIN_FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e9eef6"/>' +
     '<rect x="40" y="22" width="40" height="76" rx="7" fill="none" stroke="#9db4d6" stroke-width="4"/>' +
@@ -142,12 +137,9 @@
     pintarTodo();
   }
 
-  function itemCat(slug, nombre, n, activo, esSub, alClic) {
-    const b = el('button', 't-cat' + (activo ? ' activo' : '') + (esSub ? ' sub' : ''));
+  function itemCat(nombre, n, activo, alClic) {
+    const b = el('button', 't-cat' + (activo ? ' activo' : ''));
     b.type = 'button';
-    const i = el('i', 'fas ' + (ICONOS[slug] || 'fa-tag'));
-    i.setAttribute('aria-hidden', 'true');
-    b.appendChild(i);
     b.appendChild(el('span', 'nombre', nombre));
     b.appendChild(el('span', 'n', String(n)));
     b.addEventListener('click', alClic);
@@ -157,17 +149,11 @@
   function pintarLateral() {
     const nav = $('t-cats');
     nav.innerHTML = '';
-    nav.appendChild(itemCat('todos', 'Todos', estado.productos.length, estado.cat === null, false, function () { seleccionar(null, null); }));
+    nav.appendChild(itemCat('Todos', estado.productos.length, estado.cat === null, function () { seleccionar(null, null); }));
     padres().forEach(function (c) {
       const n = contar(familia(c.id));
       if (!n) return;
-      nav.appendChild(itemCat(c.slug, c.nombre, n, estado.cat === c.id && estado.sub === null, false, function () { seleccionar(c.id, null); }));
-      if (estado.cat === c.id) {
-        hijos(c.id).forEach(function (h) {
-          const k = contar([h.id]);
-          if (k) nav.appendChild(itemCat(h.slug, h.nombre, k, estado.sub === h.id, true, function () { seleccionar(c.id, h.id); }));
-        });
-      }
+      nav.appendChild(itemCat(c.nombre, n, estado.cat === c.id, function () { seleccionar(c.id, null); }));
     });
   }
 
@@ -179,13 +165,6 @@
   }
 
   function pintarChips() {
-    const cont = $('t-chips');
-    cont.innerHTML = '';
-    cont.appendChild(chip('Todos (' + estado.productos.length + ')', estado.cat === null, function () { seleccionar(null, null); }));
-    padres().forEach(function (c) {
-      const n = contar(familia(c.id));
-      if (n) cont.appendChild(chip(c.nombre + ' (' + n + ')', estado.cat === c.id, function () { seleccionar(c.id, null); }));
-    });
     const sub = $('t-subchips');
     sub.innerHTML = '';
     if (estado.cat === null || !hijos(estado.cat).length) return;

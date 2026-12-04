@@ -14,13 +14,9 @@ nav#nav-menu a.btn-contactar{background:linear-gradient(90deg,var(--blue),var(--
 /* Hero */
 #inicio{max-width:100%;padding:0 0 35px}
 .hero-nuevo{position:relative;overflow:hidden;padding:48px 20px 40px}
-.hero-nuevo canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.45;z-index:0}
 .hero-nuevo-grid{position:relative;z-index:2;display:grid;grid-template-columns:1fr;gap:28px;max-width:1200px;margin:0 auto}
-
 .hero-texto h1{font-size:clamp(2.1rem,5.5vw,3.7rem);font-weight:800;line-height:1.1;margin:14px 0 18px;color:#fff;letter-spacing:-1px}
-
 .hero-desc{color:var(--txt);font-size:1rem;line-height:1.6;max-width:460px;margin-bottom:18px}
-
 .hero-botones{display:flex;flex-wrap:wrap;gap:14px}
 .btn-primario,.btn-secundario{padding:13px 26px;border-radius:30px;font-weight:700;font-size:.9rem;text-decoration:none;display:inline-flex;align-items:center;gap:8px;transition:transform .2s}
 .btn-primario{background:linear-gradient(90deg,var(--blue),var(--cyan));color:#04122b}
@@ -31,7 +27,6 @@ nav#nav-menu a.btn-contactar{background:linear-gradient(90deg,var(--blue),var(--
 .hero-stats{display:grid;grid-template-columns:1fr;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px}
 .hero-stat{display:flex;align-items:center;gap:14px}
 .hero-stat i{width:44px;height:44px;border-radius:50%;background:rgba(25,200,255,.12);color:var(--cyan);display:flex;align-items:center;justify-content:center;font-size:1.15rem;flex-shrink:0}
-.hero-stat strong{display:block;font-size:.95rem;color:#fff}
 .hero-stat span{font-size:.8rem;color:var(--muted)}
 @media(min-width:900px){
   .hero-nuevo{padding:70px 40px 50px}
@@ -42,13 +37,7 @@ nav#nav-menu a.btn-contactar{background:linear-gradient(90deg,var(--blue),var(--
 html{scroll-behavior:smooth}
 #servicios,#tecnico,#pqrs,#calificaciones{max-width:100%!important;padding:0!important}
 
-.sm{padding:10px 22px!important;font-size:.82rem!important}
-.tel{position:absolute;width:200px;height:400px;filter:drop-shadow(0 0 28px rgba(25,200,255,.45))}
-
 /* Especialistas */
-
-.marcas{display:flex;flex-wrap:wrap;justify-content:space-around;gap:16px 26px;margin-top:28px;color:#cfe0ff;font-weight:700;font-size:1.05rem;letter-spacing:1px}
-.marcas i{font-size:1.7rem}
 
 /* Servicios */
 
@@ -62,14 +51,11 @@ html{scroll-behavior:smooth}
 .cond-der{display:flex;gap:30px;align-items:center;justify-content:center;flex-wrap:wrap}
 
 /* FAQ + PQRS */
-
 #pqrs h2{text-align:left;color:#fff;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:10px 0 12px;padding:0}
-
 #lista-faq{grid-template-columns:1fr!important;margin-top:18px}
 .faq-item{background:rgba(9,28,62,.6)!important;border:1px solid var(--line)!important;border-radius:8px}
 .faq-pregunta{font-size:.85rem;font-weight:500}
 .faq-mas{color:var(--cyan);font-size:1.3rem;line-height:1}
-
 .pqrs-form{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px;display:flex;flex-direction:column;gap:14px;margin:0}
 .pqrs-form input,.pqrs-form select,.pqrs-form textarea{background:rgba(5,13,31,.8);border:1px solid var(--line);border-radius:8px;padding:12px 14px;color:#fff;font-size:.85rem;width:100%;box-shadow:none;font-family:inherit}
 .pqrs-form textarea{height:110px;resize:none}
@@ -152,7 +138,6 @@ footer .logo-footer{
 .cal-slide {
   transition: opacity 0.4s ease, transform 0.4s ease;
 }
-
 @media (prefers-reduced-motion: reduce) {
   .cal-slide { transition: none; }
 }
@@ -190,8 +175,6 @@ footer .logo-footer{
 .t-form .form-aceptacion-grid { grid-template-columns: 1fr; gap: 22px 36px; text-align: left; margin-top: 0; }
 @media (min-width: 900px) { .t-form .form-aceptacion-grid { grid-template-columns: 1fr 1fr; } }
 .t-form .campo-aceptacion > label { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; color: #fff; font-weight: 600; font-size: .95rem; }
-.t-form .campo-aceptacion > label i { width: 22px; text-align: center; color: #19c8ff; font-size: 1.15rem; }
-.t-form .campo-aceptacion > label .fa-whatsapp { color: #25d366; }
 .t-form .entrada { position: relative; }
 .t-form .entrada > i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #6f8fb8; font-size: 1.3rem; pointer-events: none; }
 .aceptacion-terminos-bloque.t-form .entrada input { width: 100%; height: 62px; padding: 0 20px 0 62px; background: rgba(2,12,36,.85); color: #fff; font: inherit; font-size: 1rem;
@@ -216,12 +199,9 @@ footer .logo-footer{
 /* PRIVACIDAD: sus estilos estan en privacidad.css */
 
 /* PQRS FORMULARIO */
-
-.pqrs-form select:invalid { color: var(--muted); }
 .pqrs-form input::placeholder, .pqrs-form textarea::placeholder { color: var(--muted); opacity: .85; }
 
 /* PQRS ADJUNTOS */
-
 .pqrs-form input[type="file"] { padding: 8px 10px; cursor: pointer; }
 .pqrs-legal { display: grid; gap: 10px; margin-top: 2px; }
 .pqrs-legal .nota-datos { margin: 0; color: #b9cdee; font-size: .8rem; line-height: 1.5; }

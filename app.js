@@ -91,9 +91,6 @@ function mostrarSeccion(idSeccion) {
     if (enlace.dataset.seccion === idSeccion) { enlace.classList.add('activo'); }
   });
 
-  if (idSeccion === 'inicio') iniciarCircuitosEn('circuitos-canvas-inicio');
-  if (idSeccion === 'condiciones') iniciarCircuitosEn('circuitos-canvas-condiciones');
-
   const nav = document.getElementById('nav-menu');
   if (nav) nav.classList.remove('nav-abierto');
 
@@ -146,21 +143,6 @@ function toggleTerminos() {
   boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
   boton.querySelector('.cond-leer-txt').textContent = abrir ? 'Ocultar términos' : 'Leer términos completos';
   if (abrir) cuerpo.scrollIntoView({ behavior: 'smooth', block: 'start' });
-}
-
-function volverMenuCondiciones() {
-  const menu = document.querySelector('.condiciones-menu');
-  const terminos = document.querySelector('.terminos-generales-bloque');
-  const detalle = document.getElementById('detalle-condicion');
-
-  if (menu) menu.classList.remove('oculto');
-  if (terminos) terminos.classList.remove('oculto');
-  detalle.innerHTML = '';
-
-  const spans = document.querySelectorAll('.condiciones-menu span');
-  spans.forEach(span => span.classList.remove('activo'));
-
-  if (menu) menu.scrollIntoView({ behavior: 'smooth' });
 }
 
 // =============================================
@@ -261,7 +243,6 @@ document.addEventListener('DOMContentLoaded', () => {
     const accion = t.dataset.accion;
     if (accion === 'menu') toggleMenu();
     else if (accion === 'terminos') toggleTerminos();
-    else if (accion === 'volver-condiciones') volverMenuCondiciones();
     else if (accion === 'ir-menu-condiciones') {
       e.preventDefault();
       const menu = document.querySelector('.condiciones-menu');
@@ -273,50 +254,6 @@ document.addEventListener('DOMContentLoaded', () => {
   mostrarSeccion('inicio');
 });
 
-
-// =============================================
-// ANIMACIÓN DE CIRCUITOS (una sola función)
-// =============================================
-
-const circuitosActivos = {};
-
-function iniciarCircuitosEn(id) {
-  const canvas = document.getElementById(id);
-  if (!canvas || circuitosActivos[id]) return;
-  circuitosActivos[id] = true;
-  const ctx = canvas.getContext('2d');
-  const resize = () => { canvas.width = canvas.offsetWidth; canvas.height = canvas.offsetHeight; };
-  resize();
-  window.addEventListener('resize', resize);
-  const puntos = Array.from({ length: 60 }, () => ({
-    x: Math.random() * canvas.width, y: Math.random() * canvas.height,
-    vx: (Math.random() - 0.5) * 0.6, vy: (Math.random() - 0.5) * 0.6,
-    color: Math.random() > 0.5 ? '#00c8ff' : '#0a84ff', radio: Math.random() * 2.5 + 1.5
-  }));
-  function animar() {
-    if (canvas.offsetParent === null) { requestAnimationFrame(animar); return; } // oculto: no dibuja
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    puntos.forEach(p => {
-      p.x += p.vx; p.y += p.vy;
-      if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-      if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.radio, 0, Math.PI * 2);
-      ctx.fillStyle = p.color; ctx.shadowColor = p.color; ctx.shadowBlur = 8; ctx.fill();
-    });
-    for (let i = 0; i < puntos.length; i++) {
-      for (let j = i + 1; j < puntos.length; j++) {
-        const dx = puntos[i].x - puntos[j].x, dy = puntos[i].y - puntos[j].y;
-        const dist = Math.sqrt(dx * dx + dy * dy);
-        if (dist < 120) {
-          ctx.beginPath(); ctx.moveTo(puntos[i].x, puntos[i].y); ctx.lineTo(puntos[j].x, puntos[j].y);
-          ctx.strokeStyle = `rgba(0, 200, 255, ${1 - dist / 120})`; ctx.lineWidth = 0.6; ctx.shadowBlur = 0; ctx.stroke();
-        }
-      }
-    }
-    requestAnimationFrame(animar);
-  }
-  animar();
-}
 
 // =============================================
 // PQRS: tipo de solicitud, zona de archivos y aviso por WhatsApp

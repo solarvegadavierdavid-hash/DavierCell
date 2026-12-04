@@ -45,34 +45,41 @@
 #tienda .t-ben span { display: flex; flex-direction: column; }
 #tienda .t-ben strong { color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
 
-/* ---------- Columna de filtros (izquierda, sin cajas, como un marketplace) ---------- */
-#tienda .t-layout { margin-top: 26px; gap: 28px; grid-template-columns: clamp(220px, 15vw, 270px) 1fr; }
-#tienda .ml-filtro { padding: 0 4px 18px; }
-#tienda .ml-filtro + .ml-filtro { padding-top: 6px; }
-#tienda .ml-filtro h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--ml-texto); }
-#tienda #t-cats { gap: 0; }
-#tienda .t-cat { gap: 6px; padding: 5px 0; border-radius: 0; background: none; color: var(--ml-gris); font-size: .88rem; line-height: 1.35; }
-#tienda .t-cat i { display: none; }
+/* ---------- Barra de filtros (arriba de los productos) ----------
+   Es el <aside class="t-lateral">: fila 1 Categorias, fila 2 Precio + Compra segura.
+   Las subcategorias se ven como pildoras debajo del titulo (#t-subchips). */
+#tienda .t-layout { display: block; margin-top: 18px; }
+#tienda .t-lateral { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cats cats" "precio segura";
+  margin: 0 0 22px; padding: 4px 22px; background: var(--ml-blanco); border-radius: 8px; box-shadow: var(--ml-sombra); }
+#tienda .t-lateral .ml-filtro { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 0; }
+#tienda .t-lateral .ml-filtro:first-child { grid-area: cats; border-bottom: 1px solid var(--ml-linea); }
+#tienda .t-lateral .ml-filtro:nth-child(2) { grid-area: precio; }
+#tienda .t-lateral .ml-filtro h3 { margin: 0; color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
+
+/* Pildoras de categorias y de precio */
+#tienda #t-cats, #tienda .ml-precios { display: flex; flex-flow: row wrap; align-items: center; gap: 8px; }
+#tienda .t-cat, #tienda .ml-rango { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 14px; border: 1px solid #d6d6d6; border-radius: 999px;
+  background: var(--ml-blanco); color: var(--ml-texto); font: inherit; font-size: .86rem; font-weight: 400; line-height: 1.2; text-align: left; white-space: nowrap; cursor: pointer;
+  transition: border-color .15s, background .15s, color .15s; }
 #tienda .t-cat .nombre { flex: 0 1 auto; }
-#tienda .t-cat .n { min-width: 0; padding: 0; border-radius: 0; background: none; color: var(--ml-gris-2); font-size: .85rem; text-align: left; }
+#tienda .t-cat .n { min-width: 0; padding: 0; border-radius: 0; background: none; text-align: left; }
+#tienda .t-cat .n, #tienda .ml-rango .n { color: var(--ml-gris-2); font-size: .8rem; }
 #tienda .t-cat .n::before { content: "("; }
 #tienda .t-cat .n::after { content: ")"; }
-#tienda .t-cat:hover { background: none; color: var(--ml-azul); }
-#tienda .t-cat.activo { background: none; color: var(--ml-texto); font-weight: 600; }
-#tienda .t-cat.activo .n { background: none; color: var(--ml-gris-2); font-weight: 400; }
-#tienda .t-cat.sub { width: calc(100% - 14px); margin-left: 14px; font-size: .85rem; }
-#tienda .ml-precios { display: flex; flex-direction: column; align-items: flex-start; }
-#tienda .ml-rango, #tienda .ml-quitar { display: flex; gap: 6px; padding: 5px 0; border: 0; background: none; color: var(--ml-gris);
-  font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
-#tienda .ml-rango .n { color: var(--ml-gris-2); }
-#tienda .ml-rango:hover, #tienda .ml-quitar { color: var(--ml-azul); }
-#tienda .ml-rango.activo { color: var(--ml-texto); font-weight: 600; }
-#tienda .ml-quitar { margin-top: 4px; font-size: .82rem; }
-#tienda .t-segura { margin-top: 8px; gap: 14px; padding: 16px; background: var(--ml-blanco); color: var(--ml-gris); border: 0; border-radius: 8px;
-  box-shadow: var(--ml-sombra); font-weight: 400; font-size: .82rem; }
-#tienda .t-segura i { color: var(--ml-verde); font-size: 1.9rem; }
-#tienda .t-segura span { display: flex; flex-direction: column; gap: 2px; }
-#tienda .t-segura strong { color: var(--ml-texto); font-size: .95rem; }
+#tienda .t-cat:hover, #tienda .ml-rango:hover { background: #f5f7fb; border-color: #b9c7dc; color: var(--ml-azul); }
+#tienda .t-cat.activo, #tienda .ml-rango.activo { background: var(--ml-azul-suave); border-color: var(--ml-azul); color: var(--ml-azul); font-weight: 600; }
+#tienda .t-cat.activo .n { background: none; font-weight: 400; }
+#tienda .t-cat.activo .n, #tienda .ml-rango.activo .n { color: var(--ml-azul); }
+#tienda .ml-quitar { display: flex; gap: 6px; margin: 0; padding: 7px 4px; border: 0; background: none; color: var(--ml-azul);
+  font: inherit; font-size: .84rem; text-align: left; cursor: pointer; }
+#tienda .t-cat:focus-visible, #tienda .ml-rango:focus-visible, #tienda .ml-quitar:focus-visible { outline: 3px solid rgba(10,108,255,.35); outline-offset: 2px; }
+
+/* Compra segura: nota discreta a la derecha del precio */
+#tienda .t-lateral .t-segura { grid-area: segura; align-self: center; gap: 12px; margin: 0 0 0 24px; padding: 8px 0 8px 22px; border: 0; border-left: 1px solid var(--ml-linea);
+  border-radius: 0; background: none; box-shadow: none; color: var(--ml-gris); font-size: .8rem; font-weight: 400; }
+#tienda .t-lateral .t-segura i { color: var(--ml-verde); font-size: 1.5rem; }
+#tienda .t-lateral .t-segura span { display: flex; flex-direction: column; gap: 2px; }
+#tienda .t-lateral .t-segura strong { color: var(--ml-texto); font-size: .88rem; }
 
 /* ---------- Cabecera de resultados ---------- */
 #tienda .t-principal { padding: 0; background: none; border: 0; box-shadow: none; }
@@ -84,16 +91,20 @@
 #tienda .ml-orden select { height: 38px; padding: 0 12px; border: 1px solid #d6d6d6; border-radius: 6px; background: var(--ml-blanco);
   color: var(--ml-texto); font: inherit; font-weight: 400; font-size: .9rem; cursor: pointer; }
 
-/* Categorias en pildoras: solo en tablet y celular (en computador estan en la columna izquierda) */
+/* Subcategorias en pildoras, debajo del titulo (vacias no ocupan espacio en computador) */
 #tienda .t-chips { margin: 0 0 14px; gap: 8px; }
 #tienda .t-chip { padding: 7px 14px; border: 1px solid #d6d6d6; background: var(--ml-blanco); color: var(--ml-texto); font-size: .85rem; }
 #tienda .t-chip:hover { background: #f5f5f5; }
 #tienda .t-chip.activo { background: var(--ml-azul-suave); color: var(--ml-azul); border-color: var(--ml-azul); font-weight: 600; }
 @media (min-width: 901px) { #tienda .t-chips { display: none; } }
+#tienda #t-subchips:not(:empty) { display: flex; gap: 8px; margin: 0 0 16px; }
+#tienda #t-subchips .t-chip { padding: 6px 13px; border-color: #d6d6d6; border-radius: 999px; font-size: .84rem; font-weight: 400; }
+#tienda #t-subchips .t-chip.activo { border-color: var(--ml-azul); font-weight: 600; }
 
 /* ---------- Tarjetas de producto ---------- */
 #tienda .t-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
-@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1200px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 #tienda .t-card { padding: 0; border: 0; border-radius: 8px; background: var(--ml-blanco); box-shadow: var(--ml-sombra); overflow: hidden;
   transition: box-shadow .2s; }
 #tienda .t-card:hover { transform: none; box-shadow: var(--ml-sombra-hover); }
@@ -183,7 +194,13 @@
   #tienda .t-ben:nth-child(n+3) { border-top: 1px solid var(--ml-linea); }
 }
 @media (max-width: 900px) {
-  #tienda .t-layout { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+  /* Barra de filtros: una columna; cada fila se desliza con el dedo; Compra segura al final */
+  #tienda .t-lateral { grid-template-columns: minmax(0, 1fr); grid-template-areas: "cats" "precio" "segura"; padding: 2px 16px; }
+  #tienda .t-lateral .ml-filtro { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 0; }
+  #tienda #t-cats, #tienda .ml-precios { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  #tienda #t-cats::-webkit-scrollbar, #tienda .ml-precios::-webkit-scrollbar { display: none; }
+  #tienda .t-cat, #tienda .ml-rango, #tienda .ml-quitar { flex: 0 0 auto; }
+  #tienda .t-lateral .t-segura { margin: 0; padding: 12px 0; border-left: 0; border-top: 1px solid var(--ml-linea); }
   #tienda .t-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   /* Pildoras en una sola fila que se desliza con el dedo */
   #tienda .t-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
@@ -212,60 +229,3 @@
   #tienda .ml-pag-txt span { display: none; }
 }
 @media (prefers-reduced-motion: reduce) { #tienda .t-card, #tienda .t-add { transition: none; } }
-
-/* =====================================================================
-   FILTROS ARRIBA (retoque final): Categorias y Precio salen de la columna
-   izquierda y quedan en una barra blanca encima de los productos, asi la
-   cuadricula usa todo el ancho. Es el mismo <aside class="t-lateral"> de
-   siempre (tienda.js no cambia); solo cambia su forma:
-     fila 1: Categorias en pildoras   fila 2: Precio en pildoras + Compra segura
-   Las subcategorias se ven en #t-subchips (debajo del titulo), por eso aqui
-   se ocultan las .t-cat.sub y las pildoras repetidas de #t-chips.
-   ===================================================================== */
-#tienda .t-layout { display: block; margin-top: 18px; }
-#tienda .t-lateral { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cats cats" "precio segura";
-  margin: 0 0 22px; padding: 4px 22px; background: var(--ml-blanco); border-radius: 8px; box-shadow: var(--ml-sombra); }
-#tienda .t-lateral .ml-filtro:first-child { grid-area: cats; border-bottom: 1px solid var(--ml-linea); }
-#tienda .t-lateral .ml-filtro:nth-child(2) { grid-area: precio; }
-#tienda .t-lateral .ml-filtro { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 0; }
-#tienda .t-lateral .ml-filtro + .ml-filtro { padding-top: 14px; }
-#tienda .t-lateral .ml-filtro h3 { margin: 0; color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
-
-/* Pildoras de categorias y de precio */
-#tienda #t-cats, #tienda .ml-precios { display: flex; flex-flow: row wrap; align-items: center; gap: 8px; }
-#tienda .t-cat, #tienda .ml-rango { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 14px; border: 1px solid #d6d6d6; border-radius: 999px;
-  background: var(--ml-blanco); color: var(--ml-texto); font-size: .86rem; font-weight: 400; line-height: 1.2; white-space: nowrap; transition: border-color .15s, background .15s, color .15s; }
-#tienda .t-cat .n, #tienda .ml-rango .n { color: var(--ml-gris-2); font-size: .8rem; }
-#tienda .t-cat:hover, #tienda .ml-rango:hover { background: #f5f7fb; border-color: #b9c7dc; color: var(--ml-azul); }
-#tienda .t-cat.activo, #tienda .ml-rango.activo { background: var(--ml-azul-suave); border-color: var(--ml-azul); color: var(--ml-azul); font-weight: 600; }
-#tienda .t-cat.activo .n, #tienda .ml-rango.activo .n { color: var(--ml-azul); }
-#tienda .t-cat.sub { display: none; }
-#tienda .ml-quitar { margin: 0; padding: 7px 4px; font-size: .84rem; }
-#tienda .t-cat:focus-visible, #tienda .ml-rango:focus-visible, #tienda .ml-quitar:focus-visible { outline: 3px solid rgba(10,108,255,.35); outline-offset: 2px; }
-
-/* Compra segura: nota discreta a la derecha del precio */
-#tienda .t-lateral .t-segura { grid-area: segura; align-self: center; margin: 0 0 0 24px; padding: 8px 0 8px 22px; border-left: 1px solid var(--ml-linea);
-  border-radius: 0; background: none; box-shadow: none; gap: 12px; font-size: .8rem; }
-#tienda .t-lateral .t-segura i { font-size: 1.5rem; }
-#tienda .t-lateral .t-segura strong { font-size: .88rem; }
-
-/* Las pildoras de categorias de abajo ya no hacen falta; las subcategorias si */
-#tienda #t-chips { display: none; }
-#tienda #t-subchips:not(:empty) { display: flex; gap: 8px; margin: 0 0 16px; }
-#tienda #t-subchips .t-chip { padding: 6px 13px; border-color: #d6d6d6; border-radius: 999px; font-size: .84rem; font-weight: 400; }
-#tienda #t-subchips .t-chip.activo { border-color: var(--ml-azul); font-weight: 600; }
-
-/* La cuadricula aprovecha todo el ancho */
-@media (min-width: 1200px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
-
-/* Tablet y celular: cada fila se desliza con el dedo, y Compra segura va al final */
-@media (max-width: 900px) {
-  #tienda .t-lateral { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "cats" "precio" "segura"; padding: 2px 16px; }
-  #tienda .t-lateral .ml-filtro { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 0; }
-  #tienda .t-lateral .ml-filtro + .ml-filtro { padding-top: 12px; }
-  #tienda #t-cats, #tienda .ml-precios { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
-  #tienda #t-cats::-webkit-scrollbar, #tienda .ml-precios::-webkit-scrollbar { display: none; }
-  #tienda .t-cat, #tienda .ml-rango, #tienda .ml-quitar { flex: 0 0 auto; }
-  #tienda .t-lateral .t-segura { margin: 0; padding: 12px 0; border-left: 0; border-top: 1px solid var(--ml-linea); }
-}

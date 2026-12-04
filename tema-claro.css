@@ -27,7 +27,6 @@ html[data-tema="claro"] section h2 { color: #0b1d3f; }
 
 /* ---- Titulos y textos que estaban en blanco ---- */
 html[data-tema="claro"] .hero-texto h1, html[data-tema="claro"] .hero-stat strong, html[data-tema="claro"] .cond-texto h2, html[data-tema="claro"] .cal-num, html[data-tema="claro"] #pqrs h2, html[data-tema="claro"] #calificaciones h2 { color: #0b1d3f; }
-html[data-tema="claro"] .marcas { color: #3a5580; }
 
 /* ---- Tarjetas y paneles ---- */
 html[data-tema="claro"] .hero-stats, html[data-tema="claro"] .pqrs-form, html[data-tema="claro"] .cal-score, html[data-tema="claro"] .cal-card { box-shadow: 0 6px 22px rgba(10,60,160,.1); }
@@ -39,15 +38,8 @@ html[data-tema="claro"] .faq-respuesta p { color: #3a5580; }
 html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 6px 22px rgba(10,60,160,.1); }
 html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #0b1d3f; }
 html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p, html[data-tema="claro"] .terminos-generales-bloque ul li { color: #3a5580; }
-html[data-tema="claro"] .condiciones-menu span { color: #16305f; border-bottom-color: rgba(10,100,220,.2); }
-html[data-tema="claro"] .condiciones-menu span:hover, html[data-tema="claro"] .condiciones-menu span.activo,
-html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3,
-html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] .volver-condiciones,
-html[data-tema="claro"] .bloque-calificacion h3, html[data-tema="claro"] #mensaje-gracias { color: #0a6cff; }
-html[data-tema="claro"] .volver-condiciones { border-bottom-color: rgba(10,100,220,.25); }
+html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3, html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] .bloque-calificacion h3, html[data-tema="claro"] #mensaje-gracias { color: #0a6cff; }
 html[data-tema="claro"] .tecnico-hero-fondo { background-color: transparent; }
-html[data-tema="claro"] .tecnico-hero-filtro { background: transparent; }
-html[data-tema="claro"] #circuitos-canvas-condiciones, html[data-tema="claro"] .hero-nuevo canvas { opacity: .3; }
 
 /* ---- Formularios claros (la aceptacion de terminos conserva su estilo neon) ---- */
 html[data-tema="claro"] form input, html[data-tema="claro"] form textarea, html[data-tema="claro"] form select,
@@ -68,7 +60,6 @@ html[data-tema="claro"] #tienda, html[data-tema="claro"] .t-modal { --t-card: #f
 html[data-tema="claro"] #tienda { background: radial-gradient(1200px 520px at 50% -8%, rgba(10,110,255,.12), transparent 60%), #eef3fb; color: #0b1d3f; }
 html[data-tema="claro"] .t-ben { background: #fff; color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
 html[data-tema="claro"] .t-segura { background: linear-gradient(135deg, #e3eeff, #fff); color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
-
 html[data-tema="claro"] .t-cat .n { background: rgba(10,100,220,.15); color: #16305f; }
 html[data-tema="claro"] .t-cat.activo .n { background: rgba(3,18,48,.25); color: #031230; }
 html[data-tema="claro"] .t-buscar input, html[data-tema="claro"] .t-chip { background: #fff; color: #0b1d3f; }

@@ -10,7 +10,6 @@
 #pqrs { --pq-linea: rgba(80,150,255,.32); --pq-caja: rgba(8,22,52,.72); --pq-texto: #c9d9f5; --pq-azul: #4d9bff;
   background: radial-gradient(900px 480px at 85% 0%, rgba(30,100,230,.18), transparent 65%),
     radial-gradient(800px 420px at 0% 60%, rgba(25,200,255,.06), transparent 60%), #040b1b; }
-#pqrs .ico { stroke: var(--pq-azul); }
 .pq-cabecera, .pq-bloque, .pq-cuerpo { max-width: 1500px; margin: 0 auto; padding-left: var(--margen); padding-right: var(--margen); }
 
 /* ---------- 1. Encabezado ---------- */
@@ -131,7 +130,6 @@
 
 /* ---------- Tema claro ---------- */
 html[data-tema="claro"] #pqrs { background: radial-gradient(900px 480px at 85% 0%, rgba(30,100,230,.1), transparent 65%), #eef3fb; }
-html[data-tema="claro"] #pqrs .ico { stroke: #0a6cff; }
 html[data-tema="claro"] #pqrs .pq-cabecera p, html[data-tema="claro"] .pq-pasos span, html[data-tema="claro"] #pqrs .pq-caja p,
 html[data-tema="claro"] .pq-datos li, html[data-tema="claro"] .pq-datos a, html[data-tema="claro"] #pqrs .pq-faq-intro,
 html[data-tema="claro"] #pqrs .faq-respuesta p, html[data-tema="claro"] .pq-seg span { color: #3a5580; }

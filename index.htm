@@ -76,7 +76,6 @@
 <!-- INICIO -->
 <section id="inicio">
   <div class="hero-nuevo">
-    <canvas id="circuitos-canvas-inicio"></canvas>
     <div class="hero-nuevo-grid">
       <div class="hero-texto">
         <span class="hero-pill it-pill"><span class="it-pill-foto"><img src="img/hero-pill-tecnico.webp" width="160" height="160" alt="" decoding="async"></span> Servicio técnico en Cartagena</span>
@@ -355,7 +354,6 @@
             </select>
           </label>
         </div>
-        <div id="t-chips" class="t-chips"></div>
         <div id="t-subchips" class="t-chips t-subchips"></div>
         <div id="t-grid" class="t-grid"></div>
         <nav id="t-paginas" class="t-paginas" aria-label="P&aacute;ginas" hidden>
@@ -423,8 +421,6 @@
 <!-- CONDICIONES -->
 <section id="condiciones" class="oculto">
   <div class="tecnico-hero-fondo cond-escena">
-    <canvas id="circuitos-canvas-condiciones" aria-hidden="true"></canvas>
-    <div class="tecnico-hero-filtro"></div>
 
     <!-- Encabezado: que es esto y lo mas importante en 4 datos -->
     <div class="cond-intro">
@@ -553,23 +549,23 @@
         <h3>Por favor llena el formulario y acepta los <span>t&eacute;rminos y condiciones</span></h3>
         <form id="form-aceptacion" class="form-aceptacion-grid">
           <div class="campo-aceptacion">
-            <label for="f-nombre"><i class="fas fa-user"></i> Nombre completo</label>
+            <label for="f-nombre">Nombre completo</label>
             <div class="entrada"><i class="fas fa-user"></i><input id="f-nombre" type="text" name="nombre" autocomplete="name" required></div>
           </div>
           <div class="campo-aceptacion">
-            <label for="f-id"><i class="fas fa-hashtag"></i> N&uacute;mero de identificaci&oacute;n</label>
+            <label for="f-id">N&uacute;mero de identificaci&oacute;n</label>
             <div class="entrada"><i class="fas fa-id-card"></i><input id="f-id" type="text" name="identificacion" inputmode="numeric" required></div>
           </div>
           <div class="campo-aceptacion">
-            <label for="f-email"><i class="fas fa-envelope"></i> Email</label>
+            <label for="f-email">Email</label>
             <div class="entrada"><i class="fas fa-envelope"></i><input id="f-email" type="email" name="email" autocomplete="email" required></div>
           </div>
           <div class="campo-aceptacion">
-            <label for="f-wa"><i class="fab fa-whatsapp"></i> WhatsApp (incluye el indicativo ej: +57)</label>
+            <label for="f-wa">WhatsApp (incluye el indicativo ej: +57)</label>
             <div class="entrada"><i class="fab fa-whatsapp"></i><input id="f-wa" type="text" name="whatsapp" inputmode="tel" required></div>
           </div>
           <div class="campo-aceptacion full-width">
-            <label for="f-equipo"><i class="fas fa-mobile-screen"></i> Referencia del equipo (Ej: iPhone 13 Pro)</label>
+            <label for="f-equipo">Referencia del equipo (Ej: iPhone 13 Pro)</label>
             <div class="entrada"><i class="fas fa-mobile-screen"></i><input id="f-equipo" type="text" name="equipo" required></div>
           </div>
           <p class="nota-datos full-width">Al enviar este formulario autorizas a DAVIERCELL a tratar tus datos personales (nombre, identificaci&oacute;n, correo, WhatsApp y equipo) para gestionar la recepci&oacute;n y reparaci&oacute;n de tu equipo y contactarte sobre ella. Puedes consultar, actualizar o pedir la eliminaci&oacute;n de tus datos escribi&eacute;ndonos a solarvegadavierdavid@gmail.com. M&aacute;s informaci&oacute;n en la <a href="#" data-seccion="privacidad">Pol&iacute;tica de Privacidad</a>.</p>

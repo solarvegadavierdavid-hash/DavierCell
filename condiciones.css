@@ -24,14 +24,11 @@ html[data-tema="claro"] #condiciones {
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), var(--c-fondo); }
 html[data-tema="claro"] #condiciones { background: var(--c-fondo); }
 #condiciones .tecnico-hero-fondo { position: relative; z-index: 1; background: transparent; padding-top: clamp(30px, 4vw, 60px); padding-bottom: clamp(40px, 5vw, 80px); }
-#condiciones .tecnico-hero-filtro, #condiciones #circuitos-canvas-condiciones { display: none; }
 
 /* ---------- Encabezado ---------- */
 #condiciones .cond-intro { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; align-items: center; max-width: 1500px; margin: 0 auto; }
 @media (min-width: 900px) { #condiciones .cond-intro { grid-template-columns: minmax(0, 1.3fr) minmax(0, .7fr); gap: 40px; } }
 #condiciones .tc-pill { background: var(--c-panel); border-color: var(--c-borde-2); box-shadow: none; }
-#condiciones .tc-pill .ico { stroke: #7db8ff; }
-html[data-tema="claro"] #condiciones .tc-pill .ico { stroke: #0a6cff; }
 #condiciones .cond-texto h2 { margin: 18px 0 12px; padding: 0; color: var(--c-titulo); font-size: clamp(1.9rem, 3.2vw, 3.3rem); font-weight: 800; line-height: 1.1; }
 #condiciones .cond-saber { position: relative; color: var(--c-acento); white-space: nowrap; }
 #condiciones .cond-saber::after { content: ""; position: absolute; left: 0; right: -3%; bottom: -.2em; height: .3em; background: currentColor;
@@ -100,7 +97,6 @@ html[data-tema="claro"] #condiciones .cond-lema { box-shadow: 0 8px 20px rgba(60
 /* 2. Terminos completos */
 #condiciones .terminos-generales-bloque { position: relative; z-index: 2; max-width: none; margin: 18px 0 0; padding: 0; overflow: hidden;
   background: var(--c-panel); border: 1px solid var(--c-borde); border-radius: 16px; box-shadow: none; }
-#condiciones .condiciones-menu.oculto, #condiciones .terminos-generales-bloque.oculto { display: none; }
 #condiciones .cond-banner { display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; gap: 18px; padding: clamp(18px, 2.2vw, 28px); }
 @media (min-width: 900px) { #condiciones .cond-banner { grid-template-columns: 210px minmax(0, 1fr) auto; gap: 26px; } }
 /* Foto real de una firma (antes era un dibujo de documento con escudo) */
@@ -142,7 +138,6 @@ html[data-tema="claro"] #condiciones .t-form .firma-svg { fill: #1c3584; }
 #condiciones .t-form h3 span { color: var(--c-acento); }
 #condiciones .t-form .form-aceptacion-grid { gap: 18px 24px; }
 #condiciones .t-form .campo-aceptacion > label { margin-bottom: 8px; color: var(--c-titulo); font-size: .92rem; font-weight: 600; }
-#condiciones .t-form .campo-aceptacion > label > i { display: none; }
 #condiciones .t-form .entrada > i { left: 16px; color: var(--c-suave); font-size: 1.05rem; }
 #condiciones .aceptacion-terminos-bloque.t-form .entrada input { height: 52px; padding: 0 16px 0 46px; background: var(--c-campo); color: var(--c-titulo);
   border: 1px solid var(--c-borde-2); border-radius: 12px; box-shadow: none; }

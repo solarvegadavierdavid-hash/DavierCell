@@ -40,8 +40,6 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones .cal-num { color: var(--c-titulo); font-size: clamp(3rem, 5vw, 4.4rem); font-weight: 800; line-height: 1; }
 #calificaciones .cal-est { margin: 2px 0; color: var(--c-estrella); font-size: 1.5rem; letter-spacing: 4px; }
 #calificaciones .cal-score small { display: block; color: var(--c-texto); font-size: 1rem; font-weight: 500; }
-#calificaciones .cal-pill { display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 6px 24px; border-radius: 999px; background: var(--c-pill); color: var(--c-titulo); font-size: .95rem; font-weight: 600; }
-#calificaciones .cal-pill i { color: var(--c-acento); }
 #calificaciones .cal-user { gap: 14px; margin-bottom: 12px; }
 #calificaciones .cal-av { width: 58px; height: 58px; font-size: 1.5rem; color: var(--c-avatar-texto); background: var(--c-avatar); }
 #calificaciones .cal-card strong { color: var(--c-titulo); font-size: 1.3rem; font-weight: 700; }
@@ -76,7 +74,6 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones #boton-enviar-calificacion::before { content: "\f1d8"; font-family: "Font Awesome 6 Free"; font-weight: 900; }
 #calificaciones #boton-enviar-calificacion:disabled { opacity: .7; cursor: wait; }
 #calificaciones #boton-enviar-calificacion:focus-visible { outline: 3px solid var(--c-titulo); outline-offset: 3px; }
-
 #calificaciones .cal-legal { margin: 2px 0 12px; color: var(--c-texto); font-size: .85rem; font-weight: 500; line-height: 1.5; text-align: left; }
 #calificaciones .cal-legal a { color: var(--c-acento); text-decoration: underline; }
 #calificaciones .cal-autoriza { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; color: var(--c-titulo); font-size: .92rem; line-height: 1.4; text-align: left; cursor: pointer; }
@@ -131,7 +128,6 @@ html[data-tema="claro"] #calificaciones .cal-pill-tit { background: #fff; border
 
 /* Resumen y opiniones */
 #calificaciones .cal-score, #calificaciones .cal-card { border-radius: 16px; }
-#calificaciones .cal-pill { border: 1px solid var(--c-borde); }
 #calificaciones .cal-av { border: 1px solid var(--c-borde); font-weight: 700; }
 #calificaciones .cal-card strong { font-size: 1.15rem; }
 #calificaciones .cal-card p { font-size: 1.02rem; }

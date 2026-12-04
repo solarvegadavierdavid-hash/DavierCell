@@ -56,15 +56,6 @@ header::after {
   background-color: #14407a;
 }
 
-header img {
-  width: 130px;
-  mix-blend-mode: lighten;
-}
-
-header p {
-  display: none;
-}
-
 /* =============================================
    BARRA LLÁMANOS (debajo del header)
 ============================================= */
@@ -144,15 +135,6 @@ section h2 {
 #inicio {
   max-width: 100%;
   padding: 0 0 35px 0;
-}
-
-#circuitos-canvas-inicio {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  z-index: 0;
 }
 
 /* =============================================
@@ -313,27 +295,6 @@ footer::before {
   box-shadow: 0 2px 6px rgba(0,0,0,0.4);
 }
 
-.condiciones-menu span {
-  color: #dddddd;
-  font-size: 0.92rem;
-  font-weight: 700;
-  cursor: pointer;
-  padding: 10px 0;
-  border-bottom: 1px solid #222222;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.condiciones-menu span:hover {
-  color: #19c8ff;
-}
-
-.condiciones-menu span.activo {
-  color: #19c8ff;
-  font-weight: bold;
-}
-
 .condicion-detalle {
   background-color: #0a1d3d;
   border: 1.5px solid #14407a;
@@ -352,24 +313,6 @@ footer::before {
   font-weight: 700;
   font-size: 1.05rem;
   margin-bottom: 14px;
-}
-
-.volver-condiciones {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  color: #19c8ff;
-  font-weight: 700;
-  font-size: 0.85rem;
-  cursor: pointer;
-  margin-bottom: 16px;
-  padding-bottom: 8px;
-  border-bottom: 1px solid #333333;
-  width: 100%;
-}
-
-.volver-condiciones:hover {
-  color: #ffffff;
 }
 
 .condicion-detalle p {
@@ -478,16 +421,6 @@ footer::before {
   font-size: 0.88rem;
 }
 
-.estrellas {
-  margin: 15px 0;
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-}
-
-.estrellas i { font-size: 1.9rem; color: #333; cursor: pointer; transition: color 0.3s ease; }
-.estrellas i.activo { color: #19c8ff; }
-
 /* =============================================
    BLOQUE CALIFICACIÓN (base = celular 320px)
 ============================================= */
@@ -576,15 +509,6 @@ footer::before {
   padding: 35px 16px; overflow: hidden; background-color: #050d1f;
 }
 
-#circuitos-canvas {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
-}
-
-.tecnico-hero-filtro {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.5); z-index: 1;
-}
-
 #tecnico h2 {
   position: relative; z-index: 2; margin: 0 auto;
 }
@@ -598,10 +522,6 @@ footer::before {
 
 #condiciones { padding: 0; max-width: 100%; }
 
-#circuitos-canvas-condiciones {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
-}
-
 #condiciones h2, #condiciones .condiciones-menu, #condiciones #detalle-condicion {
   position: relative; z-index: 2;
 }
@@ -609,12 +529,6 @@ footer::before {
 /* =============================================
    POR QUÉ NOSOTROS (base = celular)
 ============================================= */
-
-#porque { padding: 0; max-width: 100%; }
-
-#porque h2 {
-  position: relative; z-index: 2;
-}
 
 #pqrs { padding: 0; max-width: 100%; }
 
@@ -782,7 +696,6 @@ footer::before {
     padding: 16px 24px;
   }
 
-  header img { width: 150px; }
   #lista-faq { grid-template-columns: 1fr 1fr; }
   .footer-bottom { flex-direction: row; justify-content: space-between; text-align: left; }
 }
@@ -805,7 +718,6 @@ footer::before {
 @media (min-width: 1024px) {
 
   header { padding: 20px 40px; }
-  header img { width: 180px; }
 
   nav#nav-menu a { font-size: 0.95rem; letter-spacing: 1px; }
 
@@ -828,5 +740,4 @@ footer::before {
 ============================================================= */
 @media (min-width: 1920px) {
   section { max-width: 1200px; }
-
 }

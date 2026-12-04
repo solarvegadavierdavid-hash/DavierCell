@@ -22,7 +22,6 @@
   border: 1px solid var(--tc-linea); background: linear-gradient(180deg, rgba(20,45,95,.55), rgba(6,16,40,.75));
   box-shadow: 0 0 18px rgba(40,120,255,.18), inset 0 1px 0 rgba(255,255,255,.06);
   color: #fff; font-weight: 700; font-size: clamp(.95rem, 1.2vw, 1.25rem); letter-spacing: .06em; text-transform: uppercase; }
-.tc-pill .ico { width: clamp(28px, 2.4vw, 38px); height: clamp(28px, 2.4vw, 38px); stroke: #cfe0ff; stroke-width: 1.5; }
 
 #tecnico .tc-nombre { margin: clamp(14px, 1.6vw, 24px) 0 clamp(12px, 1.4vw, 20px); padding: 0; max-width: none; color: #fff;
   font-size: clamp(2rem, 3.4vw, 4.4rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
@@ -33,7 +32,6 @@
   background: linear-gradient(90deg, rgba(50,110,220,.55), rgba(14,36,82,.7) 40%, rgba(10,26,62,.75));
   box-shadow: 0 0 22px rgba(40,120,255,.2), inset 0 1px 0 rgba(255,255,255,.08);
   color: #eaf2ff; font-size: clamp(.95rem, 1.45vw, 1.6rem); font-weight: 500; line-height: 1.25; }
-.tc-cargo .ico { width: clamp(28px, 2.4vw, 40px); height: clamp(28px, 2.4vw, 40px); stroke: #0b1d3f; stroke-width: 2; flex: 0 0 auto; }
 
 .tc-cita { position: relative; margin: clamp(18px, 2vw, 30px) 0 0; padding-bottom: 16px; color: #fff; font-style: italic; font-weight: 500;
   font-size: clamp(1.05rem, 1.55vw, 1.7rem); }
@@ -118,7 +116,6 @@ html[data-tema="claro"] #tecnico { background:
     radial-gradient(900px 520px at 78% 22%, rgba(30,100,230,.12), transparent 65%), #eef3fb; }
 html[data-tema="claro"] #tecnico .ico { stroke: #0a6cff; }
 html[data-tema="claro"] .tc-pill { color: #0b1d3f; background: #fff; border-color: rgba(10,108,255,.35); box-shadow: 0 4px 16px rgba(10,60,160,.1); }
-html[data-tema="claro"] .tc-pill .ico { stroke: #0a6cff; }
 html[data-tema="claro"] #tecnico .tc-nombre, html[data-tema="claro"] #tecnico .tc-titulo, html[data-tema="claro"] #tecnico .tc-card h3 { color: #0b1d3f; }
 html[data-tema="claro"] #tecnico .tc-nombre span { background-image: linear-gradient(180deg, #2f86ff, #0a5ad6); }
 html[data-tema="claro"] .tc-cargo { color: #fff; background: linear-gradient(90deg, #2f7bea, #0b2a66); }
@@ -131,7 +128,6 @@ html[data-tema="claro"] .tc-foto::before { background: rgba(40,120,255,.18); }
 
 /* Celular: "Solar Vega" siempre junto en su propia linea */
 @media (max-width: 599px) { #tecnico .tc-nombre span { display: block; } }
-html[data-tema="claro"] #tecnico .tc-cargo .ico { stroke: #fff; }
 
 /* Tarjetas "Por que elegir": foto real (Pexels, licencia libre) con el icono como sello en la esquina */
 .tc-card-foto { position: relative; flex: 0 0 auto; width: clamp(84px, 7.2vw, 128px); aspect-ratio: 1; border-radius: 12px;
@@ -191,7 +187,6 @@ html[data-tema="claro"] #tecnico .tc-feat-foto, html[data-tema="claro"] #tecnico
 html[data-tema="claro"] #tecnico .tc-feats .tc-feat-foto .ico, html[data-tema="claro"] #tecnico .tc-card .tc-card-foto .ico { background: #fff; border-color: #d8d2c7; }
 html[data-tema="claro"] #tecnico .tc-boton { box-shadow: 0 4px 12px rgba(10,60,180,.16); }
 html[data-tema="claro"] #tecnico .tc-cargo { color: #0b1d3f; background: linear-gradient(90deg, rgba(47,111,216,.18), var(--tc-panel) 45%); border-color: #e2ddd3; }
-html[data-tema="claro"] #tecnico .tc-cargo .ico { stroke: #1655d8; }
 
 /* Pastilla "Conóceme": el mismo icono (persona + engranaje) hecho real: la foto de Davier
    y un engranaje de bronce de verdad (Pexels 3785934) como sello. Usa .it-pill-foto de inicio.css */

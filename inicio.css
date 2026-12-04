@@ -47,7 +47,6 @@ nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !import
 
 /* ---------- Hero ---------- */
 .hero-nuevo { padding: 40px var(--margen) 34px; }
-.hero-nuevo canvas { opacity: .28; }
 .hero-nuevo-grid { gap: 28px 40px; }
 .hero-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 22px; border-radius: 999px;
   border: 1.5px solid rgba(25,200,255,.55); background: rgba(25,200,255,.06); color: #19c8ff;
@@ -238,7 +237,6 @@ html[data-tema="claro"] .ini-tienda { box-shadow: 0 14px 40px rgba(10,40,100,.25
    ===================================================================== */
 #inicio { --ini-panel: #191e25; --ini-borde: rgba(255,255,255,.08);
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
-#inicio .hero-nuevo canvas { display: none; }   /* sin animacion de circuitos azules */
 #inicio .hero-pill { background: var(--ini-panel); border-color: rgba(255,255,255,.14); }
 #inicio .hero-nuevo .btn-primario { box-shadow: 0 4px 12px rgba(0,0,0,.25); }
 #inicio .hero-nuevo .btn-secundario { background: var(--ini-panel); border-color: rgba(255,255,255,.18); }
