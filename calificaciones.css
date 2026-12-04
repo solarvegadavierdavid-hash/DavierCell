@@ -99,3 +99,147 @@ html[data-tema="claro"] #calificaciones .cal-aviso { color: #b42318; background:
   #calificaciones .cal-slide::after { font-size: 4rem; right: 16px; }
   #calificaciones .bloque-calificacion h3 { font-size: 1.3rem; }
 }
+
+/* ===== Calificaciones dentro de Inicio (debajo de la tienda) =====
+   Tono sobrio como el resto del sitio: sin dibujos de circuitos ni brillos neon.
+   Solo se cambian las variables de arriba y unos tamanos; la logica (resenas.js) no cambia. */
+#calificaciones {
+  --c-fondo: transparent;
+  --c-tarjeta: #191e25; --c-tarjeta-2: #191e25; --c-borde: rgba(255,255,255,.08); --c-sombra: 0 1px 2px rgba(0,0,0,.25);
+  --c-titulo: #fff; --c-texto: #b3c1d4; --c-suave: #8e9aab; --c-acento: #19c8ff;
+  --c-estrella: #f5b400; --c-estrella-off: #3a4350; --c-pill: #1f252d; --c-comilla: rgba(255,255,255,.07);
+  --c-campo: #0f1318; --c-campo-borde: rgba(255,255,255,.14); --c-icono: #8e9aab; --c-foco: rgba(25,200,255,.16);
+  --c-boton: linear-gradient(180deg, #2192ff, #0a5ee8); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(10,92,255,.18);
+  --c-avatar: #22324a; --c-avatar-texto: #cfe0ff; --c-linea: #19c8ff;
+}
+html[data-tema="claro"] #calificaciones {
+  --c-fondo: transparent;
+  --c-tarjeta: #fbfaf7; --c-tarjeta-2: #fbfaf7; --c-borde: #e2ddd3; --c-sombra: 0 1px 2px rgba(60,50,30,.05);
+  --c-titulo: #0b1d3f; --c-texto: #4a5873; --c-suave: #7a8496; --c-acento: #0a6cff;
+  --c-estrella: #f2a900; --c-estrella-off: #ddd5c6; --c-pill: #f3f1ec; --c-comilla: #e9e4db;
+  --c-campo: #fff; --c-campo-borde: #d8d2c7; --c-icono: #7a8496; --c-foco: rgba(10,108,255,.12);
+  --c-boton: linear-gradient(180deg, #2192ff, #0a5ee8); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(10,60,180,.16);
+  --c-avatar: #e3ecfb; --c-avatar-texto: #1655d8; --c-linea: #0a6cff;
+}
+#calificaciones { background: transparent; overflow: visible; }
+#calificaciones::before { display: none; }
+#calificaciones .cal-wrap { padding-top: 14px; padding-bottom: 60px; }
+
+/* Encabezado: pastilla con foto real (Pexels 36763587, cliente feliz) como las demas secciones */
+#calificaciones .cal-pill-tit { padding: 5px 20px 5px 5px; gap: 12px; }
+html[data-tema="claro"] #calificaciones .cal-pill-tit { background: #fff; border-color: #e2ddd3; color: #0a6cff; }
+#calificaciones .cal-wrap h2 { margin: 20px 0 8px; font-size: clamp(2rem, 3.5vw, 3.6rem); font-weight: 700; letter-spacing: -.02em; }
+#calificaciones .cal-wrap > p { margin-bottom: 26px; padding-bottom: 18px; }
+#calificaciones .cal-wrap > p::after { width: 64px; height: 3px; margin-left: -32px; }
+
+/* Resumen y opiniones */
+#calificaciones .cal-score, #calificaciones .cal-card { border-radius: 16px; }
+#calificaciones .cal-pill { border: 1px solid var(--c-borde); }
+#calificaciones .cal-av { border: 1px solid var(--c-borde); font-weight: 700; }
+#calificaciones .cal-card strong { font-size: 1.15rem; }
+#calificaciones .cal-card p { font-size: 1.02rem; }
+#calificaciones .cal-slide::after { font-size: 4.4rem; }
+
+/* Formulario */
+#calificaciones .bloque-calificacion { max-width: 760px; margin-top: 30px; border-radius: 18px; }
+#calificaciones .bloque-calificacion h3 { font-size: 1.35rem; letter-spacing: .08em; }
+#calificaciones .bloque-calificacion h3::before, #calificaciones .bloque-calificacion h3::after { height: 1px; background: var(--c-borde); max-width: 160px; }
+html[data-tema="claro"] #calificaciones .bloque-calificacion h3::before, html[data-tema="claro"] #calificaciones .bloque-calificacion h3::after { background: #d8d2c7; }
+#calificaciones .cal-titulo { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
+#calificaciones .estrellas-calificacion i { filter: none; cursor: pointer; }
+#calificaciones #boton-enviar-calificacion { font-size: 1.12rem; font-weight: 600; transition: filter .2s; }
+#calificaciones #boton-enviar-calificacion:hover { filter: brightness(1.06); }
+@media (prefers-reduced-motion: reduce) { #calificaciones .estrellas-calificacion i { transition: none; } }
+
+/* ===== Estructura de calificaciones: resumen con barras + carrusel que pasa solo cada 2 s
+   + formulario en dos columnas con foto real (Pexels 9017379) ===== */
+#calificaciones { --c-pista: rgba(255,255,255,.08); --c-hueco: 16px; }
+html[data-tema="claro"] #calificaciones { --c-pista: #ebe6dd; }
+
+#calificaciones .cal-grid { display: grid; grid-template-columns: minmax(270px, 330px) minmax(0, 1fr); gap: 20px; align-items: stretch; }
+#calificaciones .cal-vacio { grid-column: 1 / -1; text-align: center; }
+
+/* Resumen */
+#calificaciones .cal-score { display: flex; flex-direction: column; gap: 14px; padding: 22px 24px; text-align: left; }
+#calificaciones .cal-score-tit { color: var(--c-suave); font-size: .82rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; }
+#calificaciones .cal-score-cifra { display: flex; align-items: center; gap: 16px; }
+#calificaciones .cal-num { font-size: clamp(3rem, 4.2vw, 3.8rem); }
+#calificaciones .cal-score-lado .cal-est { margin: 0 0 2px; font-size: 1.3rem; letter-spacing: 3px; }
+#calificaciones .cal-score-lado small { font-size: .95rem; }
+#calificaciones .cal-barras { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+#calificaciones .cal-barras li { display: grid; grid-template-columns: 34px 1fr 22px; align-items: center; gap: 10px; color: var(--c-texto); font-size: .88rem; }
+#calificaciones .cal-barra-n { color: var(--c-suave); white-space: nowrap; }
+#calificaciones .cal-barra-pista { height: 7px; border-radius: 99px; background: var(--c-pista); overflow: hidden; }
+#calificaciones .cal-barra-lleno { display: block; height: 100%; border-radius: inherit; background: var(--c-estrella); }
+#calificaciones .cal-barra-c { text-align: right; color: var(--c-suave); }
+#calificaciones .cal-ir-form { margin-top: auto; padding: 12px 16px; border-radius: 12px; border: 1.5px solid var(--c-acento); background: transparent; color: var(--c-acento);
+  font: inherit; font-weight: 600; font-size: 1rem; cursor: pointer; transition: background .2s, color .2s; }
+#calificaciones .cal-ir-form:hover { background: var(--c-acento); color: #fff; }
+#calificaciones .cal-ir-form:focus-visible { outline: 3px solid var(--c-foco); outline-offset: 2px; }
+
+/* Carrusel */
+#calificaciones .cal-carrusel { --cal-vis: 1; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+#calificaciones .cal-ventana { overflow: hidden; border-radius: 16px; flex: 1; display: flex; }
+#calificaciones .cal-pista { display: flex; column-gap: var(--c-hueco); width: 100%; transition: transform .6s cubic-bezier(.22,.61,.36,1); will-change: transform; }
+#calificaciones .cal-pista.sin-animacion { transition: none; }
+#calificaciones .cal-card.cal-slide { flex: 0 0 calc((100% - (var(--cal-vis) - 1) * var(--c-hueco)) / var(--cal-vis)); display: flex; flex-direction: column;
+  min-height: 220px; padding: 22px 24px; text-align: left; opacity: 1; transform: none; }
+#calificaciones .cal-card .est { display: block; font-size: 1.15rem; letter-spacing: 3px; }
+#calificaciones .cal-coment { margin: 12px 0 18px; padding-right: 30px; font-size: 1.05rem; line-height: 1.55; }
+#calificaciones .cal-card .cal-user { display: flex; align-items: center; gap: 12px; margin: auto 0 0; padding-top: 14px; border-top: 1px solid var(--c-borde); }
+#calificaciones .cal-card .cal-av { width: 44px; height: 44px; font-size: 1.15rem; }
+#calificaciones .cal-card strong { display: block; font-size: 1.05rem; }
+#calificaciones .cal-rol { display: block; color: var(--c-suave); font-size: .85rem; }
+#calificaciones .cal-slide::after { top: 10px; right: 20px; font-size: 3.8rem; }
+#calificaciones .cal-controles { display: flex; align-items: center; justify-content: center; gap: 14px; }
+#calificaciones .cal-controles[hidden] { display: none; }
+#calificaciones .cal-flecha { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--c-borde); background: var(--c-tarjeta);
+  color: var(--c-titulo); font-size: .9rem; cursor: pointer; transition: border-color .2s, color .2s; }
+#calificaciones .cal-flecha:hover { border-color: var(--c-acento); color: var(--c-acento); }
+#calificaciones .cal-flecha:focus-visible, #calificaciones .cal-punto:focus-visible { outline: 3px solid var(--c-foco); outline-offset: 2px; }
+#calificaciones .cal-puntos { display: flex; align-items: center; gap: 8px; }
+#calificaciones .cal-punto { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: var(--c-pista); cursor: pointer; transition: width .3s, background .3s; }
+#calificaciones .cal-punto.activo { width: 24px; background: var(--c-acento); }
+html[data-tema="claro"] #calificaciones .cal-punto { background: #d8d2c7; }
+html[data-tema="claro"] #calificaciones .cal-punto.activo { background: var(--c-acento); }
+
+#calificaciones .cal-coment { font-size: clamp(1.05rem, 1.35vw, 1.28rem); line-height: 1.5; color: var(--c-titulo); font-weight: 500; }
+
+/* Formulario abierto (sin recuadro ni foto): invitacion a la izquierda y campos a la derecha,
+   directamente sobre el fondo de la pagina, separados del carrusel por una linea fina */
+#calificaciones .bloque-calificacion { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 80px); align-items: center;
+  max-width: 1180px; margin: 46px auto 0; padding: 46px 0 0; text-align: left; background: none; border: 0; border-top: 1px solid var(--c-borde); border-radius: 0; box-shadow: none; overflow: visible; }
+html[data-tema="claro"] #calificaciones .bloque-calificacion { background: none; border-color: #e2ddd3; box-shadow: none; }
+
+#calificaciones .cal-invita h3 { display: flex; justify-content: flex-start; gap: 12px; margin: 0 0 10px; font-size: .95rem; letter-spacing: .16em; }
+#calificaciones .cal-invita h3::before { flex: 0 0 34px; max-width: 34px; height: 2px; background: var(--c-acento); }
+#calificaciones .cal-invita h3::after { display: none; }
+#calificaciones .cal-invita .cal-titulo { margin: 0 0 14px; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
+#calificaciones .cal-invita-sub { max-width: 44ch; margin: 0 0 26px; color: var(--c-texto); font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.55; }
+#calificaciones .cal-invita ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
+#calificaciones .cal-invita li { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 14px; }
+#calificaciones .cal-invita li i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: 1.1rem;
+  color: var(--c-acento); background: var(--c-pill); border: 1px solid var(--c-borde); }
+#calificaciones .cal-invita li strong { display: block; color: var(--c-titulo); font-size: 1.05rem; font-weight: 700; }
+#calificaciones .cal-invita li span { display: block; color: var(--c-suave); font-size: .92rem; }
+
+#calificaciones .cal-form-lado { padding: 0; text-align: center; }
+#calificaciones .cal-form-lado .estrellas-calificacion { margin-top: 0; }
+#calificaciones .cal-form-lado .cal-campo input, #calificaciones .cal-form-lado .cal-campo textarea { background: var(--c-tarjeta); }
+html[data-tema="claro"] #calificaciones .cal-form-lado .cal-campo input, html[data-tema="claro"] #calificaciones .cal-form-lado .cal-campo textarea { background: #fff; }
+
+@media (max-width: 899px) {
+  #calificaciones .cal-grid { grid-template-columns: 1fr; }
+  #calificaciones .bloque-calificacion { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; padding-top: 36px; }
+  #calificaciones .cal-invita { text-align: center; }
+  #calificaciones .cal-invita h3 { justify-content: center; }
+  #calificaciones .cal-invita h3::after { display: block; flex: 0 0 34px; max-width: 34px; height: 2px; background: var(--c-acento); }
+  #calificaciones .cal-invita-sub { margin-left: auto; margin-right: auto; }
+  #calificaciones .cal-invita ul { max-width: 360px; margin: 0 auto; text-align: left; }
+}
+@media (max-width: 600px) {
+  #calificaciones .cal-card.cal-slide { min-height: 200px; }
+}
+@media (prefers-reduced-motion: reduce) { #calificaciones .cal-pista { transition: none; } }
+html[data-tema="claro"] #calificaciones .cal-invita h3::before, html[data-tema="claro"] #calificaciones .cal-invita h3::after { background: var(--c-acento); }
+#calificaciones .cal-invita .cal-invita-sub { font-weight: 400; }

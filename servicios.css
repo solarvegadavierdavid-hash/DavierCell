@@ -1,0 +1,167 @@
+/* =============================================
+   DAVIERCELL - Seccion Servicios (diseno 2026)
+   Cargar despues de inicio.css (reutiliza .hero-pill y .ico).
+============================================= */
+
+.sv { position: relative; isolation: isolate; max-width: var(--ancho-max); margin: 0 auto; padding: clamp(30px, 4vw, 64px) var(--margen) 10px; }
+.sv::before { content: ""; position: absolute; inset: 0 0 auto 0; height: min(620px, 70%); z-index: -1; opacity: .2;
+  background: url('img/microscopio.webp') right top / auto 100% no-repeat;
+  -webkit-mask-image: radial-gradient(ellipse 60% 90% at 90% 0%, #000 25%, transparent 75%);
+  mask-image: radial-gradient(ellipse 60% 90% at 90% 0%, #000 25%, transparent 75%); }
+
+/* Cabecera */
+.sv-cabecera { max-width: 1500px; margin: 0 auto clamp(26px, 3vw, 44px); text-align: center; }
+.sv-cabecera .hero-pill { padding: 10px 28px; font-size: clamp(.8rem, 1.1vw, 1.15rem); letter-spacing: .12em; }
+#servicios .sv-cabecera h2 { margin: 22px 0 14px; padding: 0; color: #fff; font-size: clamp(1.8rem, 3.1vw, 3.7rem); font-weight: 700; line-height: 1.1; letter-spacing: -.02em; }
+.sv-cabecera p { max-width: 64ch; margin: 0 auto; color: #c9d6e8; font-size: clamp(1rem, 1.4vw, 1.4rem); line-height: 1.45; }
+
+/* Tarjetas */
+.sv-grid { display: grid; grid-template-columns: 1fr; gap: 18px; }
+.sv-card { position: relative; display: grid; grid-template-columns: 46% 1fr; min-height: clamp(150px, 12.5vw, 250px); overflow: hidden;
+  border: 1px solid rgba(110,170,240,.35); border-radius: 16px; color: inherit; text-decoration: none;
+  background: linear-gradient(135deg, rgba(16,36,68,.92), rgba(6,15,34,.96));
+  box-shadow: inset 0 1px 0 rgba(150,200,255,.12), 0 8px 26px rgba(0,0,0,.25); transition: transform .25s, border-color .25s, box-shadow .25s; }
+.sv-card img { display: block; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 78%, transparent); mask-image: linear-gradient(90deg, #000 78%, transparent); }
+.sv-info { position: relative; display: flex; flex-direction: column; justify-content: center;
+  padding: clamp(14px, 1.6vw, 28px) clamp(12px, 1.2vw, 22px) clamp(14px, 1.6vw, 28px) clamp(16px, 1.6vw, 26px); }
+.sv-info::before { content: ""; position: absolute; left: 0; top: 13%; bottom: 13%; border-left: 1.5px solid rgba(25,200,255,.5); }
+.sv-info h3 { margin: 0; color: #fff; font-size: clamp(1.05rem, 1.45vw, 1.75rem); font-weight: 700; line-height: 1.12; white-space: nowrap; }
+.sv-info h3 span { display: block; color: #19c8ff; }
+.sv-info h3::after { content: ""; display: block; width: 36px; height: 3px; margin: clamp(10px, 1vw, 16px) 0 clamp(8px, .9vw, 14px); border-radius: 2px; background: #19c8ff; }
+.sv-info p { margin: 0; padding-right: clamp(44px, 3.7vw, 66px); color: #cbd7e6; font-size: clamp(.84rem, 1.02vw, 1.12rem); line-height: 1.4; }
+.sv-flecha { position: absolute; right: clamp(12px, 1.1vw, 20px); bottom: 22%; width: clamp(36px, 2.9vw, 54px); height: clamp(36px, 2.9vw, 54px);
+  display: grid; place-items: center; border-radius: 50%; background: #0b8fd6; color: #fff; box-shadow: 0 0 18px rgba(25,160,255,.35);
+  transition: background .25s, color .25s; }
+.sv-card:hover { transform: translateY(-3px); border-color: #19c8ff; box-shadow: 0 12px 32px rgba(0,140,255,.2); }
+.sv-card:hover .sv-flecha { background: #19c8ff; color: #04122b; }
+.sv-card:focus-visible, .sv-plat a:focus-visible, .sv-beneficios a:focus-visible { outline: 2px solid #19c8ff; outline-offset: 3px; }
+
+/* Barra Android / iPhone */
+.sv-plat, .sv-beneficios { border: 1px solid rgba(110,170,240,.35); background: linear-gradient(180deg, rgba(14,30,58,.85), rgba(6,15,34,.92));
+  box-shadow: inset 0 1px 0 rgba(150,200,255,.1); }
+.sv-plat { display: grid; grid-template-columns: 1fr; margin-top: 22px; overflow: hidden; border-radius: 22px; }
+.sv-plat a { display: flex; align-items: center; justify-content: center; gap: 18px; padding: clamp(16px, 1.6vw, 26px) 20px;
+  color: #e8f1ff; text-decoration: none; font-size: clamp(.95rem, 1.35vw, 1.4rem); transition: background .2s; }
+.sv-plat a:hover { background: rgba(25,200,255,.07); }
+.sv-plat i { flex: 0 0 auto; font-size: clamp(1.8rem, 2.6vw, 2.9rem); }
+.sv-plat .fa-apple { color: #fff; }
+.sv-plat b { color: #19c8ff; font-weight: 600; }
+
+/* Beneficios */
+.sv-beneficios { list-style: none; margin: 22px 0 0; padding: 6px 0; display: grid; grid-template-columns: 1fr; border-radius: 18px; }
+.sv-beneficios li { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 18px 14px; color: #e3ebf6;
+  font-size: clamp(.88rem, 1.2vw, 1.3rem); line-height: 1.3; }
+.sv-beneficios a { display: flex; align-items: center; gap: 16px; color: inherit; text-decoration: none; }
+.sv-beneficios a:hover span { color: #19c8ff; }
+.sv-beneficios .ico { width: clamp(40px, 3.2vw, 62px); height: clamp(40px, 3.2vw, 62px); stroke-width: 1.5; }
+.sv-beneficios .fa-whatsapp { color: #19c8ff; font-size: clamp(2.3rem, 3.1vw, 3.4rem); }
+
+@media (max-width: 599px) {
+  .sv-beneficios li + li { border-top: 1px solid rgba(150,180,220,.2); }
+  .sv-beneficios br { display: none; }
+  .sv-card { grid-template-columns: 40% 1fr; }
+}
+@media (min-width: 600px) {
+  .sv-beneficios { grid-template-columns: 1fr 1.35fr 1fr; }
+  .sv-beneficios li + li { border-left: 1px solid rgba(150,180,220,.22); }
+}
+@media (min-width: 760px) {
+  .sv-grid { grid-template-columns: repeat(2, 1fr); }
+  .sv-plat { grid-template-columns: 1fr 1fr; }
+  .sv-plat a + a { border-left: 1px solid rgba(150,180,220,.22); }
+}
+@media (min-width: 1100px) { #servicios .sv-cabecera h2 { white-space: nowrap; } }
+@media (min-width: 1200px) { .sv-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .sv-card, .sv-flecha, .sv-plat a { transition: none; } .sv-card:hover { transform: none; } }
+
+/* ---------- Servicios especializados ---------- */
+.se { max-width: var(--ancho-max); margin: 0 auto; padding: clamp(44px, 5vw, 84px) var(--margen) clamp(40px, 4vw, 70px); }
+#servicios .se .sv-cabecera h2 { font-weight: 400; letter-spacing: -.015em; }
+#servicios .se .sv-cabecera h2 strong { font-weight: 700; }
+.se-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: 18px; counter-reset: se; }
+.se-card { counter-increment: se; position: relative; display: grid; grid-template-columns: 44% 1fr; min-height: clamp(180px, 15.5vw, 300px); overflow: hidden;
+  border: 1px solid rgba(110,170,240,.3); border-radius: 16px;
+  background: linear-gradient(135deg, rgba(16,34,64,.9), rgba(6,14,32,.96));
+  box-shadow: inset 0 1px 0 rgba(150,200,255,.1), 0 8px 26px rgba(0,0,0,.25); transition: border-color .25s, box-shadow .25s; }
+.se-card::before { content: counter(se); position: absolute; z-index: 1; top: clamp(12px, 1.2vw, 22px); left: clamp(12px, 1.2vw, 22px);
+  width: clamp(32px, 2.4vw, 44px); height: clamp(32px, 2.4vw, 44px); display: grid; place-items: center; border-radius: 9px;
+  border: 1.5px solid rgba(25,200,255,.6); background: rgba(5,13,31,.88); color: #fff; font-size: clamp(.95rem, 1.3vw, 1.4rem); font-weight: 700;
+  box-shadow: 0 0 14px rgba(25,200,255,.22); }
+.se-card img { display: block; width: 100%; height: 100%; object-fit: cover;
+  -webkit-mask-image: linear-gradient(90deg, #000 80%, transparent); mask-image: linear-gradient(90deg, #000 80%, transparent); }
+.se-info { position: relative; display: flex; flex-direction: column; justify-content: center; padding: clamp(16px, 1.6vw, 28px) clamp(16px, 1.6vw, 28px) clamp(16px, 1.6vw, 28px) clamp(16px, 1.4vw, 24px); }
+.se-info::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; border-left: 1px solid rgba(25,200,255,.25); }
+.se-info h3 { margin: 0 0 clamp(8px, .9vw, 14px); color: #fff; font-size: clamp(1.02rem, 1.32vw, 1.6rem); font-weight: 600; line-height: 1.2; }
+.se-info p { margin: 0; color: #c9d6e8; font-size: clamp(.84rem, .96vw, 1.08rem); line-height: 1.5; }
+.se-card:hover { border-color: rgba(25,200,255,.7); box-shadow: 0 12px 32px rgba(0,140,255,.16); }
+.se-ancha { grid-column: 1 / -1; grid-template-columns: 28% 1fr; min-height: clamp(160px, 10.5vw, 210px); }
+.se-ancha .se-info { padding-left: clamp(20px, 2.2vw, 40px); }
+.se-ancha .se-info p { max-width: 72ch; }
+@media (max-width: 599px) { .se-card, .se-ancha { grid-template-columns: 38% 1fr; } }
+@media (min-width: 760px) { .se-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1200px) { .se-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .se-card { transition: none; } }
+
+/* ---------- Modo claro ---------- */
+html[data-tema="claro"] .sv::before { display: none; }
+html[data-tema="claro"] #servicios .sv-cabecera h2, html[data-tema="claro"] .sv-info h3 { color: #0b1d3f; }
+html[data-tema="claro"] .sv-cabecera p, html[data-tema="claro"] .sv-info p { color: #4a6285; }
+html[data-tema="claro"] .sv-info h3 span, html[data-tema="claro"] .sv-plat b { color: #0a6cff; }
+html[data-tema="claro"] .sv-info h3::after { background: #0a6cff; }
+html[data-tema="claro"] .sv-info::before { border-color: rgba(10,108,255,.35); }
+html[data-tema="claro"] .sv-card, html[data-tema="claro"] .sv-plat, html[data-tema="claro"] .sv-beneficios {
+  background: #fff; border-color: rgba(10,60,140,.18); box-shadow: 0 6px 24px rgba(10,40,100,.07); }
+html[data-tema="claro"] .sv-flecha { background: #0a6cff; box-shadow: none; }
+html[data-tema="claro"] .sv-card:hover .sv-flecha { background: #0a5ee8; color: #fff; }
+html[data-tema="claro"] .sv-plat a, html[data-tema="claro"] .sv-beneficios li { color: #0b1d3f; }
+html[data-tema="claro"] .sv-plat .fa-apple { color: #0b1d3f; }
+html[data-tema="claro"] .sv-beneficios .fa-whatsapp { color: #0a6cff; }
+html[data-tema="claro"] .sv-plat a + a, html[data-tema="claro"] .sv-beneficios li { border-color: rgba(10,60,140,.15); }
+html[data-tema="claro"] .se-card { background: #fff; border-color: rgba(10,60,140,.18); box-shadow: 0 6px 24px rgba(10,40,100,.07); }
+html[data-tema="claro"] .se-info h3 { color: #0b1d3f; }
+html[data-tema="claro"] .se-info p { color: #4a6285; }
+html[data-tema="claro"] .se-info::before { border-color: rgba(10,60,140,.15); }
+
+/* =====================================================================
+   TONO SOBRIO (igual que PQRS, Condiciones y Sobre el tecnico)
+   Fotos reales (Pexels, licencia libre), fondo gris carbon mate o blanco hueso,
+   sin resplandores. Los colores de acento y los botones se conservan.
+   Fotos: serv-pantallas 10963256, serv-baterias 32942100, serv-puertos 18780712,
+   serv-software 8091239, serv-humedad 4346898, serv-otros 6755075,
+   esp-microsoldadura 9242903, esp-pines 6755053, esp-baterias 6755050,
+   esp-pantallas 10568286, esp-sistemas 5717938, esp-firmware 40012869, esp-optimizacion 4387779
+   ===================================================================== */
+#servicios { --sv-panel: #191e25; --sv-borde: rgba(255,255,255,.08);
+  background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
+#servicios .sv::before { display: none; }  /* quita el microscopio de fondo */
+#servicios .hero-pill { background: var(--sv-panel); border-color: rgba(255,255,255,.12); box-shadow: none; }
+#servicios .sv-card, #servicios .se-card, #servicios .sv-plat, #servicios .sv-beneficios { background: var(--sv-panel); border-color: var(--sv-borde); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+#servicios .sv-card img, #servicios .se-card img { -webkit-mask-image: none; mask-image: none; }
+#servicios .sv-card:hover, #servicios .se-card:hover { border-color: rgba(255,255,255,.2); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+#servicios .sv-flecha { box-shadow: none; }
+#servicios .se-card::before { background: rgba(18,22,28,.88); border-color: rgba(255,255,255,.25); box-shadow: none; }
+#servicios .sv-info::before, #servicios .se-info::before { border-color: var(--sv-borde); }
+
+html[data-tema="claro"] #servicios { --sv-panel: #fbfaf7; --sv-borde: #e2ddd3; background: #f3f1ec; }
+html[data-tema="claro"] #servicios .hero-pill { background: var(--sv-panel); border-color: #e2ddd3; }
+html[data-tema="claro"] #servicios .sv-card, html[data-tema="claro"] #servicios .se-card, html[data-tema="claro"] #servicios .sv-plat,
+html[data-tema="claro"] #servicios .sv-beneficios { background: var(--sv-panel); border-color: #e2ddd3; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+html[data-tema="claro"] #servicios .sv-card:hover, html[data-tema="claro"] #servicios .se-card:hover { border-color: #d3ccc0; box-shadow: 0 6px 16px rgba(60,50,30,.08); }
+html[data-tema="claro"] #servicios .se-card::before { background: rgba(251,250,247,.92); border-color: #d3ccc0; color: #0b1d3f; }
+html[data-tema="claro"] #servicios .sv-plat a + a, html[data-tema="claro"] #servicios .sv-beneficios li { border-color: #e2ddd3; }
+
+/* Beneficios con foto real redonda (Pexels 38252527, 6868623, 3756682) y el icono como sello en la esquina */
+#servicios .sv-ben-foto { position: relative; flex: 0 0 auto; width: clamp(58px, 4.6vw, 78px); height: clamp(58px, 4.6vw, 78px); }
+#servicios .sv-ben-foto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+#servicios .sv-beneficios .sv-ben-foto .ico, #servicios .sv-beneficios .sv-ben-foto .fa-whatsapp { position: absolute; right: -4px; bottom: -4px; width: 26px; height: 26px; padding: 4px;
+  border-radius: 50%; background: var(--sv-panel); border: 1px solid rgba(110,170,255,.45); stroke-width: 1.8; }
+#servicios .sv-beneficios .sv-ben-foto .fa-whatsapp { display: grid; place-items: center; padding: 0; font-size: 15px; }
+html[data-tema="claro"] #servicios .sv-ben-foto img { border-color: #d8d2c7; box-shadow: 0 4px 12px rgba(60,50,30,.12); }
+html[data-tema="claro"] #servicios .sv-beneficios .sv-ben-foto .ico, html[data-tema="claro"] #servicios .sv-beneficios .sv-ben-foto .fa-whatsapp { background: #fff; border-color: #d8d2c7; }
+
+/* Pastillas "Nuestros servicios" y "Servicios especializados": los mismos iconos hechos con objetos reales
+   (Pexels 914913 destornillador + 210881 llaves; 3785934 engranajes de bronce) sobre circulo azul de marca. Usa .it-pill-foto de inicio.css */
+#servicios .sv-pill { padding: 6px 28px 6px 6px; gap: 14px; }
+#servicios .sv-pill .it-pill-foto { width: 46px; height: 46px; }
+@media (max-width: 699px) { #servicios .sv-pill .it-pill-foto { width: 40px; height: 40px; } }

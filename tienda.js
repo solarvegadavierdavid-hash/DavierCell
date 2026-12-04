@@ -6,7 +6,14 @@
   'use strict';
 
   const WHATSAPP = '573205972997';
-  const POR_PAGINA = 10;
+  const POR_PAGINA = 20;
+  const ENVIO_GRATIS = 400000;   // mismo valor que el carrito (carrito.js) y el beneficio de la tienda
+  // Rangos del filtro de precio (pensados para el catalogo actual: la mitad cuesta menos de $40.000)
+  const RANGOS = [
+    { id: 'r1', texto: 'Hasta $30.000', min: 0, max: 30000 },
+    { id: 'r2', texto: '$30.000 a $100.000', min: 30001, max: 100000 },
+    { id: 'r3', texto: 'Más de $100.000', min: 100001, max: Infinity }
+  ];
   const API = SUPABASE_URL + '/rest/v1/';
   const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   const peso = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
@@ -20,7 +27,7 @@
     '<rect x="40" y="22" width="40" height="76" rx="7" fill="none" stroke="#9db4d6" stroke-width="4"/>' +
     '<circle cx="60" cy="88" r="3" fill="#9db4d6"/></svg>');
 
-  const estado = { cargado: false, cargando: false, categorias: [], productos: [], cat: null, sub: null, texto: '', orden: 'relevancia', pagina: 1 };
+  const estado = { cargado: false, cargando: false, categorias: [], productos: [], cat: null, sub: null, precio: null, texto: '', orden: 'relevancia', pagina: 1 };
   const $ = function (id) { return document.getElementById(id); };
 
   function el(tag, clase, texto) {
@@ -100,13 +107,22 @@
   function familia(id) { return [id].concat(hijos(id).map(function (h) { return h.id; })); }
   function contar(ids) { return estado.productos.filter(function (p) { return ids.indexOf(p.categoria_id) !== -1; }).length; }
 
-  function filtrados() {
+  function rango(id) { return RANGOS.filter(function (r) { return r.id === id; })[0] || null; }
+  function enRango(p, r) { const v = precioFinal(p); return v >= r.min && v <= r.max; }
+
+  // Productos de la categoria y la busqueda actuales, SIN el filtro de precio (sirve para contar cada rango)
+  function base() {
     const ids = estado.sub !== null ? [estado.sub] : (estado.cat !== null ? familia(estado.cat) : null);
     const palabras = norm(estado.texto).split(/\s+/).filter(Boolean);
-    const lista = estado.productos.filter(function (p) {
+    return estado.productos.filter(function (p) {
       if (ids && ids.indexOf(p.categoria_id) === -1) return false;
       return palabras.every(function (w) { return p.busqueda.indexOf(w) !== -1; });
     });
+  }
+
+  function filtrados() {
+    const r = rango(estado.precio);
+    const lista = r ? base().filter(function (p) { return enRango(p, r); }) : base();
     const o = estado.orden;
     lista.sort(function (a, b) {
       if (a.disponible !== b.disponible) return a.disponible ? -1 : 1;
@@ -180,6 +196,14 @@
     });
   }
 
+  function icono(clase) {
+    const i = el('i', clase);
+    i.setAttribute('aria-hidden', 'true');
+    return i;
+  }
+
+  // Tarjeta estilo marketplace: foto grande, nombre, precio grande, % OFF y envio en verde.
+  // Solo se muestra lo que es verdad: nada de cuotas ni estrellas inventadas.
   function tarjeta(p) {
     const card = el('article', 't-card' + (p.disponible ? '' : ' agotado'));
     const foto = el('button', 't-foto');
@@ -189,36 +213,100 @@
     foto.appendChild(imgCard);
     activarZoom(foto, imgCard, 2, false, false);
     if (!p.disponible) foto.appendChild(el('span', 't-badge agotado', 'Agotado'));
-    else if (p.precio_oferta) foto.appendChild(el('span', 't-badge oferta', '-' + Math.round((1 - p.precio_oferta / p.precio) * 100) + '%'));
     foto.addEventListener('click', function () { abrirDetalle(p); });
 
     const info = el('div', 't-info');
-    info.appendChild(el('h3', 't-nombre', p.nombre));
+    // La linea de la marca siempre ocupa su espacio, asi los precios quedan alineados entre tarjetas
+    info.appendChild(el('span', 't-marca', p.marca || ' '));
+    const h = el('h3', 't-nombre');
+    const nom = el('button', 't-nombre-btn', p.nombre);
+    nom.type = 'button';
+    nom.addEventListener('click', function () { abrirDetalle(p); });
+    h.appendChild(nom);
+    info.appendChild(h);
+
+    if (p.precio_oferta) info.appendChild(el('s', 't-antes', peso.format(p.precio)));
     const pr = el('div', 't-precio');
     pr.appendChild(el('strong', '', peso.format(precioFinal(p))));
-    if (p.precio_oferta) pr.appendChild(el('s', '', peso.format(p.precio)));
+    if (p.precio_oferta) pr.appendChild(el('span', 't-off', Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'));
+    info.appendChild(pr);
+
+    if (!p.disponible) info.appendChild(el('p', 't-sin', 'Sin unidades por ahora'));
+    else if (precioFinal(p) >= ENVIO_GRATIS) info.appendChild(el('p', 't-envio', 'Env\u00edo gratis en Cartagena'));
+
     if (p.disponible && window.DCCarrito) {
       const add = el('button', 't-add');
       add.type = 'button';
       add.setAttribute('aria-label', 'Agregar ' + p.nombre + ' al carrito');
-      add.title = 'Agregar al carrito';
       add.appendChild(window.DCCarrito.imagen());
+      add.appendChild(el('span', '', 'Agregar al carrito'));
       add.addEventListener('click', function () { window.DCCarrito.agregar(p, add); });
-      pr.appendChild(add);
+      info.appendChild(add);
     }
-    info.appendChild(pr);
-    const ver = el('button', 't-ver');
-    ver.type = 'button';
-    ver.appendChild(document.createTextNode('Ver detalle'));
-    const flecha = el('i', 'fas fa-chevron-right');
-    flecha.setAttribute('aria-hidden', 'true');
-    ver.appendChild(flecha);
-    ver.addEventListener('click', function () { abrirDetalle(p); });
-    info.appendChild(ver);
 
     card.appendChild(foto);
     card.appendChild(info);
     return card;
+  }
+
+  // Filtro de precio de la barra lateral, con cuantos productos hay en cada rango
+  function pintarPrecios() {
+    const cont = $('t-precios');
+    if (!cont) return;
+    cont.innerHTML = '';
+    const lista = base();
+    RANGOS.forEach(function (r) {
+      const n = lista.filter(function (p) { return enRango(p, r); }).length;
+      const activo = estado.precio === r.id;
+      if (!n && !activo) return;
+      const b = el('button', 'ml-rango' + (activo ? ' activo' : ''));
+      b.type = 'button';
+      b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+      b.appendChild(el('span', '', r.texto));
+      b.appendChild(el('span', 'n', '(' + n + ')'));
+      b.addEventListener('click', function () { estado.precio = activo ? null : r.id; estado.pagina = 1; pintarPrecios(); pintarGrid(); });
+      cont.appendChild(b);
+    });
+    if (estado.precio) {
+      const q = el('button', 'ml-quitar');
+      q.type = 'button';
+      q.appendChild(icono('fas fa-xmark'));
+      q.appendChild(document.createTextNode(' Quitar filtro de precio'));
+      q.addEventListener('click', function () { estado.precio = null; estado.pagina = 1; pintarPrecios(); pintarGrid(); });
+      cont.appendChild(q);
+    }
+  }
+
+  // Ruta y titulo de lo que se esta viendo (como "Tienda > Audio")
+  function pintarCabeza(cantidad) {
+    const cat = estado.categorias.find(function (c) { return c.id === estado.cat; });
+    const sub = estado.categorias.find(function (c) { return c.id === estado.sub; });
+    const texto = estado.texto.trim();
+    $('t-ruta').textContent = 'Tienda' + (cat ? ' \u203a ' + cat.nombre : '') + (sub ? ' \u203a ' + sub.nombre : '');
+    $('t-titulo-cat').textContent = texto ? '\u201c' + texto + '\u201d' : (sub ? sub.nombre : (cat ? cat.nombre : 'Todos los productos'));
+    $('t-conteo').textContent = cantidad + (cantidad === 1 ? ' resultado' : ' resultados');
+  }
+
+  // Numeros de pagina: 1 ... 4 5 6 ... 14
+  function pintarPaginas(total) {
+    const cont = $('t-pag-nums');
+    cont.innerHTML = '';
+    const actual = estado.pagina;
+    const ver = [];
+    for (let i = 1; i <= total; i++) {
+      if (i === 1 || i === total || Math.abs(i - actual) <= 1) ver.push(i);
+    }
+    let previo = 0;
+    ver.forEach(function (i) {
+      if (i - previo > 1) cont.appendChild(el('span', 'ml-puntos', '\u2026'));
+      previo = i;
+      const b = el('button', 'ml-num' + (i === actual ? ' activo' : ''), String(i));
+      b.type = 'button';
+      b.setAttribute('aria-label', 'P\u00e1gina ' + i);
+      if (i === actual) b.setAttribute('aria-current', 'page');
+      b.addEventListener('click', function () { if (i !== estado.pagina) { estado.pagina = i; pintarGrid(); irAlPanel(); } });
+      cont.appendChild(b);
+    });
   }
 
   function pintarGrid() {
@@ -227,16 +315,16 @@
     if (estado.pagina > total) estado.pagina = total;
     const grid = $('t-grid');
     grid.innerHTML = '';
-    $('t-conteo').textContent = lista.length + (lista.length === 1 ? ' producto' : ' productos');
-    if (!lista.length) grid.appendChild(el('p', 't-vacio', 'No encontramos productos con esa b\u00fasqueda. Prueba con otra palabra o cambia de categor\u00eda.'));
+    pintarCabeza(lista.length);
+    if (!lista.length) grid.appendChild(el('p', 't-vacio', 'No encontramos productos con esa b\u00fasqueda. Prueba con otra palabra, cambia de categor\u00eda o quita el filtro de precio.'));
     lista.slice((estado.pagina - 1) * POR_PAGINA, estado.pagina * POR_PAGINA).forEach(function (p) { grid.appendChild(tarjeta(p)); });
     $('t-paginas').hidden = lista.length <= POR_PAGINA;
-    $('t-pag-txt').textContent = estado.pagina + ' / ' + total;
+    pintarPaginas(total);
     $('t-ant').disabled = estado.pagina <= 1;
     $('t-sig').disabled = estado.pagina >= total;
   }
 
-  function pintarTodo() { pintarLateral(); pintarChips(); pintarGrid(); }
+  function pintarTodo() { pintarLateral(); pintarChips(); pintarPrecios(); pintarGrid(); }
 
   // Zoom con el cursor: la imagen se agranda y se desplaza siguiendo el mouse (o el dedo)
   function activarZoom(caja, img, base, tactil, rueda) {
@@ -301,6 +389,7 @@
 
   function crearModal() {
     modal = el('div', 't-modal');
+    modal.id = 't-modal';
     modal.hidden = true;
     const fondo = el('div', 't-modal-fondo');
     const caja = el('div', 't-modal-caja');
@@ -366,8 +455,16 @@
     info.appendChild(el('span', 'tm-codigo', 'C\u00f3digo: ' + p.codigo));
     const precio = el('div', 'tm-precio');
     precio.appendChild(el('strong', 'ahora', peso.format(precioFinal(p))));
-    if (p.precio_oferta) precio.appendChild(el('s', 'antes', peso.format(p.precio)));
+    if (p.precio_oferta) {
+      precio.appendChild(el('s', 'antes', peso.format(p.precio)));
+      precio.appendChild(el('span', 't-off', Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'));
+    }
     info.appendChild(precio);
+    if (p.disponible) {
+      info.appendChild(precioFinal(p) >= ENVIO_GRATIS
+        ? el('p', 't-envio', 'Envío gratis en Cartagena')
+        : el('p', 't-retiro', 'Retiro gratis en nuestro taller · envío gratis en Cartagena en compras desde $400.000'));
+    }
 
     // La disponibilidad la define el campo "disponible" (se maneja a mano). No se muestra el numero de stock:
     // la venta se cierra por WhatsApp y nadie lo descuenta solo, asi que un numero se desactualizaria.
@@ -416,10 +513,14 @@
     const buscar = $('t-buscar');
     if (!buscar) return;
     let t = null;
+    function aplicar() { estado.texto = buscar.value; estado.pagina = 1; if (estado.cargado) { pintarPrecios(); pintarGrid(); } }
     buscar.addEventListener('input', function () {
       clearTimeout(t);
-      t = setTimeout(function () { estado.texto = buscar.value; estado.pagina = 1; if (estado.cargado) pintarGrid(); }, 200);
+      t = setTimeout(aplicar, 200);
     });
+    // Enter o la lupa: busca de una vez y baja a los resultados (sin recargar la pagina)
+    const form = $('t-buscar-form');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(t); aplicar(); irAlPanel(); });
     $('t-orden').addEventListener('change', function (e) { estado.orden = e.target.value; estado.pagina = 1; if (estado.cargado) pintarGrid(); });
     $('t-ant').addEventListener('click', function () { estado.pagina--; pintarGrid(); irAlPanel(); });
     $('t-sig').addEventListener('click', function () { estado.pagina++; pintarGrid(); irAlPanel(); });

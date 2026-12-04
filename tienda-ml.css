@@ -1,0 +1,271 @@
+/* =====================================================================
+   TIENDA DAVIERCELL - estilo marketplace (tipo Mercado Libre)
+   Toma la forma de comprar de un marketplace (fondo gris claro, tarjetas
+   blancas, precio grande, % OFF y envio en verde, filtros a la izquierda)
+   pero con los colores de DAVIERCELL: la barra de busqueda es cian, no amarilla.
+   Va DESPUES de tienda.css y tema-claro.css: la tienda se ve clara en los dos
+   temas, como en los marketplaces. Los selectores empiezan por #tienda o
+   #t-modal para ganarle a las reglas anteriores sin usar !important.
+   ===================================================================== */
+#tienda, #t-modal {
+  --ml-fondo: #ededed; --ml-blanco: #fff; --ml-texto: #333; --ml-gris: #737373; --ml-gris-2: #999;
+  --ml-linea: #e6e6e6; --ml-azul: #0a6cff; --ml-azul-suave: rgba(10,108,255,.1); --ml-verde: #00a650;
+  --ml-sombra: 0 1px 2px rgba(0,0,0,.12); --ml-sombra-hover: 0 7px 16px rgba(0,0,0,.12);
+}
+#tienda, html[data-tema="claro"] #tienda { background: var(--ml-fondo); color: var(--ml-texto); }
+
+/* ---------- Barra de busqueda (franja de color de la marca) ---------- */
+#tienda .ml-barra { background: linear-gradient(180deg, #2fd0ff, #19c8ff); box-shadow: 0 1px 0 rgba(0,0,0,.1); }
+#tienda .ml-barra-in { max-width: 1920px; margin: 0 auto; padding: 12px clamp(16px, 2.4vw, 48px);
+  display: flex; align-items: center; gap: clamp(14px, 2vw, 32px); }
+#tienda .ml-marca { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; color: #031230; font-size: 1.15rem; white-space: nowrap; }
+#tienda .ml-marca i { font-size: 1.35rem; }
+#tienda .ml-marca strong { font-weight: 800; }
+/* (anula los estilos generales de "form" de style.css: columna, margen, fondo oscuro) */
+#tienda .ml-buscar { flex: 1 1 auto; max-width: 640px; width: auto; display: flex; flex-direction: row; gap: 0; margin: 0; height: 44px;
+  background: #fff; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,.25); overflow: hidden; }
+#tienda .ml-buscar input { flex: 1; width: auto; min-width: 0; height: 100%; padding: 0 16px; border: 0; border-radius: 0; background: transparent;
+  box-shadow: none; color: var(--ml-texto); font: inherit; font-size: .95rem; font-weight: 400; outline: none; }
+#tienda .ml-buscar input::placeholder { color: var(--ml-gris-2); }
+#tienda .ml-buscar button { flex: 0 0 52px; padding: 0; border: 0; border-left: 1px solid var(--ml-linea); border-radius: 0; background: #fff;
+  color: var(--ml-gris); font-size: 1.05rem; cursor: pointer; }
+#tienda .ml-buscar button:hover { background: #fff; color: var(--ml-azul); }
+#tienda .ml-buscar:focus-within { box-shadow: 0 0 0 2px #031230, 0 1px 2px rgba(0,0,0,.25); }
+#tienda .ml-promo { display: flex; align-items: center; gap: 10px; margin-left: auto; flex: 0 1 auto; color: #031230; font-size: .9rem; line-height: 1.25; }
+#tienda .ml-promo i { font-size: 1.3rem; }
+
+/* ---------- Banner y beneficios ---------- */
+#tienda .t-wrap { padding-top: 18px; }
+#tienda .t-banner { border-radius: 8px; box-shadow: var(--ml-sombra); }
+#tienda .t-beneficios { gap: 0; margin-top: 18px; background: var(--ml-blanco); border-radius: 8px; box-shadow: var(--ml-sombra); overflow: hidden; }
+#tienda .t-ben { gap: 14px; min-height: 0; padding: 18px 22px; background: transparent; border: 0; border-radius: 0; box-shadow: none;
+  color: var(--ml-gris); font-size: .82rem; line-height: 1.35; }
+#tienda .t-ben + .t-ben { border-left: 1px solid var(--ml-linea); }
+#tienda .t-ben i { color: var(--ml-azul); font-size: 1.6rem; width: 34px; }
+#tienda .t-ben span { display: flex; flex-direction: column; }
+#tienda .t-ben strong { color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
+
+/* ---------- Columna de filtros (izquierda, sin cajas, como un marketplace) ---------- */
+#tienda .t-layout { margin-top: 26px; gap: 28px; grid-template-columns: clamp(220px, 15vw, 270px) 1fr; }
+#tienda .ml-filtro { padding: 0 4px 18px; }
+#tienda .ml-filtro + .ml-filtro { padding-top: 6px; }
+#tienda .ml-filtro h3 { margin: 0 0 10px; font-size: 1rem; font-weight: 600; color: var(--ml-texto); }
+#tienda #t-cats { gap: 0; }
+#tienda .t-cat { gap: 6px; padding: 5px 0; border-radius: 0; background: none; color: var(--ml-gris); font-size: .88rem; line-height: 1.35; }
+#tienda .t-cat i { display: none; }
+#tienda .t-cat .nombre { flex: 0 1 auto; }
+#tienda .t-cat .n { min-width: 0; padding: 0; border-radius: 0; background: none; color: var(--ml-gris-2); font-size: .85rem; text-align: left; }
+#tienda .t-cat .n::before { content: "("; }
+#tienda .t-cat .n::after { content: ")"; }
+#tienda .t-cat:hover { background: none; color: var(--ml-azul); }
+#tienda .t-cat.activo { background: none; color: var(--ml-texto); font-weight: 600; }
+#tienda .t-cat.activo .n { background: none; color: var(--ml-gris-2); font-weight: 400; }
+#tienda .t-cat.sub { width: calc(100% - 14px); margin-left: 14px; font-size: .85rem; }
+#tienda .ml-precios { display: flex; flex-direction: column; align-items: flex-start; }
+#tienda .ml-rango, #tienda .ml-quitar { display: flex; gap: 6px; padding: 5px 0; border: 0; background: none; color: var(--ml-gris);
+  font: inherit; font-size: .88rem; text-align: left; cursor: pointer; }
+#tienda .ml-rango .n { color: var(--ml-gris-2); }
+#tienda .ml-rango:hover, #tienda .ml-quitar { color: var(--ml-azul); }
+#tienda .ml-rango.activo { color: var(--ml-texto); font-weight: 600; }
+#tienda .ml-quitar { margin-top: 4px; font-size: .82rem; }
+#tienda .t-segura { margin-top: 8px; gap: 14px; padding: 16px; background: var(--ml-blanco); color: var(--ml-gris); border: 0; border-radius: 8px;
+  box-shadow: var(--ml-sombra); font-weight: 400; font-size: .82rem; }
+#tienda .t-segura i { color: var(--ml-verde); font-size: 1.9rem; }
+#tienda .t-segura span { display: flex; flex-direction: column; gap: 2px; }
+#tienda .t-segura strong { color: var(--ml-texto); font-size: .95rem; }
+
+/* ---------- Cabecera de resultados ---------- */
+#tienda .t-principal { padding: 0; background: none; border: 0; box-shadow: none; }
+#tienda .ml-cabeza { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+#tienda .ml-ruta { margin: 0 0 4px; color: var(--ml-gris); font-size: .8rem; }
+#tienda .ml-cabeza h2 { margin: 0; font-size: clamp(1.3rem, 1.6vw, 1.7rem); font-weight: 600; color: var(--ml-texto); line-height: 1.2; overflow-wrap: anywhere; }
+#tienda .t-conteo { margin: 4px 0 0; color: var(--ml-gris); font-size: .85rem; }
+#tienda .ml-orden { display: flex; align-items: center; gap: 8px; color: var(--ml-texto); font-size: .9rem; font-weight: 600; white-space: nowrap; }
+#tienda .ml-orden select { height: 38px; padding: 0 12px; border: 1px solid #d6d6d6; border-radius: 6px; background: var(--ml-blanco);
+  color: var(--ml-texto); font: inherit; font-weight: 400; font-size: .9rem; cursor: pointer; }
+
+/* Categorias en pildoras: solo en tablet y celular (en computador estan en la columna izquierda) */
+#tienda .t-chips { margin: 0 0 14px; gap: 8px; }
+#tienda .t-chip { padding: 7px 14px; border: 1px solid #d6d6d6; background: var(--ml-blanco); color: var(--ml-texto); font-size: .85rem; }
+#tienda .t-chip:hover { background: #f5f5f5; }
+#tienda .t-chip.activo { background: var(--ml-azul-suave); color: var(--ml-azul); border-color: var(--ml-azul); font-weight: 600; }
+@media (min-width: 901px) { #tienda .t-chips { display: none; } }
+
+/* ---------- Tarjetas de producto ---------- */
+#tienda .t-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+#tienda .t-card { padding: 0; border: 0; border-radius: 8px; background: var(--ml-blanco); box-shadow: var(--ml-sombra); overflow: hidden;
+  transition: box-shadow .2s; }
+#tienda .t-card:hover { transform: none; box-shadow: var(--ml-sombra-hover); }
+#tienda .t-card.agotado { opacity: 1; }
+#tienda .t-card.agotado .t-foto img { opacity: .5; }
+#tienda .t-foto { aspect-ratio: 1 / 1; padding: 14px; border-radius: 0; border-bottom: 1px solid #f0f0f0; background: #fff; }
+#tienda .t-card:hover .t-foto img { transform: none; }
+#tienda .t-badge.agotado { top: 10px; left: 10px; border-radius: 4px; background: #8c8c8c; }
+#tienda .t-info { gap: 4px; padding: 14px 16px 16px; }
+#tienda .t-marca { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; color: var(--ml-gris); font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+#tienda .t-nombre { min-height: 2.7em; margin: 0 0 4px; font-size: .9rem; font-weight: 400; line-height: 1.35; display: block; overflow: visible; }
+#tienda .t-nombre-btn { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; width: 100%; padding: 0; border: 0;
+  background: none; color: var(--ml-texto); font: inherit; text-align: left; cursor: pointer; }
+#tienda .t-nombre-btn:hover { color: var(--ml-azul); }
+#tienda .t-antes { color: var(--ml-gris-2); font-size: .8rem; }
+#tienda .t-precio { margin-top: 0; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+#tienda .t-precio strong { color: var(--ml-texto); font-size: 1.5rem; font-weight: 400; letter-spacing: -.01em; }
+#tienda .t-off { color: var(--ml-verde); font-size: .88rem; }
+#tienda .t-envio, #tienda .t-retiro, #tienda .t-sin { margin: 2px 0 0; font-size: .82rem; line-height: 1.35; }
+#tienda .t-envio { color: var(--ml-verde); font-weight: 600; }
+#tienda .t-retiro { color: var(--ml-gris); }
+#tienda .t-sin { color: #c0392b; }
+
+/* Boton "Agregar al carrito": ancho completo, azul suave, abajo de la tarjeta */
+#tienda .t-add { margin: auto 0 0; width: 100%; height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px;
+  border: 0; border-radius: 6px; background: var(--ml-azul-suave); color: var(--ml-azul); font: inherit; font-size: .86rem; font-weight: 600;
+  cursor: pointer; transition: background .2s; }
+#tienda .t-info > .t-add { margin-top: auto; }
+#tienda .t-info > :nth-last-child(2) { margin-bottom: 14px; }
+#tienda .t-add::after { content: none; }
+#tienda .t-add .cx-ico { width: 20px; height: 20px; object-fit: contain; }
+#tienda .t-add:hover { transform: none; box-shadow: none; background: rgba(10,108,255,.18); }
+#tienda .t-add:focus-visible { outline: 3px solid var(--ml-azul); outline-offset: 2px; }
+#tienda .t-add.agregado { background: #e3f6ea; color: var(--ml-verde); border: 0; }
+#tienda .t-vacio { color: var(--ml-gris); background: var(--ml-blanco); border-radius: 8px; box-shadow: var(--ml-sombra); padding: 40px 20px; }
+
+/* ---------- Paginacion: < Anterior 1 2 3 ... 14 Siguiente > ---------- */
+#tienda .t-paginas { gap: 6px; margin-top: 28px; flex-wrap: wrap; }
+#tienda .ml-pag-nums { display: flex; align-items: center; gap: 4px; }
+#tienda .t-pag.ml-pag-txt { width: auto; height: 40px; padding: 0 12px; display: flex; align-items: center; gap: 8px; border: 0; border-radius: 6px;
+  background: none; color: var(--ml-azul); font: inherit; font-size: .9rem; }
+#tienda .t-pag.ml-pag-txt:hover:not(:disabled) { background: var(--ml-azul-suave); }
+#tienda .t-pag.ml-pag-txt:disabled { color: var(--ml-gris-2); opacity: 1; }
+#tienda .ml-num { min-width: 36px; height: 36px; padding: 0 6px; border: 0; border-radius: 6px; background: none; color: var(--ml-texto);
+  font: inherit; font-size: .9rem; cursor: pointer; }
+#tienda .ml-num:hover { background: #e0e0e0; }
+#tienda .ml-num.activo { background: #d9d9d9; font-weight: 600; cursor: default; }
+#tienda .ml-puntos { padding: 0 4px; color: var(--ml-gris); }
+
+/* ---------- Detalle del producto (ventana) en estilo claro ---------- */
+#t-modal .t-modal-fondo { background: rgba(0,0,0,.55); }
+#t-modal .t-modal-caja { background: #fff; color: var(--ml-texto); border: 0; border-radius: 10px; box-shadow: 0 10px 40px rgba(0,0,0,.3); }
+#t-modal .t-modal-cerrar { color: var(--ml-gris); }
+#t-modal .t-modal-cerrar:hover { color: var(--ml-texto); }
+#t-modal .tm-zoom, #t-modal .tm-principal { border-radius: 8px; }
+#t-modal .tm-mini { border: 1px solid #d6d6d6; border-radius: 6px; }
+#t-modal .tm-mini:hover { border-color: var(--ml-azul); }
+#t-modal .tm-info { gap: 8px; }
+#t-modal .tm-marca { color: var(--ml-gris); font-weight: 600; }
+#t-modal .tm-titulo { padding-right: 34px; font-size: 1.4rem; font-weight: 600; line-height: 1.3; color: var(--ml-texto); }
+#t-modal .tm-codigo { color: var(--ml-gris-2); font-size: .8rem; }
+#t-modal .tm-precio { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+#t-modal .tm-precio .ahora { color: var(--ml-texto); font-size: 2.2rem; font-weight: 300; }
+#t-modal .tm-precio .antes { margin: 0; color: var(--ml-gris-2); }
+#t-modal .t-off { color: var(--ml-verde); font-size: 1.05rem; }
+#t-modal .t-envio, #t-modal .t-retiro { margin: 0; font-size: .9rem; line-height: 1.4; }
+#t-modal .t-envio { color: var(--ml-verde); font-weight: 600; }
+#t-modal .t-retiro { color: var(--ml-gris); }
+#t-modal .tm-disp { color: var(--ml-texto); }
+#t-modal .tm-disp.no { color: #c0392b; }
+#t-modal .tm-desc { color: #555; font-size: .92rem; }
+#t-modal .tm-agregar { height: 48px; border-radius: 6px; background: var(--ml-azul); color: #fff; font-weight: 600; margin-top: 6px; }
+#t-modal .tm-agregar .cx-ico { width: 30px; height: 30px; }
+#t-modal .tm-agregar.agregado { background: var(--ml-verde); }
+#t-modal .btn-primario { display: flex; align-items: center; justify-content: center; height: 48px; padding: 0 16px; border: 0; border-radius: 6px;
+  background: var(--ml-azul-suave); color: var(--ml-azul); box-shadow: none; font-weight: 600; text-decoration: none; }
+#t-modal .btn-primario:hover { background: rgba(10,108,255,.18); transform: none; }
+
+/* ---------- Tamanos de pantalla ---------- */
+@media (max-width: 1200px) {
+  #tienda .t-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  #tienda .ml-promo { display: none; }
+}
+@media (max-width: 1100px) {
+  #tienda .t-beneficios { grid-template-columns: repeat(2, 1fr); }
+  #tienda .t-ben:nth-child(3) { border-left: 0; }
+  #tienda .t-ben:nth-child(n+3) { border-top: 1px solid var(--ml-linea); }
+}
+@media (max-width: 900px) {
+  #tienda .t-layout { grid-template-columns: minmax(0, 1fr); margin-top: 20px; }
+  #tienda .t-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* Pildoras en una sola fila que se desliza con el dedo */
+  #tienda .t-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; scrollbar-width: none; }
+  #tienda .t-chips::-webkit-scrollbar { display: none; }
+  #tienda .t-chip { flex: 0 0 auto; }
+}
+@media (max-width: 700px) {
+  #tienda .ml-marca span { display: none; }
+  #tienda .ml-buscar { max-width: none; }
+}
+@media (max-width: 600px) {
+  #tienda .ml-barra-in { padding: 10px 12px; gap: 12px; }
+  #tienda .ml-buscar { height: 42px; }
+  #tienda .t-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  #tienda .t-principal { padding: 0; }
+  #tienda .t-ben { padding: 12px 10px; font-size: .74rem; }
+  #tienda .t-ben strong { font-size: .8rem; }
+  #tienda .t-ben i { font-size: 1.3rem; }
+  #tienda .t-foto { padding: 8px; }
+  #tienda .t-info { padding: 10px 10px 12px; }
+  #tienda .t-precio strong { font-size: 1.2rem; }
+  #tienda .t-nombre { font-size: .84rem; }
+  #tienda .t-add { height: 36px; font-size: .78rem; gap: 6px; }
+  #tienda .ml-cabeza { align-items: flex-start; }
+  #tienda .ml-orden { font-size: .85rem; }
+  #tienda .ml-pag-txt span { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { #tienda .t-card, #tienda .t-add { transition: none; } }
+
+/* =====================================================================
+   FILTROS ARRIBA (retoque final): Categorias y Precio salen de la columna
+   izquierda y quedan en una barra blanca encima de los productos, asi la
+   cuadricula usa todo el ancho. Es el mismo <aside class="t-lateral"> de
+   siempre (tienda.js no cambia); solo cambia su forma:
+     fila 1: Categorias en pildoras   fila 2: Precio en pildoras + Compra segura
+   Las subcategorias se ven en #t-subchips (debajo del titulo), por eso aqui
+   se ocultan las .t-cat.sub y las pildoras repetidas de #t-chips.
+   ===================================================================== */
+#tienda .t-layout { display: block; margin-top: 18px; }
+#tienda .t-lateral { display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "cats cats" "precio segura";
+  margin: 0 0 22px; padding: 4px 22px; background: var(--ml-blanco); border-radius: 8px; box-shadow: var(--ml-sombra); }
+#tienda .t-lateral .ml-filtro:first-child { grid-area: cats; border-bottom: 1px solid var(--ml-linea); }
+#tienda .t-lateral .ml-filtro:nth-child(2) { grid-area: precio; }
+#tienda .t-lateral .ml-filtro { display: grid; grid-template-columns: 104px minmax(0, 1fr); align-items: center; gap: 12px; padding: 14px 0; }
+#tienda .t-lateral .ml-filtro + .ml-filtro { padding-top: 14px; }
+#tienda .t-lateral .ml-filtro h3 { margin: 0; color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
+
+/* Pildoras de categorias y de precio */
+#tienda #t-cats, #tienda .ml-precios { display: flex; flex-flow: row wrap; align-items: center; gap: 8px; }
+#tienda .t-cat, #tienda .ml-rango { display: inline-flex; align-items: center; gap: 6px; width: auto; margin: 0; padding: 7px 14px; border: 1px solid #d6d6d6; border-radius: 999px;
+  background: var(--ml-blanco); color: var(--ml-texto); font-size: .86rem; font-weight: 400; line-height: 1.2; white-space: nowrap; transition: border-color .15s, background .15s, color .15s; }
+#tienda .t-cat .n, #tienda .ml-rango .n { color: var(--ml-gris-2); font-size: .8rem; }
+#tienda .t-cat:hover, #tienda .ml-rango:hover { background: #f5f7fb; border-color: #b9c7dc; color: var(--ml-azul); }
+#tienda .t-cat.activo, #tienda .ml-rango.activo { background: var(--ml-azul-suave); border-color: var(--ml-azul); color: var(--ml-azul); font-weight: 600; }
+#tienda .t-cat.activo .n, #tienda .ml-rango.activo .n { color: var(--ml-azul); }
+#tienda .t-cat.sub { display: none; }
+#tienda .ml-quitar { margin: 0; padding: 7px 4px; font-size: .84rem; }
+#tienda .t-cat:focus-visible, #tienda .ml-rango:focus-visible, #tienda .ml-quitar:focus-visible { outline: 3px solid rgba(10,108,255,.35); outline-offset: 2px; }
+
+/* Compra segura: nota discreta a la derecha del precio */
+#tienda .t-lateral .t-segura { grid-area: segura; align-self: center; margin: 0 0 0 24px; padding: 8px 0 8px 22px; border-left: 1px solid var(--ml-linea);
+  border-radius: 0; background: none; box-shadow: none; gap: 12px; font-size: .8rem; }
+#tienda .t-lateral .t-segura i { font-size: 1.5rem; }
+#tienda .t-lateral .t-segura strong { font-size: .88rem; }
+
+/* Las pildoras de categorias de abajo ya no hacen falta; las subcategorias si */
+#tienda #t-chips { display: none; }
+#tienda #t-subchips:not(:empty) { display: flex; gap: 8px; margin: 0 0 16px; }
+#tienda #t-subchips .t-chip { padding: 6px 13px; border-color: #d6d6d6; border-radius: 999px; font-size: .84rem; font-weight: 400; }
+#tienda #t-subchips .t-chip.activo { border-color: var(--ml-azul); font-weight: 600; }
+
+/* La cuadricula aprovecha todo el ancho */
+@media (min-width: 1200px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
+
+/* Tablet y celular: cada fila se desliza con el dedo, y Compra segura va al final */
+@media (max-width: 900px) {
+  #tienda .t-lateral { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "cats" "precio" "segura"; padding: 2px 16px; }
+  #tienda .t-lateral .ml-filtro { grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 12px 0; }
+  #tienda .t-lateral .ml-filtro + .ml-filtro { padding-top: 12px; }
+  #tienda #t-cats, #tienda .ml-precios { flex-wrap: nowrap; overflow-x: auto; margin: 0 -16px; padding: 0 16px 2px; scrollbar-width: none; }
+  #tienda #t-cats::-webkit-scrollbar, #tienda .ml-precios::-webkit-scrollbar { display: none; }
+  #tienda .t-cat, #tienda .ml-rango, #tienda .ml-quitar { flex: 0 0 auto; }
+  #tienda .t-lateral .t-segura { margin: 0; padding: 12px 0; border-left: 0; border-top: 1px solid var(--ml-linea); }
+}

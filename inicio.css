@@ -1,0 +1,331 @@
+/* =============================================
+   DAVIERCELL - Encabezado e inicio (diseno 2026)
+   Cargar al final: ajusta header, hero, franja de datos, marcas y tarjetas de servicio.
+============================================= */
+
+/* ---------- Encabezado ---------- */
+/* Barra mas alta (pedido de Davier): 20px arriba/abajo en celular y tablet, 30px en computador */
+header { padding: 20px var(--margen); }
+.logo-texto { font-weight: 800; font-size: clamp(1.55rem, 2.3vw, 2.5rem); line-height: 1; letter-spacing: .3px;
+  color: #fff; text-decoration: none; white-space: nowrap; }
+.logo-texto span { color: #19c8ff; }
+.logo-texto:focus-visible { outline: 2px solid #19c8ff; outline-offset: 4px; border-radius: 4px; }
+
+nav#nav-menu a.nav-tel { color: #fff; font-weight: 700; }
+nav#nav-menu a.nav-tel i { color: #19c8ff; margin-right: 8px; }
+nav#nav-menu a.btn-contactar { background: transparent; color: #fff !important; border: 1.5px solid #19c8ff;
+  border-radius: 10px; padding: 11px 30px; font-weight: 600; box-shadow: 0 0 18px rgba(25,200,255,.12); transition: background .2s, color .2s; }
+nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !important; }
+
+@media (min-width: 480px) and (max-width: 1199px) { nav#nav-menu a.nav-tel { display: none; } }
+@media (min-width: 480px) {
+  nav#nav-menu a { font-weight: 500; letter-spacing: 0; color: #dbe6f5; }
+  nav#nav-menu a.activo { color: #19c8ff; border-bottom: 2px solid #19c8ff; padding-bottom: 10px; margin-bottom: -12px; }
+}
+@media (min-width: 1200px) {
+  header { padding: 30px var(--margen); flex-wrap: nowrap; }
+  .btn-tema { margin-left: clamp(14px, 1.4vw, 26px); }
+  nav#nav-menu { flex: 1 1 0; min-width: 0; align-items: center; gap: 14px clamp(22px, 2.6vw, 52px) !important;
+    margin-left: clamp(28px, 4vw, 80px); padding-left: clamp(28px, 4vw, 80px) !important; border-left: 1px solid rgba(120,160,220,.22) !important; }
+  nav#nav-menu a { font-size: 1.02rem; }
+  nav#nav-menu a.nav-tel { margin-left: auto; font-size: 1.1rem; }
+  nav#nav-menu a.btn-contactar { margin-left: 4px; padding: 15px 42px; position: relative; }
+  nav#nav-menu a.btn-contactar::before { content: ""; position: absolute; left: calc(-1 * clamp(13px, 1.3vw, 28px)); top: 4px; bottom: 4px;
+    border-left: 1px solid rgba(120,160,220,.22); }
+}
+@media (min-width: 1200px) and (max-width: 1499px) {
+  nav#nav-menu { gap: 14px 20px !important; margin-left: 22px; padding-left: 22px !important; }
+  nav#nav-menu a { font-size: .95rem; }
+  nav#nav-menu a.nav-tel { font-size: 1rem; }
+  nav#nav-menu a.btn-contactar { padding: 11px 24px; }
+  nav#nav-menu a.btn-contactar::before { left: -11px; }
+}
+@media (max-width: 479px) {
+  nav#nav-menu a.nav-tel { font-size: 1.05rem; }
+  nav#nav-menu a.btn-contactar { text-align: center; }
+}
+
+/* ---------- Hero ---------- */
+.hero-nuevo { padding: 40px var(--margen) 34px; }
+.hero-nuevo canvas { opacity: .28; }
+.hero-nuevo-grid { gap: 28px 40px; }
+.hero-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 22px; border-radius: 999px;
+  border: 1.5px solid rgba(25,200,255,.55); background: rgba(25,200,255,.06); color: #19c8ff;
+  font-size: clamp(.74rem, .95vw, .95rem); font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
+.hero-texto h1 { font-size: clamp(2.3rem, 4.7vw, 5.6rem); line-height: 1.04; letter-spacing: -.018em; margin: 26px 0 20px; color: #fff; }
+.hero-desc { color: var(--muted); font-size: clamp(1rem, 1.3vw, 1.32rem); line-height: 1.5; max-width: 640px; margin-bottom: 30px; }
+
+.hero-feats { list-style: none; display: flex; flex-wrap: wrap; gap: 18px 0; margin: 0 0 36px; padding: 0; }
+.hero-feats li { display: flex; align-items: center; gap: 14px; padding: 0 clamp(16px, 2.2vw, 40px); border-left: 1px solid rgba(150,180,220,.25);
+  color: var(--txt); font-size: clamp(.9rem, 1.1vw, 1.12rem); line-height: 1.3; }
+.hero-feats li:first-child { padding-left: 0; border-left: 0; }
+.ico { width: 44px; height: 44px; flex: 0 0 auto; fill: none; stroke: #19c8ff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ico .relleno { fill: #19c8ff; stroke: none; }
+
+.hero-nuevo .hero-botones { gap: 18px 26px; }
+.hero-nuevo .btn-primario, .hero-nuevo .btn-secundario { border-radius: 8px; padding: 16px 34px; font-size: clamp(.95rem, 1.15vw, 1.15rem); gap: 14px; }
+.hero-nuevo .btn-primario { background: #19c8ff; color: #04122b; font-weight: 600; box-shadow: 0 0 26px rgba(25,200,255,.35); }
+.hero-nuevo .btn-secundario { background: rgba(9,20,42,.65); border: 1px solid rgba(150,180,220,.35); color: #fff; font-weight: 500; padding-left: 44px; padding-right: 44px; }
+.hero-nuevo .btn-secundario:hover { border-color: #19c8ff; }
+.hero-nuevo .hero-botones i { font-size: .8em; }
+
+.hero-imagen { align-self: stretch; }
+.hero-imagen .hero-podio { display: block; width: 100%; max-width: 900px; height: auto; margin: 0 auto; filter: none; max-height: none; }
+
+/* Franja de datos */
+.hero-stats { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 0; padding: 6px 0;
+  background: rgba(10,24,50,.6); border: 1px solid rgba(90,140,210,.35); border-radius: 12px; }
+.hero-stat { justify-content: center; gap: 18px; padding: 14px 18px; }
+.hero-stat i { width: auto; height: auto; background: none; border-radius: 0; font-size: 1.85rem; color: #19c8ff; }
+.hero-stat span { font-size: clamp(.95rem, 1.15vw, 1.15rem); color: var(--txt); }
+
+/* Marcas */
+.marcas-fila { grid-column: 1 / -1; list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 0;
+  color: var(--txt); }
+.marcas-fila li { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 6px 10px; font-size: clamp(1.05rem, 1.6vw, 1.75rem); line-height: 1; white-space: nowrap; }
+.m-samsung { font-weight: 800; letter-spacing: .14em; font-size: clamp(.95rem, 1.35vw, 1.45rem) !important; }
+.m-xiaomi, .m-motorola { font-weight: 500; }
+.m-xiaomi b { display: inline-grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: .38em; background: #ff6900; color: #fff; font-weight: 700; font-size: .95em; }
+.m-motorola b { display: inline-grid; place-items: center; width: 1.45em; height: 1.45em; border-radius: 50%; background: #fff; color: #07122a; font-weight: 800; font-size: .9em; }
+.m-huawei { font-weight: 700; letter-spacing: .04em; font-size: clamp(.95rem, 1.3vw, 1.35rem) !important; }
+.m-huawei svg { width: 1.9em; height: 1.9em; }
+.m-oppo { font-weight: 500; letter-spacing: .06em; font-size: clamp(1.2rem, 1.9vw, 2rem) !important; }
+.m-realme b { background: #ffc915; color: #07122a; font-weight: 500; padding: .18em .5em; font-size: .85em; }
+
+/* Tarjetas de servicio */
+.ini-servicios { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr; gap: 18px; }
+.ini-serv { display: flex; align-items: center; gap: clamp(16px, 2vw, 30px); padding: clamp(20px, 2vw, 30px) clamp(18px, 2.2vw, 36px);
+  background: linear-gradient(180deg, rgba(14,32,62,.85), rgba(7,17,38,.9)); border: 1px solid rgba(90,140,210,.35); border-radius: 14px;
+  color: inherit; text-decoration: none; transition: transform .25s, border-color .25s, box-shadow .25s; }
+.ini-serv .ico { width: clamp(50px, 4.4vw, 66px); height: clamp(50px, 4.4vw, 66px); stroke-width: 1.3; }
+.ini-serv h3 { margin: 0 0 6px; color: #fff; font-size: clamp(1.05rem, 1.28vw, 1.45rem); font-weight: 600; }
+.ini-serv p { margin: 0; color: var(--muted); font-size: clamp(.85rem, .95vw, .98rem); line-height: 1.45; }
+.ini-flecha { margin-left: auto; flex: 0 0 auto; width: 50px; height: 50px; border-radius: 50%; border: 1.5px solid #19c8ff; color: #19c8ff;
+  display: grid; place-items: center; transition: background .25s, color .25s; }
+.ini-serv:hover { transform: translateY(-3px); border-color: #19c8ff; box-shadow: 0 10px 30px rgba(0,140,255,.18); }
+.ini-serv:hover .ini-flecha { background: #19c8ff; color: #04122b; }
+.ini-serv:focus-visible { outline: 2px solid #19c8ff; outline-offset: 3px; }
+
+@media (min-width: 700px) {
+  .hero-stats { grid-template-columns: repeat(3, 1fr); padding: 0; }
+  .hero-stat { padding: 22px 18px; }
+  .hero-stat + .hero-stat { border-left: 1px solid rgba(150,180,220,.25); }
+  .marcas-fila { grid-template-columns: repeat(6, 1fr); }
+  .marcas-fila li + li { border-left: 1px solid rgba(150,180,220,.22); }
+}
+@media (min-width: 900px) {
+  .hero-nuevo { padding: 46px var(--margen) 40px; }
+  .hero-nuevo-grid { grid-template-columns: .95fr 1.05fr; }
+  .hero-imagen { margin-right: calc(-1 * var(--margen)); }
+}
+@media (min-width: 900px) {
+  .hero-feats { flex-wrap: nowrap; }
+  .hero-feats li { padding: 0 clamp(12px, 1.6vw, 40px); gap: clamp(8px, .9vw, 14px); font-size: clamp(.82rem, 1.05vw, 1.12rem); }
+  .hero-feats .ico { width: clamp(32px, 2.7vw, 44px); height: clamp(32px, 2.7vw, 44px); }
+  .hero-nuevo .btn-primario, .hero-nuevo .btn-secundario { padding: clamp(12px, 1.1vw, 16px) clamp(20px, 2.2vw, 34px); }
+}
+@media (min-width: 1200px) { .ini-servicios { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 1400px) { .ini-serv h3 { white-space: nowrap; } }
+@media (max-width: 699px) {
+  .hero-stat { justify-content: flex-start; }
+  .hero-stat + .hero-stat { border-top: 1px solid rgba(150,180,220,.2); }
+}
+@media (max-width: 520px) {
+  .hero-feats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; }
+  .hero-feats li { flex-direction: column; text-align: center; gap: 8px; padding: 0 6px; font-size: .85rem; }
+  .hero-feats .ico { width: 36px; height: 36px; }
+  .hero-nuevo .hero-botones a { flex: 1 1 100%; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { .ini-serv, .ini-flecha { transition: none; } .ini-serv:hover { transform: none; } }
+
+/* ---------- Panel "Nuestra tienda" ---------- */
+.ini-tienda-wrap { max-width: var(--ancho-max); margin: 0 auto; padding: 18px var(--margen) 44px; }
+.ini-tienda { position: relative; display: grid; grid-template-columns: 1fr; gap: 26px; overflow: hidden;
+  padding: clamp(24px, 3.2vw, 60px) clamp(20px, 3vw, 56px) clamp(20px, 2vw, 34px);
+  border: 1px solid rgba(100,160,240,.38); border-radius: 26px;
+  background: radial-gradient(900px 440px at 62% 28%, rgba(22,96,210,.28), transparent 62%),
+              radial-gradient(620px 320px at 0% 100%, rgba(10,60,160,.22), transparent 62%),
+              linear-gradient(180deg, #06142e, #030a19);
+  box-shadow: 0 0 44px rgba(0,110,255,.14), inset 0 1px 0 rgba(150,200,255,.14); }
+.it-texto { align-self: center; position: relative; z-index: 1; }
+.ini-tienda h2 { margin: 26px 0 18px; padding: 0; color: #fff; font-size: clamp(2rem, 3.5vw, 4.1rem); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
+.it-texto p { max-width: 34ch; margin: 0 0 32px; color: #b3c1d4; font-size: clamp(1rem, 1.35vw, 1.4rem); line-height: 1.45; }
+.it-boton { display: inline-flex; align-items: center; gap: clamp(18px, 2vw, 34px); padding: clamp(14px, 1.2vw, 19px) clamp(28px, 2.6vw, 44px);
+  border-radius: 14px; background: linear-gradient(180deg, #2192ff, #0a5ee8); color: #fff; text-decoration: none;
+  font-size: clamp(1.05rem, 1.4vw, 1.45rem); font-weight: 600;
+  box-shadow: inset 0 0 0 1px rgba(140,200,255,.55), 0 10px 32px rgba(10,110,255,.45); transition: transform .2s, filter .2s; }
+.it-boton i { font-size: .8em; }
+.it-boton:hover { transform: translateY(-2px); filter: brightness(1.12); }
+.it-boton:focus-visible { outline: 2px solid #19c8ff; outline-offset: 4px; }
+.it-imagen img { display: block; width: 100%; height: auto; }
+
+.it-marca { display: flex; flex-direction: column; align-self: center; padding: clamp(22px, 2vw, 32px) clamp(20px, 1.8vw, 30px);
+  border: 1px solid rgba(130,190,255,.42); border-radius: 20px; backdrop-filter: blur(6px);
+  background: linear-gradient(160deg, rgba(34,78,150,.34), rgba(6,16,38,.62));
+  box-shadow: inset 0 0 34px rgba(40,120,255,.12), 0 0 30px rgba(0,110,255,.16); }
+.it-emblema { align-self: center; width: clamp(70px, 5.2vw, 96px); height: auto; }
+.it-nombre { margin-top: 14px; text-align: center; color: #fff; font-size: clamp(1.45rem, 2.1vw, 2.25rem); font-weight: 800; letter-spacing: .02em; line-height: 1.1; }
+.it-lema { padding: 4px 0 18px; border-bottom: 1px solid rgba(150,180,220,.25); text-align: center; color: #19c8ff;
+  font-size: clamp(.78rem, 1vw, 1.05rem); font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+.it-marca ul { list-style: none; margin: 22px 0 10px; padding: 0 4px; display: grid; gap: 16px; }
+.it-marca li { display: flex; align-items: center; gap: 14px; color: #e6edf7; font-size: clamp(1rem, 1.3vw, 1.35rem); }
+.it-marca .ico { width: 30px; height: 30px; stroke-width: 1.8; }
+.it-firma { margin-top: 10px; text-align: center; color: #e8f1ff; font-family: 'Dancing Script', cursive; font-weight: 700;
+  font-size: clamp(1.45rem, 1.75vw, 2.1rem); white-space: nowrap; transform: rotate(-4deg); }
+.it-trazo { align-self: center; width: 72%; height: 16px; margin-top: -2px; fill: none; stroke: #19c8ff; stroke-width: 3; stroke-linecap: round; transform: rotate(-4deg); }
+
+.it-beneficios { grid-column: 1 / -1; list-style: none; margin: 4px 0 0; padding: 10px 0; display: grid; grid-template-columns: repeat(2, 1fr);
+  border: 1px solid rgba(120,170,240,.35); border-radius: 18px; background: rgba(6,18,42,.55); box-shadow: inset 0 1px 0 rgba(150,200,255,.1); }
+.it-beneficios li { display: flex; align-items: center; justify-content: center; gap: clamp(12px, 1.4vw, 22px); padding: 16px 12px;
+  color: #e3ebf6; font-size: clamp(.92rem, 1.25vw, 1.35rem); line-height: 1.25; }
+.it-beneficios .ico { width: clamp(40px, 3.3vw, 62px); height: clamp(40px, 3.3vw, 62px); stroke: #1a9cff; }
+.it-beneficios .relleno { fill: #1a8cff; }
+.it-beneficios .it-check { stroke: #04122b; stroke-width: 2.2; }
+.it-beneficios i { color: #1a9cff; font-size: clamp(1.9rem, 2.9vw, 3.1rem); flex: 0 0 auto; }
+
+@media (max-width: 699px) {
+  .it-beneficios li { flex-direction: column; text-align: center; gap: 10px; }
+  .it-beneficios li:nth-child(n+3) { border-top: 1px solid rgba(150,180,220,.2); }
+  .it-beneficios li:nth-child(even) { border-left: 1px solid rgba(150,180,220,.2); }
+  .it-boton { width: 100%; justify-content: center; }
+}
+@media (min-width: 700px) and (max-width: 1099px) {
+  .ini-tienda { grid-template-columns: 1.2fr .8fr; }
+  .it-imagen { grid-column: 1 / -1; grid-row: 2; }
+  .it-marca { grid-row: 1; grid-column: 2; }
+}
+@media (min-width: 700px) {
+  .it-beneficios { grid-template-columns: repeat(4, 1fr); }
+  .it-beneficios li + li { border-left: 1px solid rgba(150,180,220,.22); }
+}
+@media (min-width: 1100px) {
+  .ini-tienda { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(250px, .5fr); gap: 20px 24px; }
+  .ini-tienda h2 { font-size: clamp(2rem, 2.75vw, 4rem); white-space: nowrap; }
+  .it-imagen { margin-left: -12%; align-self: end; }
+}
+@media (prefers-reduced-motion: reduce) { .it-boton { transition: none; } .it-boton:hover { transform: none; } }
+
+/* ---------- Modo claro ---------- */
+html[data-tema="claro"] .hero-texto h1, html[data-tema="claro"] .ini-serv h3 { color: #0b1d3f; }
+html[data-tema="claro"] .hero-pill { color: #0a6cff; border-color: rgba(10,108,255,.45); background: rgba(10,108,255,.06); }
+html[data-tema="claro"] .hero-feats li, html[data-tema="claro"] .marcas-fila li + li { border-color: rgba(10,60,140,.18); }
+html[data-tema="claro"] .ico { stroke: #0a6cff; }
+html[data-tema="claro"] .ico .relleno { fill: #0a6cff; }
+html[data-tema="claro"] .hero-nuevo .btn-primario { background: #0a6cff; color: #fff; box-shadow: 0 6px 20px rgba(10,108,255,.3); }
+html[data-tema="claro"] .hero-nuevo .btn-secundario { background: #fff; color: #0b1d3f; border-color: rgba(10,60,140,.3); }
+html[data-tema="claro"] .hero-imagen .hero-podio { border-radius: 24px; background: #050d1f; }
+html[data-tema="claro"] .hero-stats, html[data-tema="claro"] .ini-serv { background: #fff; border-color: rgba(10,60,140,.18); box-shadow: 0 6px 24px rgba(10,40,100,.07); }
+html[data-tema="claro"] .hero-stat i { color: #0a6cff; }
+html[data-tema="claro"] .hero-stat + .hero-stat { border-color: rgba(10,60,140,.15); }
+html[data-tema="claro"] .marcas-fila { color: #13264a; }
+html[data-tema="claro"] .m-motorola b { background: #13264a; color: #fff; }
+html[data-tema="claro"] .ini-flecha { border-color: #0a6cff; color: #0a6cff; }
+html[data-tema="claro"] .ini-serv:hover .ini-flecha { background: #0a6cff; color: #fff; }
+/* (Reglas antiguas del panel oscuro en tema claro; las anula el bloque "Panel de la tienda en tema claro" del final) */
+html[data-tema="claro"] .ini-tienda h2 { color: #fff; }
+html[data-tema="claro"] .ini-tienda .hero-pill { color: #19c8ff; border-color: rgba(25,200,255,.55); background: rgba(25,200,255,.06); }
+html[data-tema="claro"] .ini-tienda .ico { stroke: #19c8ff; }
+html[data-tema="claro"] .ini-tienda .it-beneficios .ico { stroke: #1a9cff; }
+html[data-tema="claro"] .ini-tienda .it-beneficios .relleno { fill: #1a8cff; }
+html[data-tema="claro"] .ini-tienda { box-shadow: 0 14px 40px rgba(10,40,100,.25); }
+
+/* =====================================================================
+   TONO SOBRIO (igual que Servicios, Sobre el tecnico, Condiciones y PQRS)
+   Fotos reales (Pexels, licencia libre): portada 6755056, tienda 7190924,
+   tarjetas de servicio = las mismas fotos de Servicios.
+   Fondo gris carbon mate (oscuro) o blanco hueso (claro), sin resplandores.
+   Los colores de acento y los botones se conservan.
+   ===================================================================== */
+#inicio { --ini-panel: #191e25; --ini-borde: rgba(255,255,255,.08);
+  background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
+#inicio .hero-nuevo canvas { display: none; }   /* sin animacion de circuitos azules */
+#inicio .hero-pill { background: var(--ini-panel); border-color: rgba(255,255,255,.14); }
+#inicio .hero-nuevo .btn-primario { box-shadow: 0 4px 12px rgba(0,0,0,.25); }
+#inicio .hero-nuevo .btn-secundario { background: var(--ini-panel); border-color: rgba(255,255,255,.18); }
+
+/* Foto de portada: se funde con el fondo por los bordes */
+#inicio .hero-imagen { display: flex; align-items: center; }
+#inicio .hero-imagen .hero-foto { width: 100%; max-width: 860px; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 0; background: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent 100%); -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(to right, transparent 0, #000 22%, #000 88%, transparent 100%), linear-gradient(to bottom, transparent 0, #000 14%, #000 82%, transparent 100%); mask-composite: intersect; }
+
+/* Franja de datos y tarjetas de servicio */
+#inicio .hero-stats, #inicio .ini-serv { background: var(--ini-panel); border-color: var(--ini-borde); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+#inicio .ini-serv:hover { border-color: rgba(255,255,255,.2); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
+#inicio .ini-serv-foto { position: relative; flex: 0 0 auto; width: clamp(62px, 5vw, 84px); height: clamp(62px, 5vw, 84px); }
+#inicio .ini-serv-foto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+#inicio .ini-serv .ini-serv-foto .ico { position: absolute; right: -4px; bottom: -4px; width: 28px; height: 28px; padding: 4px; border-radius: 50%;
+  background: var(--ini-panel); border: 1px solid rgba(110,170,255,.45); stroke-width: 1.8; }
+
+/* Panel de la tienda: sigue oscuro (es de marca), pero en carbon mate y sin brillos */
+#inicio .ini-tienda { border-color: rgba(255,255,255,.1); background: radial-gradient(900px 440px at 60% 20%, rgba(255,255,255,.03), transparent 65%), #171b22;
+  box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+#inicio .ini-tienda .hero-pill { background: #1f252d; border-color: rgba(255,255,255,.14); }
+#inicio .it-boton { box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+#inicio .it-marca { background: #1f252d; border-color: rgba(255,255,255,.1); box-shadow: none; backdrop-filter: none; }
+#inicio .it-beneficios { background: #1f252d; border-color: rgba(255,255,255,.1); box-shadow: none; }
+#inicio .it-imagen { margin-left: 0; align-self: center; }
+#inicio .it-imagen .it-foto { width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; border: 1px solid rgba(255,255,255,.1); box-shadow: 0 8px 22px rgba(0,0,0,.35); }
+
+/* Tema claro: blanco hueso (el panel de la tienda tambien: ver el final del archivo) */
+html[data-tema="claro"] #inicio { --ini-panel: #fbfaf7; --ini-borde: #e2ddd3; background: #f3f1ec; }
+html[data-tema="claro"] #inicio .hero-texto .hero-pill { background: var(--ini-panel); border-color: #e2ddd3; }
+html[data-tema="claro"] #inicio .hero-nuevo .btn-primario { box-shadow: 0 4px 12px rgba(10,60,180,.16); }
+html[data-tema="claro"] #inicio .hero-nuevo .btn-secundario { background: #fff; border-color: #d8d2c7; }
+html[data-tema="claro"] #inicio .hero-stats, html[data-tema="claro"] #inicio .ini-serv { background: var(--ini-panel); border-color: #e2ddd3; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+html[data-tema="claro"] #inicio .ini-serv:hover { border-color: #d3ccc0; box-shadow: 0 6px 16px rgba(60,50,30,.08); }
+html[data-tema="claro"] #inicio .ini-serv-foto img { border-color: #d8d2c7; box-shadow: 0 4px 12px rgba(60,50,30,.12); }
+html[data-tema="claro"] #inicio .ini-serv .ini-serv-foto .ico { background: #fff; border-color: #d8d2c7; }
+html[data-tema="claro"] #inicio .ini-tienda { box-shadow: 0 10px 28px rgba(60,50,30,.16); }
+
+/* Puntos de la portada (diagnostico, repuestos, garantia) con foto real redonda
+   (Pexels 6755092, 6755138, 4173198) y el icono como sello en la esquina */
+#inicio .hf-foto { position: relative; flex: 0 0 auto; width: clamp(48px, 3.8vw, 62px); height: clamp(48px, 3.8vw, 62px); }
+#inicio .hf-foto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+#inicio .hero-feats .hf-foto .ico { position: absolute; right: -5px; bottom: -5px; width: 24px; height: 24px; padding: 3px; border-radius: 50%;
+  background: var(--ini-panel); border: 1px solid rgba(110,170,255,.45); stroke-width: 1.9; }
+html[data-tema="claro"] #inicio .hf-foto img { border-color: #d8d2c7; box-shadow: 0 4px 12px rgba(60,50,30,.12); }
+html[data-tema="claro"] #inicio .hero-feats .hf-foto .ico { background: #fff; border-color: #d8d2c7; }
+
+/* Franja de la tienda (compra segura, atencion, productos, asesoria) con foto real redonda
+   (Pexels 3865905, 6869055, 19281836, 7681371) y el icono como sello en la esquina */
+#inicio .itb-foto { position: relative; flex: 0 0 auto; width: clamp(54px, 4.2vw, 70px); height: clamp(54px, 4.2vw, 70px); }
+#inicio .itb-foto img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; border: 1px solid rgba(255,255,255,.14); box-shadow: 0 4px 12px rgba(0,0,0,.35); }
+#inicio .it-beneficios .itb-foto .ico, #inicio .it-beneficios .itb-foto i { position: absolute; right: -5px; bottom: -5px; display: grid; place-items: center;
+  width: 26px; height: 26px; padding: 4px; border-radius: 50%; background: #1f252d; border: 1px solid rgba(110,170,255,.45); font-size: 12px; }
+#inicio .it-beneficios .itb-foto i { padding: 0; }
+#inicio .it-beneficios li { justify-content: flex-start; padding-left: clamp(14px, 1.8vw, 30px); }
+@media (max-width: 699px) { #inicio .it-beneficios li { justify-content: center; padding-left: 12px; } }
+
+/* Pastillas con foto real. Hero: mano reparando un celular (Pexels 6755075, mesa verde pasada a azul).
+   "Nuestra tienda": carrito real (foto Pexels 20614095, licencia libre; fondo naranja pasado al azul de la marca) */
+#inicio .it-pill { padding: 5px 20px 5px 5px; gap: 12px; }
+.it-pill-foto { flex: none; width: 44px; height: 44px; border-radius: 50%; overflow: hidden;
+  border: 1.5px solid rgba(110,170,255,.45); box-shadow: 0 2px 6px rgba(0,0,0,.35); background: #0f48c4; }
+.it-pill-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
+@media (max-width: 699px) { .it-pill-foto { width: 38px; height: 38px; } }
+
+/* Panel de la tienda en tema claro: blanco hueso como el resto de la pagina (antes quedaba oscuro).
+   Se conservan el boton azul, los acentos y las fotos. */
+html[data-tema="claro"] #inicio .ini-tienda { border-color: #e2ddd3; box-shadow: 0 10px 28px rgba(60,50,30,.10);
+  background: radial-gradient(900px 440px at 60% 20%, rgba(255,255,255,.7), transparent 65%), #fbfaf7; }
+html[data-tema="claro"] #inicio .ini-tienda h2 { color: #0b1d3f; }
+html[data-tema="claro"] #inicio .it-texto p { color: #4a5873; }
+html[data-tema="claro"] #inicio .ini-tienda .hero-pill { color: #0a6cff; background: #fff; border-color: #e2ddd3; }
+html[data-tema="claro"] #inicio .it-boton { box-shadow: 0 4px 12px rgba(10,60,180,.16); }
+html[data-tema="claro"] #inicio .it-boton:focus-visible { outline-color: #0a6cff; }
+html[data-tema="claro"] #inicio .it-imagen .it-foto { border-color: #e2ddd3; box-shadow: 0 8px 22px rgba(60,50,30,.14); }
+html[data-tema="claro"] #inicio .it-marca { background: #fff; border-color: #e2ddd3; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+html[data-tema="claro"] #inicio .it-nombre { color: #0b1d3f; }
+html[data-tema="claro"] #inicio .it-lema { color: #0a6cff; border-bottom-color: #e2ddd3; }
+html[data-tema="claro"] #inicio .it-marca li { color: #24324a; }
+html[data-tema="claro"] #inicio .ini-tienda .ico { stroke: #0a6cff; }
+html[data-tema="claro"] #inicio .ini-tienda .relleno { fill: #0a6cff; }
+html[data-tema="claro"] #inicio .it-beneficios .it-check { stroke: #fff; }
+html[data-tema="claro"] #inicio .it-firma { color: #1c3584; }
+html[data-tema="claro"] #inicio .it-trazo { stroke: #0a6cff; }
+html[data-tema="claro"] #inicio .it-beneficios { background: #fff; border-color: #e2ddd3; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+html[data-tema="claro"] #inicio .it-beneficios li { color: #24324a; border-color: #e7e2d9; }
+html[data-tema="claro"] #inicio .it-beneficios i { color: #0a6cff; }
+html[data-tema="claro"] #inicio .itb-foto img { border-color: #d8d2c7; box-shadow: 0 4px 12px rgba(60,50,30,.12); }
+html[data-tema="claro"] #inicio .it-beneficios .itb-foto .ico, html[data-tema="claro"] #inicio .it-beneficios .itb-foto i { background: #fff; border-color: #d8d2c7; }

@@ -1,0 +1,194 @@
+/* =====================================================================
+   PQRS - "Centro de atencion"
+   1) Encabezado  2) Formulario de radicacion + columna "Como funciona"  3) Preguntas frecuentes
+   El formulario sigue el orden de un formulario de radicacion: tipo (botones), datos,
+   relato, evidencias (zona punteada), privacidad y boton.
+   Reutiliza .tc-pill, .tc-boton (tecnico.css). Cargar despues de tecnico.css.
+   Los nombres de los campos (nombre, email, celular, tipo_solicitud, mensaje, archivos, autoriza)
+   los usan app.js y pqrs-archivos.js para guardar en la tabla "formularios": no cambiarlos.
+   ===================================================================== */
+#pqrs { --pq-linea: rgba(80,150,255,.32); --pq-caja: rgba(8,22,52,.72); --pq-texto: #c9d9f5; --pq-azul: #4d9bff;
+  background: radial-gradient(900px 480px at 85% 0%, rgba(30,100,230,.18), transparent 65%),
+    radial-gradient(800px 420px at 0% 60%, rgba(25,200,255,.06), transparent 60%), #040b1b; }
+#pqrs .ico { stroke: var(--pq-azul); }
+.pq-cabecera, .pq-bloque, .pq-cuerpo { max-width: 1500px; margin: 0 auto; padding-left: var(--margen); padding-right: var(--margen); }
+
+/* ---------- 1. Encabezado ---------- */
+.pq-cabecera { padding-top: clamp(30px, 4vw, 60px); text-align: center; display: flex; flex-direction: column; align-items: center; }
+#pqrs .pq-cabecera h2 { margin: 18px 0 10px; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
+#pqrs .pq-cabecera h2 span { background: linear-gradient(180deg, #7db8ff, #3d7fe6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#pqrs .pq-cabecera p { max-width: 760px; margin: 0; color: var(--pq-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; }
+
+#pqrs .pq-subtitulo { display: flex; align-items: center; gap: 12px; margin: 0; color: #fff; font-size: clamp(1.2rem, 1.6vw, 1.6rem); font-weight: 700; }
+.pq-num { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; font-size: 1rem; font-weight: 800;
+  color: #04122b; background: linear-gradient(180deg, #7db8ff, #3d7fe6); box-shadow: 0 0 14px rgba(60,140,255,.45); }
+
+/* ---------- 2. Formulario ---------- */
+.pq-cuerpo { padding-top: clamp(28px, 3vw, 46px); display: grid; gap: 24px; align-items: start; }
+#pqrs .pq-form { display: flex; flex-direction: column; gap: 20px; margin: 0; width: auto; padding: clamp(20px, 2.4vw, 36px);
+  border: 1px solid var(--pq-linea); border-radius: 16px; background: var(--pq-caja); box-shadow: 0 0 26px rgba(20,80,200,.12); }
+
+/* Etiquetas de los campos */
+.pq-campo { display: grid; gap: 8px; min-width: 0; }
+.pq-campo > span, .pq-radicar legend { color: #eef4ff; font-size: .92rem; font-weight: 700; }
+.pq-campo small { color: var(--muted); font-weight: 400; }
+
+/* Tipo de solicitud: botones que se marcan (por dentro son radios, accesibles con teclado) */
+.pq-radicar { margin: 0; padding: 0; border: 0; min-width: 0; }
+.pq-radicar legend { padding: 0; margin-bottom: 10px; }
+.pq-segmentos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
+.pq-seg { position: relative; display: block; cursor: pointer; }
+.pq-seg input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.pq-seg span { display: grid; place-items: center; height: 50px; padding: 0 10px; border: 1px solid rgba(110,170,255,.4); border-radius: 12px;
+  background: rgba(3,9,24,.6); color: var(--pq-texto); font-size: .92rem; font-weight: 500; text-align: center; transition: border-color .2s, background .2s, box-shadow .2s, color .2s; }
+.pq-seg:hover span { border-color: rgba(110,170,255,.8); color: #fff; }
+.pq-seg input:checked + span { border: 2px solid #6fb0ff; background: linear-gradient(180deg, rgba(40,100,210,.55), rgba(10,30,70,.85)); color: #fff; font-weight: 700;
+  box-shadow: 0 0 0 3px rgba(60,140,255,.22), 0 0 18px rgba(60,140,255,.35); }
+.pq-seg input:focus-visible + span { outline: 3px solid #7fb4ff; outline-offset: 2px; }
+#pqrs .pq-ayuda-tipo { margin: 10px 0 0; color: var(--muted); font-size: .82rem; font-weight: 400; line-height: 1.4; }
+
+/* Datos: Nombre a lo ancho; Correo y Celular lado a lado */
+.pq-campos { display: grid; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+#pqrs .pq-form input:not([type="checkbox"]):not([type="file"]):not([type="radio"]), #pqrs .pq-form textarea { height: 50px; margin: 0; padding: 0 16px;
+  border: 1px solid rgba(110,170,255,.4); border-radius: 12px; background: rgba(3,9,24,.85); color: #fff; font-size: .95rem; transition: border-color .2s, box-shadow .2s; }
+#pqrs .pq-form textarea { height: 140px; padding: 14px 16px; resize: vertical; line-height: 1.5; }
+#pqrs .pq-form input:focus, #pqrs .pq-form textarea:focus { outline: none; border-color: #6fb0ff; box-shadow: 0 0 0 3px rgba(60,140,255,.25); }
+
+/* Evidencias: zona punteada (clic o arrastrar) */
+.pq-zona { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; min-height: 92px; padding: 20px;
+  border: 1.5px dashed rgba(110,170,255,.55); border-radius: 12px; background: rgba(3,9,24,.45); text-align: center; cursor: pointer; transition: border-color .2s, background .2s; }
+.pq-zona input[type="file"] { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; padding: 0; opacity: 0; }
+.pq-zona:hover, .pq-zona.encima { border-color: #6fb0ff; background: rgba(30,80,170,.22); }
+.pq-zona:focus-within { outline: 3px solid #7fb4ff; outline-offset: 2px; }
+.pq-zona-txt { display: inline-flex; align-items: center; gap: 10px; color: #7fb8ff; font-weight: 700; font-size: .95rem; }
+.pq-zona-txt i { font-size: 1.15rem; }
+.pq-zona .pqrs-archivos-msg { margin: 0; }
+
+/* Privacidad y boton */
+#pqrs .pq-form .pqrs-legal { gap: 12px; }
+#pqrs .pq-form .pqrs-legal .nota-datos { font-size: .82rem; }
+#pqrs .pq-form .pqrs-legal .nota-datos a { white-space: nowrap; }
+#pqrs .pq-form button.pq-enviar { align-self: flex-start; height: 50px; padding: 0 34px; border-radius: 999px; font-size: 1rem; }
+.pq-exito { display: grid; gap: 14px; padding: 16px 18px; border: 1px solid rgba(37,211,102,.5); border-radius: 12px; background: rgba(10,60,40,.35); }
+.pq-exito[hidden] { display: none; }
+#pqrs .pq-exito p { display: flex; gap: 12px; margin: 0; color: #d8f5e4; font-size: .9rem; line-height: 1.5; font-weight: 400; }
+.pq-exito p i { color: #25d366; font-size: 1.3rem; margin-top: 2px; }
+.pq-exito strong { color: #fff; }
+.pq-exito .pq-boton { align-self: flex-start; width: auto; }
+
+/* ---------- Columna de ayuda ---------- */
+.pq-lado { display: grid; gap: 16px; }
+.pq-caja { padding: 20px; border: 1px solid var(--pq-linea); border-radius: 14px; background: var(--pq-caja); }
+#pqrs .pq-caja-titulo { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; color: #fff; font-size: 1.1rem; font-weight: 700; }
+.pq-pasos { list-style: none; counter-reset: pq; margin: 0; padding: 0; display: grid; gap: 16px; }
+.pq-pasos li { counter-increment: pq; position: relative; display: grid; gap: 2px; padding-left: 46px; }
+.pq-pasos li::before { content: counter(pq); position: absolute; left: 0; top: 0; width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center;
+  border: 1px solid rgba(110,170,255,.6); color: #8fc4ff; font-weight: 800; font-size: .9rem; background: rgba(20,50,110,.5); }
+.pq-pasos li:not(:last-child)::after { content: ""; position: absolute; left: 15.5px; top: 36px; bottom: -14px; width: 1px; background: var(--pq-linea); }
+.pq-pasos strong { color: #fff; font-size: .95rem; }
+.pq-pasos span, #pqrs .pq-caja p { color: var(--pq-texto); font-size: .85rem; line-height: 1.5; font-weight: 400; }
+#pqrs .pq-caja p { margin: 0 0 14px; }
+.pq-urgente { border-color: rgba(37,211,102,.4); background: linear-gradient(180deg, rgba(10,50,40,.45), var(--pq-caja)); }
+.pq-urgente .pq-caja-titulo i { color: #25d366; font-size: 1.3rem; }
+.pq-boton { margin-top: 0; width: 100%; justify-content: center; padding: 11px 18px; font-size: .95rem; }
+.pq-datos { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.pq-datos li { display: flex; gap: 12px; align-items: flex-start; color: var(--pq-texto); font-size: .85rem; line-height: 1.45; }
+.pq-datos i { flex: 0 0 18px; margin-top: 3px; color: var(--pq-azul); text-align: center; }
+.pq-datos a { color: var(--pq-texto); text-decoration: none; overflow-wrap: anywhere; }
+.pq-datos a:hover { color: #fff; text-decoration: underline; }
+
+/* ---------- 3. Preguntas frecuentes ---------- */
+.pq-bloque { padding-top: clamp(32px, 3.4vw, 52px); }
+.pq-faq { padding-bottom: clamp(40px, 4vw, 70px); }
+.pq-faq .pq-subtitulo { margin-bottom: 18px !important; }
+#pqrs .pq-faq-intro { margin: -8px 0 18px; color: var(--pq-texto); font-weight: 400; }
+#pqrs .pq-faq-lista { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) !important; align-items: start; margin-top: 0; }
+#pqrs .faq-item { padding: 0; border-radius: 10px; background: var(--pq-caja) !important; border: 1px solid var(--pq-linea) !important; box-shadow: none; }
+#pqrs .faq-item:hover { border-color: rgba(110,170,255,.7) !important; }
+#pqrs .faq-pregunta { padding: 16px 18px; font-size: .92rem; font-weight: 600; }
+#pqrs .faq-mas { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--pq-linea); font-size: 1.1rem; }
+#pqrs .faq-respuesta { margin: 0; padding: 0 18px 16px; border-top: 0; }
+#pqrs .faq-respuesta p { margin: 0; padding-top: 12px; border-top: 1px solid rgba(80,150,255,.18); color: var(--pq-texto); font-weight: 400; line-height: 1.6; text-align: left; }
+
+/* ---------- Tamanos de pantalla ---------- */
+@media (min-width: 640px) {
+  .pq-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pq-campos .pq-ancho { grid-column: 1 / -1; }
+}
+@media (min-width: 900px) {
+  #pqrs .pq-faq-lista { grid-template-columns: repeat(2, minmax(0, 1fr)) !important; }
+}
+@media (min-width: 1000px) {
+  .pq-cuerpo { grid-template-columns: minmax(0, 1fr) clamp(300px, 28vw, 400px); gap: 28px; }
+  .pq-lado { position: sticky; top: 96px; }
+}
+@media (max-width: 639px) {
+  .pq-segmentos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pq-seg:last-child { grid-column: 1 / -1; }
+  #pqrs .pq-form button.pq-enviar { align-self: stretch; }
+}
+@media (prefers-reduced-motion: reduce) { .pq-seg span, .pq-zona { transition: none; } }
+
+/* ---------- Tema claro ---------- */
+html[data-tema="claro"] #pqrs { background: radial-gradient(900px 480px at 85% 0%, rgba(30,100,230,.1), transparent 65%), #eef3fb; }
+html[data-tema="claro"] #pqrs .ico { stroke: #0a6cff; }
+html[data-tema="claro"] #pqrs .pq-cabecera p, html[data-tema="claro"] .pq-pasos span, html[data-tema="claro"] #pqrs .pq-caja p,
+html[data-tema="claro"] .pq-datos li, html[data-tema="claro"] .pq-datos a, html[data-tema="claro"] #pqrs .pq-faq-intro,
+html[data-tema="claro"] #pqrs .faq-respuesta p, html[data-tema="claro"] .pq-seg span { color: #3a5580; }
+html[data-tema="claro"] #pqrs .pq-cabecera h2, html[data-tema="claro"] #pqrs .pq-subtitulo, html[data-tema="claro"] #pqrs .pq-caja-titulo,
+html[data-tema="claro"] .pq-pasos strong, html[data-tema="claro"] .pq-campo > span, html[data-tema="claro"] .pq-radicar legend { color: #0b1d3f; }
+html[data-tema="claro"] #pqrs .pq-form, html[data-tema="claro"] .pq-caja, html[data-tema="claro"] #pqrs .faq-item {
+  background: #fff !important; border-color: rgba(10,100,220,.25) !important; box-shadow: 0 6px 22px rgba(10,60,160,.08); }
+html[data-tema="claro"] .pq-seg span { background: #fff; border-color: rgba(10,100,220,.3); }
+html[data-tema="claro"] .pq-seg input:checked + span { background: #e8f1ff; border-color: #0a6cff; color: #0b1d3f; box-shadow: 0 0 0 3px rgba(10,108,255,.15); }
+html[data-tema="claro"] #pqrs .pq-form input:not([type="checkbox"]):not([type="file"]):not([type="radio"]),
+html[data-tema="claro"] #pqrs .pq-form textarea { background: #fff; color: #0b1d3f; border-color: rgba(10,100,220,.35); }
+html[data-tema="claro"] .pq-zona { background: #f6f9ff; border-color: rgba(10,100,220,.4); }
+html[data-tema="claro"] .pq-zona-txt { color: #0a6cff; }
+html[data-tema="claro"] .pq-exito { background: #eafaf1; }
+html[data-tema="claro"] #pqrs .pq-exito p { color: #1d4d33; }
+html[data-tema="claro"] .pq-exito strong { color: #0b3d22; }
+html[data-tema="claro"] .pq-urgente { background: linear-gradient(180deg, #eafaf1, #fff) !important; border-color: rgba(37,211,102,.45) !important; }
+html[data-tema="claro"] .pq-pasos li::before { background: #e8f1ff; color: #0a6cff; border-color: rgba(10,108,255,.4); }
+
+/* =====================================================================
+   FONDOS EN TONO SOBRIO (solo PQRS)
+   Los fondos y recuadros donde va la informacion pasan a un gris carbon mate
+   (oscuro) o blanco hueso tipo papel (claro), sin resplandores azules.
+   Los botones y los textos NO se tocan: conservan sus colores.
+   ===================================================================== */
+#pqrs { --pq-fondo: #12161c; --pq-panel: #191e25; --pq-campo: #0f1318; --pq-borde: rgba(255,255,255,.08);
+  background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), var(--pq-fondo); }
+#pqrs .tc-pill { background: var(--pq-panel); border-color: rgba(255,255,255,.12); box-shadow: none; }
+#pqrs .pq-form, #pqrs .pq-caja, #pqrs .pq-urgente { background: var(--pq-panel); border-color: var(--pq-borde); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
+#pqrs .pq-urgente { border-color: rgba(124,196,154,.22); }
+#pqrs .faq-item { background: var(--pq-panel) !important; border-color: var(--pq-borde) !important; }
+#pqrs .faq-item:hover { border-color: rgba(255,255,255,.18) !important; }
+#pqrs .faq-respuesta p { border-top-color: rgba(255,255,255,.08); }
+#pqrs .pq-form input:not([type="checkbox"]):not([type="file"]):not([type="radio"]), #pqrs .pq-form textarea { background: var(--pq-campo); border-color: rgba(255,255,255,.12); }
+#pqrs .pq-zona { background: #151a20; border-color: rgba(255,255,255,.18); }
+#pqrs .pq-zona:hover, #pqrs .pq-zona.encima { background: #1b2129; }
+#pqrs .pq-pasos li::before { background: #1f252d; }
+#pqrs .pq-pasos li:not(:last-child)::after { background: rgba(255,255,255,.1); }
+#pqrs .pq-exito { background: rgba(124,196,154,.07); }
+
+/* Tema claro: blanco hueso, como papel */
+html[data-tema="claro"] #pqrs { --pq-fondo: #f3f1ec; --pq-panel: #fbfaf7; background: var(--pq-fondo); }
+html[data-tema="claro"] #pqrs .tc-pill { background: var(--pq-panel); border-color: #e2ddd3; }
+html[data-tema="claro"] #pqrs .pq-form, html[data-tema="claro"] .pq-caja, html[data-tema="claro"] #pqrs .faq-item,
+html[data-tema="claro"] #pqrs .pq-urgente { background: var(--pq-panel) !important; border-color: #e2ddd3 !important; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
+html[data-tema="claro"] #pqrs .pq-urgente { border-color: #d3e4d8 !important; }
+html[data-tema="claro"] #pqrs .pq-form input:not([type="checkbox"]):not([type="file"]):not([type="radio"]),
+html[data-tema="claro"] #pqrs .pq-form textarea { background: #fff; border-color: #d8d2c7; }
+html[data-tema="claro"] #pqrs .pq-zona { background: #f6f4ef; border-color: #cdc6b9; }
+html[data-tema="claro"] #pqrs .pq-zona:hover, html[data-tema="claro"] #pqrs .pq-zona.encima { background: #efece5; }
+html[data-tema="claro"] #pqrs .faq-respuesta p { border-top-color: #e6e1d8; }
+html[data-tema="claro"] #pqrs .pq-exito { background: #f1f7f2; }
+html[data-tema="claro"] #pqrs .pq-pasos li::before { background: #f1eee8; }
+html[data-tema="claro"] #pqrs .pq-pasos li:not(:last-child)::after { background: #e2ddd3; }
+
+/* Pastilla "Centro de atención": audífonos reales (Pexels 6400492, fondo rosado pasado al azul de la marca).
+   Usa .it-pill-foto de inicio.css */
+#pqrs .pq-pill { padding: 6px 30px 6px 6px; }
+#pqrs .pq-pill .it-pill-foto { width: 48px; height: 48px; }
+@media (max-width: 699px) { #pqrs .pq-pill .it-pill-foto { width: 40px; height: 40px; } }

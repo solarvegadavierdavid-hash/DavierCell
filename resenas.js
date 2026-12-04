@@ -18,7 +18,7 @@ function el(tag, clase, texto) {
 }
 
 function estrellasTexto(n) {
-  return '\u2605'.repeat(n) + '\u2606'.repeat(5 - n);
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
 }
 
 async function cargarResenas() {
@@ -37,77 +37,213 @@ async function cargarResenas() {
   }
 }
 
-let carruselTimer = null;
-let carruselPausado = false;
-
-function llenarResena(card, r) {
-  card.innerHTML = '';
-  const user = el('div', 'cal-user');
-  user.appendChild(el('div', 'cal-av', r.nombre.trim().charAt(0).toUpperCase()));
-  const info = document.createElement('div');
-  info.appendChild(el('strong', '', r.nombre));
-  info.appendChild(el('span', 'est', estrellasTexto(r.estrellas)));
-  user.appendChild(info);
-  card.appendChild(user);
-  card.appendChild(el('p', '', r.comentario));
-}
-
-function pintarResenas(grid, resenas) {
-  clearInterval(carruselTimer);
-  grid.innerHTML = '';
-
-  if (resenas.length === 0) {
-    const vacio = el('div', 'cal-card');
-    vacio.appendChild(el('p', '', 'A\u00fan no hay opiniones publicadas. \u00a1S\u00e9 el primero en calificarnos!'));
-    grid.appendChild(vacio);
-    return;
-  }
-
+// ---------- Resumen: promedio, estrellas y barras por puntaje ----------
+function crearResumen(resenas) {
   const total = resenas.length;
   const promedio = resenas.reduce((suma, x) => suma + x.estrellas, 0) / total;
 
   const score = el('div', 'cal-score');
-  score.appendChild(el('div', 'cal-num', promedio.toFixed(1)));
-  score.appendChild(el('div', 'cal-est', estrellasTexto(Math.round(promedio))));
-  score.appendChild(el('small', '', `${total} ${total === 1 ? 'opini\u00f3n' : 'opiniones'}`));
-  const premio = el('div', 'cal-pill');
-  const trofeo = document.createElement('i');
-  trofeo.className = 'fas fa-trophy';
-  trofeo.setAttribute('aria-hidden', 'true');
-  premio.appendChild(trofeo);
-  premio.appendChild(document.createTextNode(' Valoraci\u00f3n promedio'));
-  score.appendChild(premio);
-  grid.appendChild(score);
+  score.appendChild(el('span', 'cal-score-tit', 'Valoración promedio'));
+  const cifra = el('div', 'cal-score-cifra');
+  cifra.appendChild(el('div', 'cal-num', promedio.toFixed(1)));
+  const lado = el('div', 'cal-score-lado');
+  lado.appendChild(el('div', 'cal-est', estrellasTexto(Math.round(promedio))));
+  lado.appendChild(el('small', '', `${total} ${total === 1 ? 'opinión' : 'opiniones'}`));
+  cifra.appendChild(lado);
+  score.appendChild(cifra);
 
-  const esCelular = window.matchMedia('(max-width: 700px)').matches;
-  const visibles = Math.min(esCelular ? 1 : 3, total);
-  const slots = [];
-  for (let i = 0; i < visibles; i++) {
-    const card = el('div', 'cal-card cal-slide');
-    grid.appendChild(card);
-    slots.push(card);
+  const barras = el('ul', 'cal-barras');
+  barras.setAttribute('aria-label', 'Opiniones por número de estrellas');
+  for (let n = 5; n >= 1; n--) {
+    const cuantas = resenas.filter(x => x.estrellas === n).length;
+    const li = el('li');
+    li.appendChild(el('span', 'cal-barra-n', `${n} ★`));
+    const pista = el('span', 'cal-barra-pista');
+    const lleno = el('span', 'cal-barra-lleno');
+    lleno.style.width = `${total ? Math.round((cuantas / total) * 100) : 0}%`;
+    pista.appendChild(lleno);
+    li.appendChild(pista);
+    li.appendChild(el('span', 'cal-barra-c', String(cuantas)));
+    barras.appendChild(li);
+  }
+  score.appendChild(barras);
+
+  const ir = el('button', 'cal-ir-form', 'Dejar mi opinión');
+  ir.type = 'button';
+  ir.addEventListener('click', () => {
+    const destino = document.querySelector('.bloque-calificacion');
+    if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+  score.appendChild(ir);
+  return score;
+}
+
+// ---------- Tarjeta de una opinion ----------
+function crearTarjeta(r, copia) {
+  const card = el('article', 'cal-card cal-slide');
+  if (copia) card.setAttribute('aria-hidden', 'true');
+  card.appendChild(el('span', 'est', estrellasTexto(r.estrellas)));
+  card.appendChild(el('p', 'cal-coment', r.comentario));
+  const user = el('div', 'cal-user');
+  user.appendChild(el('div', 'cal-av', r.nombre.trim().charAt(0).toUpperCase()));
+  const info = document.createElement('div');
+  info.appendChild(el('strong', '', r.nombre));
+  info.appendChild(el('span', 'cal-rol', 'Cliente DAVIERCELL'));
+  user.appendChild(info);
+  card.appendChild(user);
+  return card;
+}
+
+// ---------- Carrusel: pasa solo cada 2 s, en bucle, con flechas y puntos ----------
+const CARRUSEL_MS = 2000;
+let carrusel = null;
+
+function crearCarrusel(resenas) {
+  if (carrusel) carrusel.destruir();
+  const total = resenas.length;
+  const caja = el('div', 'cal-carrusel');
+  caja.setAttribute('role', 'region');
+  caja.setAttribute('aria-roledescription', 'carrusel');
+  caja.setAttribute('aria-label', 'Opiniones de clientes');
+  const ventana = el('div', 'cal-ventana');
+  const pista = el('div', 'cal-pista');
+  ventana.appendChild(pista);
+  caja.appendChild(ventana);
+
+  const controles = el('div', 'cal-controles');
+  const atras = el('button', 'cal-flecha');
+  atras.type = 'button'; atras.setAttribute('aria-label', 'Opinión anterior');
+  atras.appendChild(el('i', 'fas fa-chevron-left')).setAttribute('aria-hidden', 'true');
+  const puntos = el('div', 'cal-puntos');
+  const adelante = el('button', 'cal-flecha');
+  adelante.type = 'button'; adelante.setAttribute('aria-label', 'Opinión siguiente');
+  adelante.appendChild(el('i', 'fas fa-chevron-right')).setAttribute('aria-hidden', 'true');
+  controles.append(atras, puntos, adelante);
+  caja.appendChild(controles);
+
+  const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let visibles = 1, indice = 0, timer = null, pausado = false, enPantalla = true, ocupado = false;
+
+  function calcularVisibles() {
+    const ancho = ventana.clientWidth || caja.clientWidth;
+    return ancho >= 1000 ? 3 : ancho >= 600 ? 2 : 1;
   }
 
-  let inicio = 0;
-  function mostrar() {
-    slots.forEach((slot, i) => llenarResena(slot, resenas[(inicio + i) % total]));
+  // Se pintan las opiniones y, detras, copias de las primeras para que el bucle no tenga salto visible
+  function construir() {
+    visibles = Math.min(calcularVisibles(), total);
+    caja.style.setProperty('--cal-vis', visibles);
+    pista.innerHTML = '';
+    resenas.forEach(r => pista.appendChild(crearTarjeta(r, false)));
+    if (total > 1) for (let i = 0; i < visibles; i++) pista.appendChild(crearTarjeta(resenas[i % total], true));
+    puntos.innerHTML = '';
+    resenas.forEach((_, i) => {
+      const p = el('button', 'cal-punto');
+      p.type = 'button';
+      p.setAttribute('aria-label', `Ver opinión ${i + 1} de ${total}`);
+      p.addEventListener('click', () => { ir(i); reiniciar(); });
+      puntos.appendChild(p);
+    });
+    controles.hidden = total < 2;
+    ocupado = false;
+    indice = indice % total;
+    mover(false);
   }
-  mostrar();
 
-  if (total > visibles) {
-    grid.onmouseenter = () => { carruselPausado = true; };
-    grid.onmouseleave = () => { carruselPausado = false; };
-
-    carruselTimer = setInterval(() => {
-      if (carruselPausado || document.hidden) return;
-      slots.forEach(s => s.classList.add('cal-fuera'));
-      setTimeout(() => {
-        inicio = (inicio + 1) % total;
-        mostrar();
-        slots.forEach(s => s.classList.remove('cal-fuera'));
-      }, 400);
-    }, 5000);
+  function paso() {
+    const tarjeta = pista.firstElementChild;
+    if (!tarjeta) return 0;
+    const hueco = parseFloat(getComputedStyle(pista).columnGap) || 0;
+    return tarjeta.getBoundingClientRect().width + hueco;
   }
+
+  function mover(animar) {
+    pista.classList.toggle('sin-animacion', !animar || reducir);
+    pista.style.transform = `translateX(${-indice * paso()}px)`;
+    [...puntos.children].forEach((p, i) => p.classList.toggle('activo', i === indice % total));
+  }
+
+  function ir(n) { indice = n; mover(true); }
+
+  function siguiente() {
+    if (total < 2 || ocupado || !paso()) return;
+    indice += 1;
+    if (indice >= total && !reducir) ocupado = true;
+    else if (indice >= total) indice = 0;
+    mover(true);
+  }
+
+  function anterior() {
+    if (total < 2 || ocupado || !paso()) return;
+    if (indice === 0) {
+      // salta sin animacion a la copia del final y desde ahi retrocede
+      indice = total;
+      mover(false);
+      void pista.offsetWidth;
+    }
+    indice -= 1;
+    mover(true);
+  }
+
+  // Al llegar a las copias, vuelve al inicio real sin que se note
+  pista.addEventListener('transitionend', (e) => {
+    if (e.target !== pista) return;
+    ocupado = false;
+    if (indice >= total) { indice = 0; mover(false); }
+  });
+
+  function arrancar() {
+    clearInterval(timer);
+    if (reducir || total < 2) return;
+    timer = setInterval(() => {
+      if (!pausado && enPantalla && !document.hidden) siguiente();
+    }, CARRUSEL_MS);
+  }
+  function reiniciar() { arrancar(); }
+
+  adelante.addEventListener('click', () => { siguiente(); reiniciar(); });
+  atras.addEventListener('click', () => { anterior(); reiniciar(); });
+  caja.addEventListener('mouseenter', () => { pausado = true; });
+  caja.addEventListener('mouseleave', () => { pausado = false; });
+  caja.addEventListener('focusin', () => { pausado = true; });
+  caja.addEventListener('focusout', () => { pausado = false; });
+
+  let obs = null;
+  if ('IntersectionObserver' in window) {
+    obs = new IntersectionObserver((entradas) => { enPantalla = entradas[0].isIntersecting; });
+    obs.observe(caja);
+  }
+  let espera = null;
+  const alCambiarTamano = () => {
+    clearTimeout(espera);
+    espera = setTimeout(() => { if (calcularVisibles() !== visibles) construir(); else mover(false); }, 150);
+  };
+  window.addEventListener('resize', alCambiarTamano);
+
+  carrusel = {
+    caja, construir, arrancar,
+    destruir() { clearInterval(timer); if (obs) obs.disconnect(); window.removeEventListener('resize', alCambiarTamano); }
+  };
+  return carrusel;
+}
+
+function pintarResenas(grid, resenas) {
+  grid.innerHTML = '';
+
+  if (resenas.length === 0) {
+    const vacio = el('div', 'cal-card cal-vacio');
+    vacio.appendChild(el('p', '', 'Aún no hay opiniones publicadas. ¡Sé el primero en calificarnos!'));
+    grid.appendChild(vacio);
+    return;
+  }
+
+  grid.appendChild(crearResumen(resenas));
+  const c = crearCarrusel(resenas);
+  grid.appendChild(c.caja);
+  c.construir();
+  c.arrancar();
+  // Si la seccion estaba oculta al cargar, se mide de nuevo al mostrarse
+  document.addEventListener('daviercell:seccion', () => requestAnimationFrame(() => c.construir()));
 }
 
 function calificar(n) {
@@ -152,8 +288,8 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (err) {
       console.error('Error enviando resena:', err);
       boton.disabled = false;
-      boton.textContent = 'Enviar Calificaci\u00f3n';
-      avisar('No se pudo enviar tu calificaci\u00f3n. Intenta de nuevo.');
+      boton.textContent = 'Enviar Calificación';
+      avisar('No se pudo enviar tu calificación. Intenta de nuevo.');
     }
   });
 });

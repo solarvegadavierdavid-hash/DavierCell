@@ -26,16 +26,6 @@ async function enviarASupabase(datos) {
 // CONTENIDO
 // =============================================
 
-const servicios = [
-  { nombre: "Microsoldadura y Reconstrucción de Hardware", descripcion: "Mediante procesos de microsoldadura avanzada, intervenimos la placa base para rescatar circuitos integrados, reconstruir pistas dañadas y realizar diagnósticos profundos mediante esquemáticos profesionales." },
-  { nombre: "Sustitución de Pines de Carga", descripcion: "Reemplazamos pines de carga dañados con precisión absoluta, respetando la integridad original del fabricante." },
-  { nombre: "Cambio de Baterías de Alto Rendimiento", descripcion: "Instalamos baterías de alto rendimiento para que tu equipo recupere su autonomía original." },
-  { nombre: "Instalación de Pantallas de Última Generación", descripcion: "Instalación quirúrgica de pantallas en cualquier modelo de celular o tablet con la máxima precisión." },
-  { nombre: "Recuperación de Sistemas Operativos", descripcion: "Aplicamos soluciones de lógica avanzada para la recuperación de sistemas operativos bloqueados o dañados." },
-  { nombre: "Corrección de Errores de Firmware", descripcion: "Identificamos y corregimos errores de firmware para restaurar el funcionamiento óptimo de tu dispositivo." },
-  { nombre: "Optimización Avanzada de Software", descripcion: "Optimización integral del rendimiento para que el software de tu equipo opere con máxima eficiencia y seguridad." }
-];
-
 const condiciones = {
   'revision-presupuesto': { titulo: "Revisión y Presupuesto", texto: "En nuestro centro de reparación, te ofrecemos un servicio eficiente y confiable. Las fallas comunes, como cambios de pantalla o batería, se resuelven en un plazo de 1 a 2 días hábiles. Para problemas más complejos, como dispositivos apagados, manipulados o mojados, el tiempo de reparación varía entre 4 y 7 días. Si tu dispositivo está en buen estado y no ha sido manipulado previamente, te damos prioridad para una reparación más rápida. Todos nuestros servicios incluyen un costo que varía según el modelo, y contamos con promociones especiales." },
   'pago-reparacion': { titulo: "Pago de Reparación", texto: "En nuestra empresa, no tienes que pagar nada por adelantado: la revisión y el diagnóstico inicial son 100% gratuitos. Solo pagas una vez que la reparación esté terminada y a tu total satisfacción.<br><br>Para tu comodidad, contamos con múltiples medios de pago:<br><br>📱 Pagos electrónicos: Nequi y Bancolombia.<br>💵 Efectivo." },
@@ -58,18 +48,6 @@ const faqs = [
 // =============================================
 // RENDER DE LISTAS
 // =============================================
-
-const listaServicios = document.getElementById("lista-servicios");
-if (listaServicios) {
-  servicios.forEach(servicio => {
-    listaServicios.innerHTML += `
-      <div class="servicio-card">
-        <h3>${servicio.nombre}</h3>
-        <p>${servicio.descripcion}</p>
-      </div>
-    `;
-  });
-}
 
 const listaFaq = document.getElementById("lista-faq");
 if (listaFaq) {
@@ -96,7 +74,15 @@ function mostrarSeccion(idSeccion) {
   const secciones = document.querySelectorAll('section');
   secciones.forEach(sec => { sec.classList.add('oculto'); });
 
-  const seccionActiva = document.getElementById(idSeccion);
+  // Si el destino es un bloque dentro de una seccion (ej. #calificaciones dentro de Inicio),
+  // se muestra su seccion y luego se baja hasta el bloque.
+  let seccionActiva = document.getElementById(idSeccion);
+  let bloque = null;
+  if (seccionActiva && seccionActiva.tagName !== 'SECTION') {
+    bloque = seccionActiva;
+    seccionActiva = bloque.closest('section');
+    idSeccion = seccionActiva ? seccionActiva.id : idSeccion;
+  }
   if (seccionActiva) { seccionActiva.classList.remove('oculto'); }
 
   const enlacesNav = document.querySelectorAll('nav a');
@@ -111,7 +97,8 @@ function mostrarSeccion(idSeccion) {
   const nav = document.getElementById('nav-menu');
   if (nav) nav.classList.remove('nav-abierto');
 
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (bloque) bloque.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  else window.scrollTo({ top: 0, behavior: 'smooth' });
   document.dispatchEvent(new CustomEvent('daviercell:seccion', { detail: { id: idSeccion } }));
 }
 
@@ -129,23 +116,25 @@ function toggleFaq(index) {
 // CONDICIONES
 // =============================================
 
-function mostrarCondicion(id) {
+function mostrarCondicion(id, sinMover) {
+  // Lista de temas a la izquierda y detalle al lado: la lista ya no se oculta, se marca el tema activo
   const condicion = condiciones[id];
   const detalle = document.getElementById("detalle-condicion");
-  const menu = document.querySelector('.condiciones-menu');
-  const terminos = document.querySelector('.terminos-generales-bloque');
-
-  if (menu) menu.classList.add('oculto');
-  if (terminos) terminos.classList.add('oculto');
-
+  if (!condicion || !detalle) return;
+  document.querySelectorAll('.cond-item').forEach(b => {
+    const activo = b.dataset.condicion === id;
+    b.classList.toggle('activo', activo);
+    b.setAttribute('aria-pressed', activo ? 'true' : 'false');
+  });
+  const parrafos = condicion.texto.split('<br><br>').map(p => `<p>${p}</p>`).join('');
   detalle.innerHTML = `
     <div class="condicion-detalle">
-      <span class="volver-condiciones" data-accion="volver-condiciones"><i class="fas fa-arrow-left"></i> Volver al menú</span>
       <h3>${condicion.titulo}</h3>
-      <p>${condicion.texto}</p>
+      ${parrafos}
     </div>
   `;
-  detalle.scrollIntoView({ behavior: 'smooth' });
+  // En celular el detalle queda debajo de la lista: se baja hasta el
+  if (!sinMover && window.matchMedia('(max-width: 899px)').matches) detalle.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
 function toggleTerminos() {
@@ -230,7 +219,7 @@ document.addEventListener('DOMContentLoaded', () => {
         email: (formPqrs.querySelector('[name="email"]')||{value:''}).value,
         celular: (formPqrs.querySelector('[name="celular"]')||{value:''}).value,
         rs: (formPqrs.querySelector('[name="rs"]')||{value:''}).value,
-        mensaje: '[' + (formPqrs.querySelector('[name="tipo_solicitud"]')||{value:''}).value + '] ' + (formPqrs.querySelector('[name="mensaje"]')||{value:''}).value,
+        mensaje: '[' + (formPqrs.querySelector('[name="tipo_solicitud"]:checked')||{value:''}).value + '] ' + (formPqrs.querySelector('[name="mensaje"]')||{value:''}).value,
         tipo: 'pqrs'
       };
 
@@ -242,7 +231,7 @@ document.addEventListener('DOMContentLoaded', () => {
         document.dispatchEvent(new CustomEvent('daviercell:form-ok', { detail: { form: 'pqrs' } }));
         formPqrs.reset();
         setTimeout(() => {
-          boton.textContent = 'Enviar solicitud';
+          boton.textContent = 'Enviar formulario';
           boton.style.backgroundColor = '';
           boton.disabled = false;
         }, 3000);
@@ -280,6 +269,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
+  if (document.getElementById('detalle-condicion')) mostrarCondicion('revision-presupuesto', true);
   mostrarSeccion('inicio');
 });
 
@@ -327,3 +317,59 @@ function iniciarCircuitosEn(id) {
   }
   animar();
 }
+
+// =============================================
+// PQRS: tipo de solicitud, zona de archivos y aviso por WhatsApp
+// =============================================
+(function () {
+  const form = document.getElementById('form-pqrs');
+  if (!form) return;
+  const ayuda = document.getElementById('pq-ayuda-tipo');
+  const AYUDA = 'Elige una opción para continuar.';
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'tipo_solicitud' && ayuda) ayuda.textContent = e.target.dataset.ayuda || AYUDA;
+  });
+
+  // Arrastrar y soltar archivos sobre la zona punteada
+  const zona = form.querySelector('.pq-zona');
+  const input = document.getElementById('pqrs-archivos');
+  if (zona && input) {
+    ['dragenter', 'dragover'].forEach(ev => zona.addEventListener(ev, (e) => { e.preventDefault(); zona.classList.add('encima'); }));
+    ['dragleave', 'drop'].forEach(ev => zona.addEventListener(ev, () => zona.classList.remove('encima')));
+    zona.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (!e.dataTransfer || !e.dataTransfer.files.length) return;
+      try { input.files = e.dataTransfer.files; input.dispatchEvent(new Event('change', { bubbles: true })); } catch (err) { /* navegador viejo: usa el boton */ }
+    });
+  }
+
+  // Al radicar con exito: aviso con el mensaje listo para WhatsApp
+  const exito = document.getElementById('pq-exito');
+  const wa = document.getElementById('pq-exito-wa');
+  document.addEventListener('daviercell:form-ok', (e) => {
+    if (!e.detail || e.detail.form !== 'pqrs' || !exito || !wa) return;
+    const tipo = (form.querySelector('[name="tipo_solicitud"]:checked') || { value: 'solicitud' }).value;
+    const nombre = (form.querySelector('[name="nombre"]') || { value: '' }).value.trim().slice(0, 60);
+    const texto = 'Hola DAVIERCELL, soy ' + (nombre || 'un cliente') + '. Acabo de radicar ' + (tipo === 'Reclamo' ? 'un ' : 'una ') + tipo.toLowerCase() + ' en la página web.';
+    wa.href = 'https://wa.me/573205972997?text=' + encodeURIComponent(texto);
+    exito.hidden = false;
+  });
+  form.addEventListener('reset', () => { if (ayuda) setTimeout(() => { ayuda.textContent = AYUDA; }, 0); });
+  form.addEventListener('input', () => { if (exito) exito.hidden = true; });
+})();
+
+// Firma de Davier en el formulario de aceptacion: se "escribe" sola cuando aparece en pantalla.
+// Si el usuario prefiere menos movimiento (o no hay IntersectionObserver), se muestra quieta.
+(function () {
+  const firma = document.querySelector('.firma-svg');
+  if (!firma || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  firma.classList.add('por-firmar');
+  const obs = new IntersectionObserver((entradas) => {
+    entradas.forEach((e) => {
+      if (e.isIntersecting) { firma.classList.add('firmar'); obs.disconnect(); }
+    });
+  }, { rootMargin: '0px 0px -30% 0px' });
+  // Se vigila el recuadro (la firma recortada no cuenta como visible para el navegador)
+  obs.observe(firma.parentElement);
+})();

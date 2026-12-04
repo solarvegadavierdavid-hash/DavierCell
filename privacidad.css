@@ -1,0 +1,102 @@
+/* =====================================================================
+   PRIVACIDAD - "documento legal" sobrio y legible (mismo tono que Condiciones y PQRS)
+   1) Encabezado: titulo, introduccion, "Lo esencial" (frases tomadas de la misma politica)
+      y ficha con responsable, correo, fecha y marco legal.
+   2) Cuerpo: indice lateral (privacidad.js lleva a cada seccion) + la politica en una hoja.
+   El texto legal NO se cambia aqui: solo su presentacion.
+   Fondos: gris carbon mate (oscuro) o blanco hueso tipo papel (claro). Sin brillos.
+   ===================================================================== */
+section#privacidad {
+  --p-fondo: #12161c; --p-panel: #191e25; --p-hoja: #171b22; --p-tile: #222932;
+  --p-borde: rgba(255,255,255,.08); --p-borde-2: rgba(255,255,255,.14);
+  --p-titulo: #fff; --p-texto: #cdd6e3; --p-suave: #8e9aab; --p-acento: #19c8ff; --p-icono: #7db8ff;
+  --p-boton: linear-gradient(90deg, #0a84ff, #19c8ff); --p-boton-texto: #04122b; --p-sombra: 0 4px 12px rgba(0,0,0,.18);
+  max-width: none; width: 100%; margin: 0; padding: 0; color: var(--p-texto); background: var(--p-fondo);
+}
+html[data-tema="claro"] section#privacidad {
+  --p-fondo: #f3f1ec; --p-panel: #fbfaf7; --p-hoja: #fffefb; --p-tile: #efebe4;
+  --p-borde: #e2ddd3; --p-borde-2: #d3ccc0;
+  --p-titulo: #0b1d3f; --p-texto: #34445e; --p-suave: #6b7587; --p-acento: #1655d8; --p-icono: #1a56ec;
+  --p-boton: linear-gradient(90deg, #0a3fd6, #1a6cff); --p-boton-texto: #fff; --p-sombra: 0 4px 12px rgba(60,50,30,.08);
+}
+#privacidad .pv-escena { max-width: 1280px; margin: 0 auto; padding: clamp(30px, 4vw, 60px) var(--margen) clamp(50px, 6vw, 90px); background: none; }
+
+/* ---------- 1. Encabezado ---------- */
+#privacidad .pv-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
+@media (min-width: 1000px) { #privacidad .pv-cabecera { grid-template-columns: minmax(0, 1.4fr) minmax(320px, .6fr); gap: clamp(40px, 5vw, 72px); } }
+
+#privacidad .pv-pill { padding: 6px 26px 6px 6px; background: var(--p-panel); border-color: var(--p-borde-2); box-shadow: none; color: var(--p-titulo); }
+#privacidad .pv-pill .it-pill-foto { width: 46px; height: 46px; }
+@media (max-width: 699px) { #privacidad .pv-pill .it-pill-foto { width: 40px; height: 40px; } }
+
+#privacidad .pv-intro h2 { margin: 20px 0 14px; padding: 0; border: 0; color: var(--p-titulo); font-size: clamp(1.9rem, 3.2vw, 3.1rem); font-weight: 800; line-height: 1.12; text-align: left; }
+#privacidad .pv-intro h2 span { color: var(--p-acento); }
+#privacidad .pv-intro > p:not([class]) { max-width: 760px; margin: 0; color: var(--p-texto); font-size: clamp(1rem, 1.15vw, 1.12rem); font-weight: 400; line-height: 1.7; }
+
+/* Lo esencial: tres frases de la propia politica */
+#privacidad .pv-esencial-tit, #privacidad .pv-indice-tit, #privacidad .pv-ficha-tit { margin: 0; color: var(--p-suave); font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; line-height: 1.3; }
+#privacidad .pv-esencial-tit { margin: 30px 0 12px; }
+#privacidad .pv-esencial { display: grid; gap: 10px; max-width: 760px; margin: 0; padding: 0; list-style: none; }
+#privacidad .pv-esencial li { display: flex; align-items: center; gap: 14px; margin: 0; padding: 12px 16px 12px 12px; background: var(--p-panel); border: 1px solid var(--p-borde); border-radius: 12px; color: var(--p-titulo); font-size: .96rem; font-weight: 500; line-height: 1.45; }
+#privacidad .pv-esencial i { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--p-tile); color: var(--p-icono); font-size: 1rem; }
+
+/* Ficha del documento */
+#privacidad .pv-ficha { padding: 24px 26px 26px; background: var(--p-panel); border: 1px solid var(--p-borde); border-radius: 16px; box-shadow: var(--p-sombra); }
+@media (min-width: 1000px) { #privacidad .pv-ficha { margin-top: 64px; } }
+#privacidad .pv-ficha-tit { display: flex; align-items: center; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--p-borde); }
+#privacidad .pv-ficha-tit i { color: var(--p-icono); font-size: 1.05rem; }
+#privacidad .pv-ficha dl { margin: 0 0 22px; }
+#privacidad .pv-ficha dl > div { padding: 14px 0; border-bottom: 1px solid var(--p-borde); }
+#privacidad .pv-ficha dt { margin: 0 0 4px; color: var(--p-suave); font-size: .82rem; font-weight: 500; }
+#privacidad .pv-ficha dd { margin: 0; color: var(--p-titulo); font-size: 1rem; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
+#privacidad .pv-ficha dd strong { font-weight: 700; }
+#privacidad .pv-ficha dd a { color: var(--p-acento); font-weight: 600; text-decoration: none; }
+#privacidad .pv-ficha dd a:hover { text-decoration: underline; }
+#privacidad .pv-boton { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 20px; border-radius: 999px; background: var(--p-boton);
+  color: var(--p-boton-texto); font-size: .98rem; font-weight: 700; text-decoration: none; box-shadow: 0 4px 12px rgba(10,92,255,.18); transition: transform .2s, filter .2s; }
+#privacidad .pv-boton:hover { transform: translateY(-1px); filter: brightness(1.06); }
+#privacidad a:focus-visible, #privacidad .pv-indice button:focus-visible { outline: 3px solid var(--p-acento); outline-offset: 3px; }
+
+/* ---------- 2. Cuerpo: contenido (indice) + la politica ---------- */
+#privacidad .pv-cuerpo { margin-top: clamp(40px, 5vw, 64px); }
+#privacidad .pv-indice { margin: 0 0 22px; padding: 20px clamp(16px, 2.4vw, 28px) 18px; background: var(--p-panel); border: 1px solid var(--p-borde); border-radius: 16px; }
+#privacidad .pv-indice-tit { margin-bottom: 10px; padding-left: 10px; }
+#privacidad .pv-indice ol { display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px 18px; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 600px) { #privacidad .pv-indice ol { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1000px) { #privacidad .pv-indice ol { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+#privacidad .pv-indice li { margin: 0; padding: 0; }
+#privacidad .pv-indice button { display: flex; align-items: baseline; gap: 10px; width: 100%; margin: 0; padding: 9px 10px; border: 0; border-radius: 8px;
+  background: none; color: var(--p-texto); font: inherit; font-size: .94rem; font-weight: 400; line-height: 1.35; text-align: left; cursor: pointer; transition: background .2s, color .2s; }
+#privacidad .pv-indice button span { flex: 0 0 auto; color: var(--p-acento); font-size: .8rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+#privacidad .pv-indice button:hover { background: var(--p-tile); color: var(--p-titulo); }
+
+/* La politica como una hoja */
+#privacidad .pv-documento { padding: clamp(8px, 2vw, 20px) clamp(20px, 4vw, 56px) clamp(24px, 3vw, 40px); background: var(--p-hoja); border: 1px solid var(--p-borde); border-radius: 18px; box-shadow: var(--p-sombra); }
+#privacidad .pv-sec { padding: clamp(26px, 3vw, 38px) 0; border-top: 1px solid var(--p-borde); scroll-margin-top: 24px; }
+#privacidad .pv-sec:first-child { border-top: 0; }
+@media (min-width: 1000px) {
+  #privacidad .pv-sec { display: grid; grid-template-columns: minmax(0, 250px) minmax(0, 1fr); column-gap: clamp(32px, 4vw, 60px); align-items: start; }
+  #privacidad .pv-sec > * { grid-column: 2; }
+  #privacidad .pv-sec > .pv-sec-cab { grid-column: 1; grid-row: 1 / span 20; flex-direction: column; align-items: flex-start; gap: 8px; margin: 0; }
+}
+#privacidad .pv-sec-cab { display: flex; align-items: baseline; gap: 14px; margin: 0 0 14px; }
+#privacidad .pv-sec .pv-num { flex: 0 0 auto; display: inline; width: auto; height: auto; color: var(--p-acento); font-size: 1rem; font-weight: 800; letter-spacing: .04em; font-variant-numeric: tabular-nums; background: none; box-shadow: none; }
+#privacidad .pv-sec h3 { margin: 0; padding: 0; color: var(--p-titulo); font-size: clamp(1.15rem, 1.6vw, 1.4rem); font-weight: 700; line-height: 1.3; }
+#privacidad .pv-sec p { max-width: 74ch; margin: 0 0 12px; color: var(--p-texto); font-size: 1rem; font-weight: 400; line-height: 1.72; }
+#privacidad .pv-sec p.mt12 { margin-top: 16px; }
+#privacidad .pv-sec p:last-child { margin-bottom: 0; }
+#privacidad .pv-sec strong { color: var(--p-titulo); font-weight: 600; }
+#privacidad .pv-sec em { font-style: italic; color: inherit; }
+#privacidad .pv-sec .pv-lista { display: grid; gap: 8px; max-width: 74ch; margin: 4px 0 0; padding: 0; list-style: none; }
+#privacidad .pv-sec .pv-lista li { position: relative; display: block; margin: 0; padding-left: 22px; color: var(--p-texto); font-size: 1rem; font-weight: 400; line-height: 1.65; }
+#privacidad .pv-sec .pv-lista li::before { content: ""; position: absolute; left: 4px; top: .7em; width: 6px; height: 6px; border-radius: 50%; background: var(--p-acento); font-family: inherit; }
+
+/* Cierre de la hoja: aviso y firma de la marca */
+#privacidad .pv-pie { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; margin-top: 8px; padding-top: 26px; border-top: 1px solid var(--p-borde-2); }
+#privacidad .pv-aviso { flex: 1 1 360px; display: flex; align-items: center; gap: 12px; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; color: var(--p-texto); font-size: .95rem; font-style: normal; line-height: 1.5; }
+#privacidad .pv-aviso i { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 10px; background: var(--p-tile); color: var(--p-icono); font-size: 1rem; }
+#privacidad .pv-marca { text-align: right; line-height: 1.25; }
+#privacidad .pv-marca strong { display: block; color: var(--p-titulo); font-size: 1.15rem; font-weight: 800; font-style: normal; letter-spacing: .08em; }
+#privacidad .pv-marca span { color: var(--p-suave); font-size: .95rem; font-weight: 500; font-style: normal; }
+#privacidad .pv-marca em { color: var(--p-acento); font-style: normal; font-weight: 600; border: 0; padding: 0; }
+@media (max-width: 699px) { #privacidad .pv-marca { text-align: left; } }
