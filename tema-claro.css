@@ -26,29 +26,19 @@ html[data-tema="claro"] body { background: radial-gradient(1200px 600px at 75% -
 html[data-tema="claro"] section h2 { color: #0b1d3f; }
 
 /* ---- Titulos y textos que estaban en blanco ---- */
-html[data-tema="claro"] .hero-texto h1, html[data-tema="claro"] .hero-stat strong, html[data-tema="claro"] .esp-texto h2,
-html[data-tema="claro"] .serv-hero h2, html[data-tema="claro"] .serv-card h3, html[data-tema="claro"] .porque-card strong,
-html[data-tema="claro"] .cond-texto h2, html[data-tema="claro"] .cal-num, html[data-tema="claro"] .plat-card,
-html[data-tema="claro"] #tecnico .tec-info h2, html[data-tema="claro"] #tecnico .porque-wrap h2,
-html[data-tema="claro"] #pqrs h2, html[data-tema="claro"] #calificaciones h2 { color: #0b1d3f; }
-html[data-tema="claro"] .marcas, html[data-tema="claro"] .tec-info h4, html[data-tema="claro"] .firma-tec { color: #3a5580; }
-html[data-tema="claro"] .tec-lista li, html[data-tema="claro"] .tec-cita, html[data-tema="claro"] .pqrs-tipos li { color: #16305f; }
+html[data-tema="claro"] .hero-texto h1, html[data-tema="claro"] .hero-stat strong, html[data-tema="claro"] .cond-texto h2, html[data-tema="claro"] .cal-num, html[data-tema="claro"] #pqrs h2, html[data-tema="claro"] #calificaciones h2 { color: #0b1d3f; }
+html[data-tema="claro"] .marcas { color: #3a5580; }
 
 /* ---- Tarjetas y paneles ---- */
-html[data-tema="claro"] .hero-stats, html[data-tema="claro"] .esp-grid, html[data-tema="claro"] .serv-card,
-html[data-tema="claro"] .plat-card, html[data-tema="claro"] .tec-foto, html[data-tema="claro"] .porque-card,
-html[data-tema="claro"] .faq-caja, html[data-tema="claro"] .pqrs-form, html[data-tema="claro"] .cal-score,
-html[data-tema="claro"] .cal-card { box-shadow: 0 6px 22px rgba(10,60,160,.1); }
+html[data-tema="claro"] .hero-stats, html[data-tema="claro"] .pqrs-form, html[data-tema="claro"] .cal-score, html[data-tema="claro"] .cal-card { box-shadow: 0 6px 22px rgba(10,60,160,.1); }
 html[data-tema="claro"] .faq-item { background: #fff !important; border: 1px solid rgba(10,100,220,.3) !important; box-shadow: 0 3px 12px rgba(10,60,160,.08); }
 html[data-tema="claro"] .faq-item:hover { background: #f4f8ff !important; border-color: #0a6cff !important; }
 html[data-tema="claro"] .faq-pregunta { color: #0b1d3f; }
 html[data-tema="claro"] .faq-respuesta { border-top-color: rgba(10,100,220,.2); }
 html[data-tema="claro"] .faq-respuesta p { color: #3a5580; }
-html[data-tema="claro"] .servicio-card, html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle,
-html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 6px 22px rgba(10,60,160,.1); }
-html[data-tema="claro"] .servicio-card h3, html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #0b1d3f; }
-html[data-tema="claro"] .servicio-card p, html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p,
-html[data-tema="claro"] .terminos-generales-bloque ul li { color: #3a5580; }
+html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 6px 22px rgba(10,60,160,.1); }
+html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #0b1d3f; }
+html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p, html[data-tema="claro"] .terminos-generales-bloque ul li { color: #3a5580; }
 html[data-tema="claro"] .condiciones-menu span { color: #16305f; border-bottom-color: rgba(10,100,220,.2); }
 html[data-tema="claro"] .condiciones-menu span:hover, html[data-tema="claro"] .condiciones-menu span.activo,
 html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3,
@@ -72,20 +62,16 @@ html[data-tema="claro"] .pqrs-form button { background: linear-gradient(90deg, #
 html[data-tema="claro"] .cal-av { color: #fff; }
 
 /* ---- Imagenes pensadas sobre fondo oscuro: tarjetas con esquinas redondeadas ---- */
-html[data-tema="claro"] .img-mock { -webkit-mask-image: none; mask-image: none; border-radius: 22px; box-shadow: 0 10px 30px rgba(10,60,160,.25); }
-html[data-tema="claro"] .serv-hero-img::after { display: none; }
-html[data-tema="claro"] .porque-deco { display: none; }
-@media (min-width: 900px) { html[data-tema="claro"] .porque-wrap { display: block; } }
 
 /* ---- Tienda ---- */
 html[data-tema="claro"] #tienda, html[data-tema="claro"] .t-modal { --t-card: #ffffff; --t-borde: rgba(10,100,220,.35); --t-suave: #4a6285; --t-acento: #0a6cff; }
 html[data-tema="claro"] #tienda { background: radial-gradient(1200px 520px at 50% -8%, rgba(10,110,255,.12), transparent 60%), #eef3fb; color: #0b1d3f; }
-html[data-tema="claro"] .t-panel, html[data-tema="claro"] .t-ben { background: #fff; color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
+html[data-tema="claro"] .t-ben { background: #fff; color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
 html[data-tema="claro"] .t-segura { background: linear-gradient(135deg, #e3eeff, #fff); color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
-html[data-tema="claro"] .t-icono { background: rgba(10,100,220,.12); }
+
 html[data-tema="claro"] .t-cat .n { background: rgba(10,100,220,.15); color: #16305f; }
 html[data-tema="claro"] .t-cat.activo .n { background: rgba(3,18,48,.25); color: #031230; }
-html[data-tema="claro"] .t-buscar input, html[data-tema="claro"] .t-controles select, html[data-tema="claro"] .t-chip { background: #fff; color: #0b1d3f; }
+html[data-tema="claro"] .t-buscar input, html[data-tema="claro"] .t-chip { background: #fff; color: #0b1d3f; }
 html[data-tema="claro"] .t-chip.activo { background: linear-gradient(90deg, #17c5f6, #1a9bf0); color: #031230; }
 html[data-tema="claro"] .t-card { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 4px 16px rgba(10,60,160,.1); }
 html[data-tema="claro"] .t-card:hover { box-shadow: 0 8px 26px rgba(10,100,220,.25); }

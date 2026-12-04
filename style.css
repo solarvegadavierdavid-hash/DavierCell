@@ -69,32 +69,6 @@ header p {
    BARRA LLÁMANOS (debajo del header)
 ============================================= */
 
-.barra-llamanos {
-  background-color: #071733;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  padding: 10px 16px;
-  border-bottom: 1px solid #333333;
-}
-
-.barra-llamanos i {
-  color: #19c8ff;
-  font-size: 1.2rem;
-}
-
-.barra-llamanos span {
-  color: #cccccc;
-  font-size: 0.9rem;
-  font-weight: 500;
-}
-
-.barra-llamanos strong {
-  color: #ffffff;
-  font-weight: 700;
-}
-
 /* =============================================
    MENÚ HAMBURGUESA (solo celular < 480px)
 ============================================= */
@@ -184,35 +158,6 @@ section h2 {
 /* =============================================
    TARJETAS DE SERVICIOS (base = celular 320px)
 ============================================= */
-
-.servicio-card {
-  background-color: #0a1d3d;
-  border: 1.5px solid #14407a;
-  border-left: 4px solid #19c8ff;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-  transition: transform 0.2s ease;
-}
-
-.servicio-card:hover {
-  transform: translateX(6px);
-}
-
-.servicio-card h3 {
-  color: #ffffff;
-  font-weight: 800;
-  margin-bottom: 8px;
-  font-size: 1.05rem;
-}
-
-.servicio-card p {
-  color: #cccccc;
-  font-weight: 600;
-  line-height: 1.6;
-  font-size: 0.88rem;
-}
 
 /* =============================================
    TÉCNICO INFO (base = celular 320px)
@@ -583,19 +528,9 @@ footer::before {
    GARANTÍAS (base = celular 320px)
 ============================================= */
 
-
 /* =============================================
    SERVICIOS (base = celular 320px)
 ============================================= */
-
-#lista-servicios {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  padding: 0 16px;
-  max-width: 100%;
-  width: 100%;
-}
 
 #servicios { max-width: 100%; }
 
@@ -677,19 +612,11 @@ footer::before {
 
 #porque { padding: 0; max-width: 100%; }
 
-#circuitos-canvas-porque {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
-}
-
 #porque h2 {
   position: relative; z-index: 2;
 }
 
 #pqrs { padding: 0; max-width: 100%; }
-
-#circuitos-canvas-pqrs {
-  position: absolute; top: 0; left: 0; width: 100%; height: 100%; z-index: 0;
-}
 
 #pqrs h2, #pqrs p { position: relative; z-index: 2; }
 #pqrs h2, #pqrs > .tecnico-hero-fondo > p { text-align: center; }
@@ -754,14 +681,6 @@ footer::before {
   text-align: center;
   position: relative;
   z-index: 2;
-}
-
-.firma-davier {
-  font-family: 'Dancing Script', cursive;
-  font-size: 3.2rem;
-  color: #1a1a1a;
-  margin-bottom: 10px;
-  line-height: 1;
 }
 
 .aceptacion-terminos-bloque h3 {
@@ -877,8 +796,6 @@ footer::before {
   section h2 { font-size: 1.6rem; margin-bottom: 26px; }
   .condiciones-menu { grid-template-columns: 1fr 1fr; padding: 24px; }
 
-  #lista-servicios { grid-template-columns: 1fr 1fr; padding: 0 30px; }
-
   .boton-whatsapp-flotante { bottom: 110px; right: 22px; width: 55px; height: 55px; font-size: 1.8rem; }
 }
 
@@ -894,8 +811,6 @@ footer::before {
 
   section { padding: 60px 20px; max-width: 1000px; }
   section h2 { font-size: 1.8rem; margin-bottom: 30px; }
-
-  #lista-servicios { grid-template-columns: 1fr 1fr; padding: 0 60px; }
 
   .condiciones-menu { grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 30px; }
   .boton-whatsapp-flotante { bottom: 200px; }
@@ -913,5 +828,5 @@ footer::before {
 ============================================================= */
 @media (min-width: 1920px) {
   section { max-width: 1200px; }
-  #lista-servicios { max-width: 1200px; margin: 0 auto; }
+
 }

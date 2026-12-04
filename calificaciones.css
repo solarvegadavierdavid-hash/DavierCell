@@ -28,8 +28,6 @@ html[data-tema="claro"] #calificaciones {
     url('img/cal-herramientas.svg') right 2% bottom 6px / var(--deco) auto no-repeat; }
 #calificaciones .cal-wrap { position: relative; z-index: 1; text-align: center; padding-top: 34px; padding-bottom: 56px; }
 
-#calificaciones .hero-eyebrow { display: inline-flex; align-items: center; gap: 16px; color: var(--c-acento); font-size: clamp(.8rem, 1.4vw, 1.15rem); letter-spacing: .5px; }
-#calificaciones .hero-eyebrow::before, #calificaciones .hero-eyebrow::after { content: ""; width: clamp(36px, 8vw, 100px); height: 2px; background: var(--c-acento); }
 #calificaciones .cal-wrap h2 { margin: 4px 0 8px; color: var(--c-titulo); font-size: clamp(2.4rem, 5.4vw, 4.2rem); font-weight: 800; line-height: 1.05; }
 #calificaciones .cal-wrap > p { position: relative; max-width: none; margin: 0 auto 22px; padding-bottom: 20px; color: var(--c-texto); font-size: clamp(1rem, 1.6vw, 1.3rem); }
 #calificaciones .cal-wrap > p::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 100px; height: 5px; margin-left: -50px; border-radius: 99px; background: var(--c-linea); }
@@ -78,8 +76,7 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones #boton-enviar-calificacion::before { content: "\f1d8"; font-family: "Font Awesome 6 Free"; font-weight: 900; }
 #calificaciones #boton-enviar-calificacion:disabled { opacity: .7; cursor: wait; }
 #calificaciones #boton-enviar-calificacion:focus-visible { outline: 3px solid var(--c-titulo); outline-offset: 3px; }
-#calificaciones .cal-nota { display: flex; align-items: center; justify-content: center; text-align: center; gap: 10px; margin: 16px 0 0; color: var(--c-texto); font-size: 1rem; font-weight: 500; }
-#calificaciones .cal-nota i { color: var(--c-acento); font-size: 1.2rem; }
+
 #calificaciones .cal-legal { margin: 2px 0 12px; color: var(--c-texto); font-size: .85rem; font-weight: 500; line-height: 1.5; text-align: left; }
 #calificaciones .cal-legal a { color: var(--c-acento); text-decoration: underline; }
 #calificaciones .cal-autoriza { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 14px; color: var(--c-titulo); font-size: .92rem; line-height: 1.4; text-align: left; cursor: pointer; }
