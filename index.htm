@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 
   <head>
   <meta charset="UTF-8">
@@ -29,46 +29,53 @@
   <meta name="twitter:description" content="Servicio técnico especializado en reparación de celulares, microelectrónica y software en Cartagena de Indias.">
   <meta name="twitter:image" content="https://daviercell.com/img/og-daviercell.jpg">
   <meta name="theme-color" content="#050d1f">
-  <link rel="canonical" href="https://daviercell.com/">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"DAVIERCELL","alternateName":"Daviercell","url":"https://daviercell.com/"},{"@type":"MobilePhoneRepairShop","name":"DAVIERCELL","url":"https://daviercell.com/","image":"https://daviercell.com/img/og-daviercell.jpg","telephone":"+57 320 597 2997","email":"solarvegadavierdavid@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Cra. 60 #3-18, 20 de Julio","addressLocality":"Cartagena de Indias","addressRegion":"Bolívar","addressCountry":"CO"},"sameAs":["https://www.facebook.com/profile.php?id=61589917534078","https://www.instagram.com/daviercell/","https://www.youtube.com/channel/UCeSBLBEZMYw1h6n8QNp6Reg"]}]}</script>
-  <link rel="icon" href="favicon.ico" sizes="48x48">
-  <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
-  <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-  <link rel="preload" href="fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fuentes.css">
-  <link rel="stylesheet" href="style.css">
-  <link rel="stylesheet" href="rediseno.css">
-  <link rel="stylesheet" href="tienda.css">
-  <link rel="stylesheet" href="tema-claro.css">
-  <link rel="stylesheet" href="carrito.css">
-  <link rel="stylesheet" href="cuenta.css">
-  <link rel="stylesheet" href="calificaciones.css">
-  <link rel="stylesheet" href="condiciones.css">
-  <link rel="stylesheet" href="inicio.css">
-  <link rel="stylesheet" href="servicios.css">
-  <link rel="stylesheet" href="tienda-ml.css">
-  <link rel="stylesheet" href="tecnico.css">
-  <link rel="stylesheet" href="pqrs.css">
-  <link rel="stylesheet" href="privacidad.css">
-  <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
-  <script src="tema.js"></script>
+  <link rel="icon" href="/favicon.ico" sizes="48x48">
+  <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <!-- App instalable (PWA): manifest.webmanifest + sw.js + pwa.js -->
+  <link rel="manifest" href="/manifest.webmanifest">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="DAVIERCELL">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <link rel="preload" href="/fonts/poppins-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fuentes.css">
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/rediseno.css">
+  <link rel="stylesheet" href="/tienda.css">
+  <link rel="stylesheet" href="/tema-claro.css">
+  <link rel="stylesheet" href="/carrito.css">
+  <link rel="stylesheet" href="/cuenta.css">
+  <link rel="stylesheet" href="/calificaciones.css">
+  <link rel="stylesheet" href="/condiciones.css">
+  <link rel="stylesheet" href="/inicio.css">
+  <link rel="stylesheet" href="/servicios.css">
+  <link rel="stylesheet" href="/tienda-ml.css">
+  <link rel="stylesheet" href="/tecnico.css">
+  <link rel="stylesheet" href="/pqrs.css">
+  <link rel="stylesheet" href="/vender.css">
+  <link rel="stylesheet" href="/privacidad.css">
+  <link rel="stylesheet" href="/vendor/fontawesome/css/iconos.min.css">
+  <script src="/tema.js"></script>
 </head>
   
   <body>
 <header>
-  <a class="logo-texto" href="#" data-seccion="inicio" aria-label="DAVIERCELL, ir al inicio">DAVIER<span>CELL</span></a>
+  <a class="logo-texto" translate="no" href="/" data-seccion="inicio" aria-label="DAVIERCELL, ir al inicio">DAVIER<span>CELL</span></a>
   <button type="button" id="btn-tema" class="btn-tema" aria-label="Cambiar a modo claro" aria-pressed="false" title="Modo claro"><i class="fas fa-sun" aria-hidden="true"></i></button>
   <button class="menu-hamburguesa" data-accion="menu" aria-label="Abrir men&uacute;">
     <i class="fas fa-bars" aria-hidden="true"></i>
   </button>
   <nav id="nav-menu">
-    <a href="#" data-seccion="inicio">Inicio</a>
-    <a href="#" data-seccion="servicios">Servicios</a>
-    <a href="#" data-seccion="tienda">Tienda</a>
-    <a href="#" data-seccion="tecnico">Sobre el técnico</a>
-    <a href="#" data-seccion="condiciones">Condiciones</a>
-    <a href="#" data-seccion="pqrs">PQRS</a>
-    <a class="nav-tel" href="tel:+573205972997"><i class="fas fa-phone" aria-hidden="true"></i> 320 597 2997</a>
+    <a href="/" data-seccion="inicio">Inicio</a>
+    <a href="/servicios" data-seccion="servicios">Servicios</a>
+    <a href="/tienda" data-seccion="tienda">Tienda</a>
+    <a href="/tecnico" data-seccion="tecnico">Sobre el técnico</a>
+    <a href="/condiciones" data-seccion="condiciones">Condiciones</a>
+    <a href="/pqrs" data-seccion="pqrs">PQRS</a>
+    <a class="solo-navegador" href="/app" data-seccion="app">App</a>
+    <a class="nav-tel" translate="no" href="tel:+573205972997"><i class="fas fa-phone" aria-hidden="true"></i> 320 597 2997</a>
     <a class="btn-contactar" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer">Contactar</a>
   </nav>
 </header>
@@ -78,22 +85,22 @@
   <div class="hero-nuevo">
     <div class="hero-nuevo-grid">
       <div class="hero-texto">
-        <span class="hero-pill it-pill"><span class="it-pill-foto"><img src="img/hero-pill-tecnico.webp" width="160" height="160" alt="" decoding="async"></span> Servicio técnico en Cartagena</span>
+        <span class="hero-pill it-pill"><span class="it-pill-foto"><img src="/img/hero-pill-tecnico.webp" width="160" height="160" alt="" decoding="async"></span> Servicio técnico en Cartagena</span>
         <h1>Tu celular en las <br>mejores manos</h1>
         <p class="hero-desc">Reparamos tu celular con tecnología avanzada, repuestos de calidad y garantía real. Servicio para Android y iPhone.</p>
         <ul class="hero-feats">
-          <li><span class="hf-foto"><img src="img/hf-diagnostico.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Diagnóstico<br>rápido</span></li>
-          <li><span class="hf-foto"><img src="img/hf-repuestos.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Repuestos<br>de calidad</span></li>
-          <li><span class="hf-foto"><img src="img/hf-garantia.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3z"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span>Garantía<br>de servicio</span></li>
+          <li><span class="hf-foto"><img src="/img/hf-diagnostico.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></svg></span><span>Diagnóstico<br>rápido</span></li>
+          <li><span class="hf-foto"><img src="/img/hf-repuestos.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Repuestos<br>de calidad</span></li>
+          <li><span class="hf-foto"><img src="/img/hf-garantia.webp" width="200" height="200" alt="" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3z"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><span>Garantía<br>de servicio</span></li>
         </ul>
         <div class="hero-botones">
           <a class="btn-primario" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer">Solicitar servicio <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
-          <a class="btn-secundario" href="#" data-seccion="servicios">Conocer servicios <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+          <a class="btn-secundario" href="/servicios" data-seccion="servicios">Conocer servicios <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
         </div>
       </div>
       <div class="hero-imagen">
         <!-- Foto: Pexels 6755056 (licencia libre) -->
-        <img class="hero-podio hero-foto" src="img/hero-tecnico.webp" width="1200" height="800" alt="Técnico reparando un celular en su mesa de trabajo" fetchpriority="high">
+        <img class="hero-podio hero-foto" src="/img/hero-tecnico.webp" width="1200" height="800" alt="Técnico reparando un celular en su mesa de trabajo" fetchpriority="high">
       </div>
       <div class="hero-stats">
         <div class="hero-stat"><i class="fas fa-calendar-days" aria-hidden="true"></i><span>5+ años de experiencia</span></div>
@@ -109,18 +116,18 @@
         <li class="m-realme"><b>realme</b></li>
       </ul>
       <div class="ini-servicios">
-        <a class="ini-serv" href="#" data-seccion="servicios">
-          <span class="ini-serv-foto"><img src="img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 19h3M15 6 9 15"/></svg></span>
+        <a class="ini-serv" href="/servicios" data-seccion="servicios">
+          <span class="ini-serv-foto"><img src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M10.5 19h3M15 6 9 15"/></svg></span>
           <div><h3>Cambio de pantallas</h3><p>Pantallas originales y compatibilidad garantizada.</p></div>
           <span class="ini-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
         </a>
-        <a class="ini-serv" href="#" data-seccion="servicios">
-          <span class="ini-serv-foto"><img src="img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="18" rx="2"/><path d="M10 2h4"/><rect class="relleno" x="9" y="7" width="6" height="3.2" rx=".6"/><rect class="relleno" x="9" y="11.4" width="6" height="3.2" rx=".6"/><rect class="relleno" x="9" y="15.8" width="6" height="3.2" rx=".6"/></svg></span>
+        <a class="ini-serv" href="/servicios" data-seccion="servicios">
+          <span class="ini-serv-foto"><img src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="4" width="10" height="18" rx="2"/><path d="M10 2h4"/><rect class="relleno" x="9" y="7" width="6" height="3.2" rx=".6"/><rect class="relleno" x="9" y="11.4" width="6" height="3.2" rx=".6"/><rect class="relleno" x="9" y="15.8" width="6" height="3.2" rx=".6"/></svg></span>
           <div><h3>Cambio de baterías</h3><p>Baterías de alto rendimiento y mayor duración.</p></div>
           <span class="ini-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
         </a>
-        <a class="ini-serv" href="#" data-seccion="servicios">
-          <span class="ini-serv-foto"><img src="img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="4"/><rect class="relleno" x="6" y="10.8" width="12" height="2.4" rx="1.2"/></svg></span>
+        <a class="ini-serv" href="/servicios" data-seccion="servicios">
+          <span class="ini-serv-foto"><img src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="8" width="20" height="8" rx="4"/><rect class="relleno" x="6" y="10.8" width="12" height="2.4" rx="1.2"/></svg></span>
           <div><h3>Reparación de puertos</h3><p>Soluciones precisas para carga y conexión.</p></div>
           <span class="ini-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
         </a>
@@ -131,17 +138,17 @@
   <div class="ini-tienda-wrap">
     <div class="ini-tienda">
       <div class="it-texto">
-        <span class="hero-pill it-pill"><span class="it-pill-foto"><img src="img/it-carrito.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Nuestra tienda</span>
+        <span class="hero-pill it-pill"><span class="it-pill-foto"><img src="/img/it-carrito.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Nuestra tienda</span>
         <h2>Tecnología al <br>alcance de tus manos</h2>
         <p>Compra celulares, accesorios y repuestos con la mejor calidad y al mejor precio.</p>
-        <a class="it-boton" href="#" data-seccion="tienda">Visitar Tienda <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
+        <a class="it-boton" href="/tienda" data-seccion="tienda">Visitar Tienda <i class="fas fa-chevron-right" aria-hidden="true"></i></a>
       </div>
       <div class="it-imagen">
         <!-- Foto: Pexels 7190924 (licencia libre) -->
-        <img class="it-foto" src="img/tienda-manos.webp" width="960" height="720" alt="Manos sacando un celular nuevo de su caja" loading="lazy">
+        <img class="it-foto" src="/img/tienda-manos.webp" width="960" height="720" alt="Manos sacando un celular nuevo de su caja" loading="lazy">
       </div>
       <aside class="it-marca" aria-label="DAVIERCELL, tu tienda tecnológica">
-        <img class="it-emblema" src="img/emblema-dc.webp" width="156" height="133" alt="" loading="lazy">
+        <img class="it-emblema" src="/img/emblema-dc.webp" width="156" height="133" alt="" loading="lazy">
         <strong class="it-nombre">DAVIERCELL</strong>
         <span class="it-lema">Tu tienda tecnológica</span>
         <ul>
@@ -153,10 +160,10 @@
         <svg class="it-trazo" viewBox="0 0 200 20" aria-hidden="true"><path d="M4 17C60 6 130 3 196 4"/></svg>
       </aside>
       <ul class="it-beneficios">
-        <li><span class="itb-foto"><img src="img/itb-compra.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M12 2.2 4 5.2v6.3c0 5 3.4 8.9 8 10.3 4.6-1.4 8-5.3 8-10.3V5.2z"/><path class="it-check" d="m8.4 12 2.5 2.5 4.8-4.9"/></svg></span><span>Compra segura</span></li>
-        <li><span class="itb-foto"><img src="img/itb-atencion.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><i class="fas fa-truck-fast" aria-hidden="true"></i></span><span>Atención en <br>Cartagena</span></li>
-        <li><span class="itb-foto"><img src="img/itb-productos.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="7"/><path d="m8.9 9.6 2.2 2.2 4-4.1"/><path d="M8 15.3 6.3 22l2.6-1.4L10.2 23l1.2-6.2M16 15.3l1.7 6.7-2.6-1.4-1.3 2.4-1.2-6.2"/></svg></span><span>Productos de <br>alta calidad</span></li>
-        <li><span class="itb-foto"><img src="img/itb-asesoria.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><i class="fas fa-headset" aria-hidden="true"></i></span><span>Asesoría <br>personalizada</span></li>
+        <li><span class="itb-foto"><img src="/img/itb-compra.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path class="relleno" d="M12 2.2 4 5.2v6.3c0 5 3.4 8.9 8 10.3 4.6-1.4 8-5.3 8-10.3V5.2z"/><path class="it-check" d="m8.4 12 2.5 2.5 4.8-4.9"/></svg></span><span>Compra segura</span></li>
+        <li><span class="itb-foto"><img src="/img/itb-atencion.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><i class="fas fa-truck-fast" aria-hidden="true"></i></span><span>Atención en <br>Cartagena</span></li>
+        <li><span class="itb-foto"><img src="/img/itb-productos.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9.5" r="7"/><path d="m8.9 9.6 2.2 2.2 4-4.1"/><path d="M8 15.3 6.3 22l2.6-1.4L10.2 23l1.2-6.2M16 15.3l1.7 6.7-2.6-1.4-1.3 2.4-1.2-6.2"/></svg></span><span>Productos de <br>alta calidad</span></li>
+        <li><span class="itb-foto"><img src="/img/itb-asesoria.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><i class="fas fa-headset" aria-hidden="true"></i></span><span>Asesoría <br>personalizada</span></li>
       </ul>
     </div>
   </div>
@@ -164,7 +171,7 @@
   <!-- CALIFICACIONES (dentro de Inicio, debajo de la tienda). Es un div y no una section: mostrarSeccion oculta todas las section -->
   <div id="calificaciones" class="ini-cal">
     <div class="cal-wrap">
-      <span class="hero-pill cal-pill-tit"><span class="it-pill-foto"><img src="img/cal-pill-cliente.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Lo que dicen nuestros clientes</span>
+      <span class="hero-pill cal-pill-tit"><span class="it-pill-foto"><img src="/img/cal-pill-cliente.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Lo que dicen nuestros clientes</span>
       <h2>Calificaciones</h2>
       <p>La satisfacción de nuestros clientes es nuestra mejor carta de presentación.</p>
 
@@ -178,9 +185,9 @@
           <p class="cal-titulo">Califica nuestro servicio</p>
           <p class="cal-invita-sub">Cu&eacute;ntanos c&oacute;mo te fue con tu equipo. Tu opini&oacute;n ayuda a otros clientes a decidir y a nosotros a mejorar.</p>
           <ul>
-            <li><i class="fas fa-stopwatch" aria-hidden="true"></i><div><strong>Menos de un minuto</strong><span>Elige las estrellas y escribe unas palabras.</span></div></li>
-            <li><i class="fas fa-user-check" aria-hidden="true"></i><div><strong>La revisamos antes de publicarla</strong><span>Tu nombre y comentario salen solo con tu autorizaci&oacute;n.</span></div></li>
-            <li><i class="fas fa-heart" aria-hidden="true"></i><div><strong>Nos ayuda a mejorar</strong><span>Leemos cada opini&oacute;n personalmente.</span></div></li>
+            <li><span class="cal-v-foto"><img src="/img/cal-v-rapido.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></span><div><strong>Menos de un minuto</strong><span>Elige las estrellas y escribe unas palabras.</span></div></li>
+            <li><span class="cal-v-foto"><img src="/img/cal-v-revisamos.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></span><div><strong>La revisamos antes de publicarla</strong><span>Tu nombre y comentario salen solo con tu autorizaci&oacute;n.</span></div></li>
+            <li><span class="cal-v-foto"><img src="/img/cal-v-mejorar.webp" width="120" height="120" alt="" loading="lazy" decoding="async"></span><div><strong>Nos ayuda a mejorar</strong><span>Leemos cada opini&oacute;n personalmente.</span></div></li>
           </ul>
         </aside>
         <div class="cal-form-lado">
@@ -195,7 +202,7 @@
             <input type="hidden" id="input-valor" value="0">
             <div class="cal-campo"><i class="far fa-user" aria-hidden="true"></i><input type="text" id="resena-nombre" placeholder="Tu nombre *" minlength="2" maxlength="60" required></div>
             <div class="cal-campo"><i class="far fa-comment-dots" aria-hidden="true"></i><textarea id="resena-comentario" placeholder="Cu&eacute;ntanos tu experiencia *" minlength="5" maxlength="400" required></textarea></div>
-            <p class="cal-legal">Tu nombre y tu comentario se publicar&aacute;n en esta p&aacute;gina despu&eacute;s de que los revisemos. Responsable del tratamiento: Davier David Solar Vega (DAVIERCELL). Puedes pedir que actualicemos o retiremos tu rese&ntilde;a escribiendo a solarvegadavierdavid@gmail.com. M&aacute;s informaci&oacute;n en la <a href="#" data-seccion="privacidad">Pol&iacute;tica de Privacidad</a>.</p>
+            <p class="cal-legal">Tu nombre y tu comentario se publicar&aacute;n en esta p&aacute;gina despu&eacute;s de que los revisemos. Responsable del tratamiento: Davier David Solar Vega (DAVIERCELL). Puedes pedir que actualicemos o retiremos tu rese&ntilde;a escribiendo a solarvegadavierdavid@gmail.com. M&aacute;s informaci&oacute;n en la <a href="/privacidad" data-seccion="privacidad">Pol&iacute;tica de Privacidad</a>.</p>
             <label class="cal-autoriza"><input type="checkbox" id="resena-autoriza" required><span>Autorizo la publicaci&oacute;n de mi nombre y comentario y el tratamiento de mis datos. *</span></label>
             <p id="resena-aviso" class="cal-aviso" role="alert" hidden></p>
             <button type="submit" id="boton-enviar-calificacion">Enviar Calificaci&oacute;n</button>
@@ -211,39 +218,39 @@
 <section id="servicios" class="oculto">
   <div class="sv">
     <div class="sv-cabecera">
-      <span class="hero-pill sv-pill"><span class="it-pill-foto"><img src="img/sv-pill-herramientas.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Nuestros servicios</span>
+      <span class="hero-pill sv-pill"><span class="it-pill-foto"><img src="/img/sv-pill-herramientas.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Nuestros servicios</span>
       <h2>Soluciones rápidas, seguras y confiables</h2>
       <p>Ofrecemos servicio técnico especializado en la reparación de dispositivos móviles, con repuestos de alta calidad y garantía en cada trabajo.</p>
     </div>
 
     <div class="sv-grid">
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20pantalla" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Cambio de <span>pantallas</span></h3><p>Pantallas originales y de alta calidad.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20bater%C3%ADa" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Cambio de <span>baterías</span></h3><p>Mayor duración y rendimiento de tu equipo.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20fallas%20de%20carga" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Reparación de <span>puertos</span></h3><p>Solucionamos fallas de carga y conexión.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20un%20problema%20de%20software" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-software.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-software.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Problemas de <span>software</span></h3><p>Actualización, restauración y más.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20se%20moj%C3%B3" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-humedad.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-humedad.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Daños por <span>humedad</span></h3><p>Recuperamos tu equipo después de un accidente.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
       <a class="sv-card" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n%20de%20otro%20servicio" target="_blank" rel="noopener noreferrer">
-        <img src="img/serv-otros.webp" width="400" height="330" alt="" loading="lazy">
+        <img src="/img/serv-otros.webp" width="400" height="330" alt="" loading="lazy">
         <div class="sv-info"><h3>Otros <span>servicios</span></h3><p>Cámaras, altavoces, botones y más.</p></div>
         <span class="sv-flecha"><i class="fas fa-chevron-right" aria-hidden="true"></i></span>
       </a>
@@ -259,44 +266,44 @@
     </div>
 
     <ul class="sv-beneficios">
-      <li><span class="sv-ben-foto"><img src="img/ben-taller.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.6 4h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.6V21h14v-9.4"/><path d="M10 21v-5h4v5"/></svg></span><span>Retiro en nuestro taller</span></li>
-      <li><span class="sv-ben-foto"><img src="img/ben-envio.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><span>Envío gratis en Cartagena <br>en compras mayores a $400.000</span></li>
-      <li><a href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer"><span class="sv-ben-foto"><img src="img/ben-whatsapp.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><i class="fab fa-whatsapp" aria-hidden="true"></i></span><span>Atención por WhatsApp</span></a></li>
+      <li><span class="sv-ben-foto"><img src="/img/ben-taller.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 4.6 4h14.8L21 9"/><path d="M3 9a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M5 11.6V21h14v-9.4"/><path d="M10 21v-5h4v5"/></svg></span><span>Retiro en nuestro taller</span></li>
+      <li><span class="sv-ben-foto"><img src="/img/ben-envio.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5C10 3 12 8 12 8s2-5 4.5-5a2.5 2.5 0 0 1 0 5"/></svg></span><span>Envío gratis en Cartagena <br>en compras mayores a $400.000</span></li>
+      <li><a href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer"><span class="sv-ben-foto"><img src="/img/ben-whatsapp.webp" width="240" height="240" alt="" loading="lazy" decoding="async"><i class="fab fa-whatsapp" aria-hidden="true"></i></span><span>Atención por WhatsApp</span></a></li>
     </ul>
   </div>
 
   <div class="se">
     <div class="sv-cabecera">
-      <span class="hero-pill sv-pill"><span class="it-pill-foto"><img src="img/sv-pill-engranajes.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Servicios especializados</span>
+      <span class="hero-pill sv-pill"><span class="it-pill-foto"><img src="/img/sv-pill-engranajes.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span> Servicios especializados</span>
       <h2>Soluciones completas para <strong>tu celular</strong></h2>
     </div>
     <ol class="se-grid">
       <li class="se-card">
-        <img src="img/esp-microsoldadura.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-microsoldadura.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Microsoldadura y Reconstrucción de Hardware</h3><p>Mediante procesos de microsoldadura avanzada, reparamos la placa base para restaurar circuitos integrados, reconstruir pistas dañadas y realizar diagnósticos profundos mediante esquemáticos profesionales.</p></div>
       </li>
       <li class="se-card">
-        <img src="img/esp-pines.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-pines.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Sustitución de Pines de Carga</h3><p>Reemplazamos pines de carga dañados con precisión absoluta, respetando la integridad original del fabricante.</p></div>
       </li>
       <li class="se-card">
-        <img src="img/esp-baterias.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-baterias.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Cambio de Baterías de Alto Rendimiento</h3><p>Instalamos baterías de alto rendimiento para que tu equipo recupere su autonomía original.</p></div>
       </li>
       <li class="se-card">
-        <img src="img/esp-pantallas.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-pantallas.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Instalación de Pantallas de Última Generación</h3><p>Instalación quirúrgica de pantallas en cualquier modelo de celular o tablet con la máxima precisión.</p></div>
       </li>
       <li class="se-card">
-        <img src="img/esp-sistemas.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-sistemas.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Recuperación de Sistemas Operativos</h3><p>Aplicamos soluciones de lógica avanzada para la recuperación de sistemas operativos bloqueados o dañados.</p></div>
       </li>
       <li class="se-card">
-        <img src="img/esp-firmware.webp" width="390" height="400" alt="" loading="lazy">
+        <img src="/img/esp-firmware.webp" width="390" height="400" alt="" loading="lazy">
         <div class="se-info"><h3>Corrección de Errores de Firmware</h3><p>Reinstalamos y corregimos errores de firmware para restaurar el funcionamiento óptimo de tu dispositivo.</p></div>
       </li>
       <li class="se-card se-ancha">
-        <img src="img/esp-optimizacion.webp" width="732" height="272" alt="" loading="lazy">
+        <img src="/img/esp-optimizacion.webp" width="732" height="272" alt="" loading="lazy">
         <div class="se-info"><h3>Optimización Avanzada de Software</h3><p>Optimización integral del rendimiento para que el software de tu equipo opere con máxima eficiencia y seguridad.</p></div>
       </li>
     </ol>
@@ -311,20 +318,64 @@
       <span class="ml-marca"><i class="fas fa-bag-shopping" aria-hidden="true"></i><span>Tienda <strong>DavierCell</strong></span></span>
       <form class="ml-buscar" id="t-buscar-form" role="search">
         <input type="search" id="t-buscar" autocomplete="off" placeholder="Buscar productos y marcas..." maxlength="60" aria-label="Buscar productos">
+        <button type="button" class="ml-borrar" id="t-borrar" aria-label="Borrar la búsqueda" hidden><i class="fas fa-xmark" aria-hidden="true"></i></button>
         <button type="submit" aria-label="Buscar"><i class="fas fa-magnifying-glass" aria-hidden="true"></i></button>
       </form>
       <span class="ml-promo"><i class="fas fa-truck-fast" aria-hidden="true"></i><span>Env&iacute;o gratis en Cartagena desde <strong>$400.000</strong></span></span>
+      <div class="ml-acciones">
+        <a class="ml-vender" href="/vender" data-seccion="vender">Vender</a>
+        <div class="ml-cuenta" id="t-cuenta" hidden>
+          <a href="#" id="t-crear">Crea tu cuenta</a>
+          <a href="#" id="t-ingresa"><i class="fas fa-circle-user" aria-hidden="true"></i><span>Ingresa</span></a>
+        </div>
+        <button type="button" class="ml-carrito ml-favs" id="t-favs" aria-pressed="false" aria-label="Ver mis favoritos"><i class="far fa-heart" aria-hidden="true"></i><span class="ml-carrito-n" id="t-favs-n" aria-hidden="true" hidden>0</span></button>
+        <button type="button" class="ml-carrito" id="t-carrito" aria-label="Abrir carrito (vacío)"><i class="fas fa-cart-shopping" aria-hidden="true"></i><span class="ml-carrito-n" id="t-carrito-n" aria-hidden="true" hidden>0</span></button>
+      </div>
     </div>
   </div>
   <div class="t-wrap">
-    <div class="t-banner" role="img" aria-label="Tienda DavierCell: encuentra los mejores productos y accesorios con la mejor calidad y precio">
-      <h2 class="t-sr">Tienda DavierCell</h2>
+    <!-- Pedido minimo para envios FUERA de Cartagena (mismo valor que MINIMO_ENVIO en carrito.js y tienda.js). En Cartagena y en el taller no hay minimo -->
+    <div class="t-minimo" role="note">
+      <i class="fas fa-cart-shopping" aria-hidden="true"></i>
+      <p><strong>Pedido m&iacute;nimo para env&iacute;os fuera de Cartagena</strong><span>Para otras ciudades, el valor m&iacute;nimo del pedido es <b translate="no">$40.000</b>. En Cartagena no hay m&iacute;nimo.</span></p>
+    </div>
+    <!-- Banner: texto real (no dentro de la imagen) y fotos de productos reales de la tienda -->
+    <div class="t-banner">
+      <div class="tb-texto">
+        <p class="tb-ceja"><i class="fas fa-location-dot" aria-hidden="true"></i> Cartagena &middot; Env&iacute;os a toda Colombia</p>
+        <h2 class="tb-titulo">Tienda <span>DavierCell</span></h2>
+        <p class="tb-sub">Encuentra los mejores productos y accesorios con la mejor calidad y precio.</p>
+      </div>
+      <!-- Vitrina: arranca con 4 fotos livianas; cuando cargan los productos, van pasando todos uno por uno (tienda.js > armarVitrina) -->
+      <div class="tb-vitrina">
+        <ul class="tb-pista" aria-label="Productos de la tienda">
+          <li><button type="button" class="tb-prod" data-codigo="DC-4031" aria-label="Ver Reloj inteligente GT4 Max"><img loading="lazy" src="/img/tb-reloj.webp" width="440" height="440" alt="" decoding="async"></button></li>
+          <li><button type="button" class="tb-prod" data-codigo="DC-4171" aria-label="Ver Audífonos Bluetooth TWS AKZ S19"><img loading="lazy" src="/img/tb-audifonos.webp" width="440" height="440" alt="" decoding="async"></button></li>
+          <li><button type="button" class="tb-prod" data-codigo="DC-4053" aria-label="Ver Consola portátil Sup Game Box 400 en 1"><img loading="lazy" src="/img/tb-consola.webp" width="440" height="440" alt="" decoding="async"></button></li>
+          <li><button type="button" class="tb-prod" data-codigo="DC-4127" aria-label="Ver Parlante diseño auto clásico"><img loading="lazy" src="/img/tb-parlante.webp" width="440" height="440" alt="" decoding="async"></button></li>
+        </ul>
+      </div>
     </div>
     <div class="t-beneficios">
       <div class="t-ben"><i class="fas fa-store"></i><span><strong>Retiro gratis</strong>En nuestro taller de Cartagena</span></div>
-      <div class="t-ben"><i class="fas fa-truck"></i><span><strong>Env&iacute;os</strong>A toda Colombia</span></div>
+      <div class="t-ben"><i class="fas fa-truck"></i><span><strong>Env&iacute;os a toda Colombia</strong>M&iacute;nimo $40.000 fuera de Cartagena</span></div>
       <div class="t-ben"><i class="fas fa-gift"></i><span><strong>Env&iacute;o gratis en Cartagena</strong>En compras desde $400.000</span></div>
       <div class="t-ben"><i class="fab fa-whatsapp"></i><span><strong>Atenci&oacute;n por WhatsApp</strong>Te asesoramos antes de comprar</span></div>
+    </div>
+    <!-- Productos en video: se suben desde /admin > Videos (tienda.js > armarVideos). Sin videos activos no aparece -->
+    <div class="t-videos" id="t-videos" role="region" aria-labelledby="tv-titulo" hidden>
+      <div class="tv-cab">
+        <div class="tv-textos">
+          <h2 class="tv-titulo" id="tv-titulo">Productos en video</h2>
+          <p class="tv-sub">Grabados en nuestra tienda de Cartagena. Toca uno para verlo con sonido.</p>
+        </div>
+        <div class="tv-ctrl">
+          <button type="button" class="tv-pausa" id="tv-pausa" aria-pressed="false" aria-label="Pausar los videos"><i class="fas fa-pause" aria-hidden="true"></i></button>
+          <button type="button" class="tv-flecha" id="tv-ant" aria-label="Videos anteriores" hidden><i class="fas fa-chevron-left" aria-hidden="true"></i></button>
+          <button type="button" class="tv-flecha" id="tv-sig" aria-label="Más videos" hidden><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+        </div>
+      </div>
+      <div class="tv-fila"><ul class="tv-pista" id="tv-pista" aria-label="Videos de productos"></ul></div>
     </div>
     <div class="t-layout">
       <aside class="t-lateral">
@@ -339,6 +390,28 @@
         <div class="t-segura"><i class="fas fa-shield-halved"></i><span><strong>Compra segura</strong>Confirmas todo por WhatsApp antes de pagar</span></div>
       </aside>
       <div class="t-principal">
+        <!-- Buscar con foto (tienda.js > armarFoto, huella.js). Sale solo cuando hay productos con huella (SQL 12 + admin) -->
+        <div class="tf-franja" id="t-foto" role="region" aria-labelledby="tf-titulo" hidden>
+          <div class="tf-fila">
+            <span class="tf-ico" aria-hidden="true"><i class="fas fa-camera"></i></span>
+            <div class="tf-txt">
+              <strong id="tf-titulo">&iquest;Tienes una foto del producto?</strong>
+              <span>S&uacute;bela y te mostramos el mismo producto o los m&aacute;s parecidos. Tu foto se analiza en tu tel&eacute;fono y no se env&iacute;a a ning&uacute;n lado.</span>
+            </div>
+            <div class="tf-accion">
+              <input type="file" id="tf-archivo" class="tf-input" accept="image/*">
+              <label class="tf-boton" for="tf-archivo"><i class="fas fa-camera" aria-hidden="true"></i> Buscar con foto</label>
+            </div>
+          </div>
+          <div class="tf-estado" id="tf-estado" hidden>
+            <img id="tf-previa" class="tf-previa" alt="Tu foto" width="56" height="56">
+            <div class="tf-estado-txt">
+              <strong id="tf-paso" role="status" aria-live="polite"></strong>
+              <div class="tf-barra" id="tf-barra" hidden><span id="tf-avance"></span></div>
+            </div>
+            <button type="button" id="tf-quitar" class="tf-quitar">Quitar foto</button>
+          </div>
+        </div>
         <div class="ml-cabeza">
           <div class="ml-cabeza-txt">
             <p class="ml-ruta" id="t-ruta">Tienda</p>
@@ -361,25 +434,268 @@
           <div id="t-pag-nums" class="ml-pag-nums"></div>
           <button type="button" id="t-sig" class="t-pag ml-pag-txt"><span>Siguiente</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
         </nav>
+        <div class="ml-vende">
+          <span class="ml-vende-ico"><img src="/img/vd-v-pago.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
+          <div class="ml-vende-txt"><strong>¿Tienes un equipo que ya no usas?</strong><span>Tráelo al taller y lo vendemos por ti en esta tienda.</span></div>
+          <a class="ml-vende-btn" href="/vender" data-seccion="vender">Vende con nosotros <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
+        </div>
       </div>
     </div>
   </div>
 </section>
 
+<!-- VENDE CON NOSOTROS (consignacion: el cliente trae el producto, se revisa en el taller y se vende en la tienda) -->
+<section id="vender" class="oculto">
+  <div class="pq-cabecera">
+    <span class="tc-pill vd-pill"><span class="it-pill-foto"><img src="/img/pq-repuestos.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Vende con nosotros</span>
+    <h2>Vende tu equipo <span>sin complicarte</span></h2>
+    <p>¿Tienes un celular, una tablet o un accesorio que ya no usas? Tráelo al taller: lo revisamos, lo publicamos en nuestra tienda y te pagamos cuando se venda. Tú no atiendes compradores ni haces envíos.</p>
+    <ul class="vd-ventajas">
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-tienda.webp" width="96" height="96" alt="" decoding="async"></span>Lo publicamos por ti</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-taller.webp" width="96" height="96" alt="" decoding="async"></span>Venta segura desde el taller</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-pago.webp" width="96" height="96" alt="" decoding="async"></span>Te pagamos al venderse</li>
+    </ul>
+  </div>
+
+  <div class="pq-cuerpo">
+    <form id="form-vender" class="pqrs-form pq-form">
+      <h3 class="pq-subtitulo">Cuéntanos qué quieres vender</h3>
+
+      <fieldset class="pq-radicar vd-categoria">
+        <legend>¿Qué vas a vender?</legend>
+        <div class="vd-buscar" id="vd-buscar-caja">
+          <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+          <input type="text" id="vd-busca" autocomplete="off" maxlength="60" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="vd-sugerencias" aria-label="Escribe qué producto vas a vender" placeholder="Ej: iPhone 12, audífonos, PS4...">
+          <ul class="vd-sugerencias" id="vd-sugerencias" role="listbox" aria-label="Categorías sugeridas" hidden></ul>
+        </div>
+        <p class="vd-o" id="vd-o">o elige la categoría</p>
+        <div class="vd-cats" id="vd-cats" role="group" aria-label="Categorías"></div>
+        <div class="vd-subs" id="vd-subs" hidden>
+          <p class="vd-subs-tit" id="vd-subs-tit"></p>
+          <div class="vd-chips" id="vd-chips" role="group" aria-labelledby="vd-subs-tit"></div>
+        </div>
+        <div class="vd-elegida" id="vd-elegida" hidden>
+          <span class="vd-elegida-foto" id="vd-elegida-foto"></span>
+          <i class="fas fa-circle-check vd-elegida-ok" aria-hidden="true"></i>
+          <span><small>Categoría</small><strong id="vd-ruta" aria-live="polite"></strong></span>
+          <button type="button" id="vd-cambiar">Cambiar</button>
+        </div>
+        <label class="pq-campo" id="vd-otro-campo" hidden><span>¿Qué producto es?</span><input type="text" name="vd_otro" maxlength="60" placeholder="Ej: Proyector portátil"></label>
+      </fieldset>
+
+      <div class="pq-campos">
+        <label class="pq-campo"><span>Marca <small id="vd-marca-opc">(opcional)</small></span><input type="text" name="vd_marca" maxlength="40" list="vd-marcas" autocomplete="off" placeholder="Ej: Samsung"></label>
+        <label class="pq-campo"><span>Modelo o referencia</span><input type="text" name="vd_modelo" maxlength="60" autocomplete="off" placeholder="Ej: Galaxy A54" required></label>
+        <datalist id="vd-marcas"></datalist>
+        <label class="pq-campo vd-solo-cel" hidden><span>Capacidad</span>
+          <select name="vd_capacidad">
+            <option value="">Elige una opción</option>
+            <option value="16 GB">16 GB</option>
+            <option value="32 GB">32 GB</option>
+            <option value="64 GB">64 GB</option>
+            <option value="128 GB">128 GB</option>
+            <option value="256 GB">256 GB</option>
+            <option value="512 GB">512 GB</option>
+            <option value="1 TB">1 TB</option>
+            <option value="No sé">No sé</option>
+          </select>
+        </label>
+        <label class="pq-campo vd-equipo" hidden><span>Color</span><input type="text" name="vd_color" maxlength="30" autocomplete="off" placeholder="Ej: Negro"></label>
+        <label class="pq-campo"><span>Estado</span>
+          <select name="vd_estado" required>
+            <option value="">Elige una opción</option>
+            <option value="Nuevo (sellado)">Nuevo (sellado)</option>
+            <option value="Como nuevo (sin marcas de uso)">Como nuevo (sin marcas de uso)</option>
+            <option value="Buen estado (marcas leves de uso)">Buen estado (marcas leves de uso)</option>
+            <option value="Con detalles (los cuento abajo)">Con detalles (los cuento abajo)</option>
+          </select>
+        </label>
+        <label class="pq-campo"><span>¿En cuánto lo quieres vender?</span><input type="text" name="vd_precio" inputmode="numeric" autocomplete="off" placeholder="Ej: 650.000" required></label>
+        <label class="pq-campo pq-ancho" id="vd-imei-campo" hidden><span>IMEI <small id="vd-imei-nota">(marca *#06# en el equipo para verlo)</small></span><input type="text" name="vd_imei" inputmode="numeric" autocomplete="off" maxlength="15" placeholder="15 números"></label>
+      </div>
+
+      <label class="pq-campo"><span>Detalles <small>(opcional)</small></span>
+        <textarea name="vd_detalles" maxlength="500" placeholder="Qué incluye (cargador, caja, factura), tiempo de uso, salud de la batería, detalles..."></textarea>
+      </label>
+
+      <label class="pq-campo"><span>Tu nombre</span><input type="text" name="vd_nombre" autocomplete="name" maxlength="60" required></label>
+
+      <div class="pq-campo vd-fotos-campo">
+        <span id="vd-fotos-tit">Fotos del producto <small>(de 3 a 8)</small></span>
+        <p class="vd-fotos-guia">Con buena luz y que solo salga el producto: de frente encendido, por detrás, los bordes y cualquier golpe o detalle.</p>
+        <label class="vd-fotos-zona" id="vd-fotos-zona">
+          <input type="file" id="vd-fotos-input" accept="image/*" multiple aria-labelledby="vd-fotos-tit">
+          <i class="fas fa-camera" aria-hidden="true"></i>
+          <strong>Agregar fotos</strong>
+          <small>Tómalas o elígelas de tu galería</small>
+        </label>
+        <p class="vd-fotos-estado" id="vd-fotos-estado" aria-live="polite"></p>
+        <ul class="vd-fotos-lista" id="vd-fotos-lista" aria-label="Fotos elegidas"></ul>
+      </div>
+
+      <div class="pqrs-legal">
+        <p class="nota-datos">Tus fotos y los datos del producto se guardan en un espacio privado, solo para evaluar tu solicitud. Si no llegamos a un acuerdo, se borran a los 6 meses (<a href="/privacidad" data-seccion="privacidad">privacidad&nbsp;›</a>).</p>
+        <label class="check-autoriza"><input type="checkbox" name="vd_declara" required><span>Declaro que el producto es mío, que no está reportado como robado o perdido y que no tiene bloqueo de cuenta (iCloud o Google).</span></label>
+      </div>
+
+      <p class="vd-aviso" id="vd-aviso" role="alert" hidden></p>
+      <div class="vd-progreso" id="vd-progreso" hidden>
+        <div class="vd-progreso-barra"><span id="vd-progreso-relleno"></span></div>
+        <p id="vd-progreso-txt" aria-live="polite"></p>
+      </div>
+      <button type="submit" class="pq-enviar vd-enviar-wa" id="vd-enviar"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Enviar por WhatsApp</span></button>
+
+      <div class="vd-exito" id="vd-exito" hidden>
+        <p><i class="fas fa-circle-check" aria-hidden="true"></i><span id="vd-exito-txt"></span></p>
+        <a class="tc-boton pq-boton" id="vd-exito-wa" href="https://wa.me/573205972997" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Avisar por WhatsApp</span></a>
+        <button type="button" class="vd-otra" id="vd-otra" hidden>Enviar otra solicitud</button>
+      </div>
+    </form>
+
+    <aside class="pq-lado">
+      <div class="pq-caja">
+        <h3 class="pq-caja-titulo">¿Cómo funciona?</h3>
+        <ol class="pq-pasos">
+          <li><strong>Envías tu solicitud</strong><span>Con los datos y las fotos del producto; nos avisas por WhatsApp.</span></li>
+          <li><strong>Lo revisamos en el taller</strong><span>Probamos que funcione, verificamos el IMEI y acordamos contigo el precio y nuestra comisión. Firmas un acuerdo de consignación con tu cédula.</span></li>
+          <li><strong>Lo publicamos en la tienda</strong><span>Con fotos y descripción. Nosotros atendemos a los compradores.</span></li>
+          <li><strong>Se vende y te pagamos</strong><span>Recibes el precio acordado menos la comisión de DAVIERCELL.</span></li>
+        </ol>
+      </div>
+      <div class="pq-caja">
+        <h3 class="pq-caja-titulo"><span class="vd-caja-foto"><img src="/img/cond-candado.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Por seguridad no recibimos</h3>
+        <ul class="vd-lista vd-no">
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Equipos reportados como robados o perdidos.</span></li>
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Equipos con el IMEI alterado o borrado.</span></li>
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Equipos con cuenta bloqueada (iCloud o Google).</span></li>
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Réplicas o productos falsificados.</span></li>
+        </ul>
+      </div>
+      <div class="pq-caja">
+        <h3 class="pq-caja-titulo"><span class="vd-caja-foto"><img src="/img/vd-traer.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Qué debes traer</h3>
+        <ul class="vd-lista vd-si">
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Tu cédula original (debes ser mayor de edad).</span></li>
+          <li><span class="vd-marca" aria-hidden="true"></span><span>El producto con su cargador, si tiene.</span></li>
+          <li><span class="vd-marca" aria-hidden="true"></span><span>Factura o caja, si las tienes: ayudan a venderlo más rápido.</span></li>
+        </ul>
+      </div>
+    </aside>
+  </div>
+</section>
+
 <!-- TECNICO -->
+<section id="app" class="oculto">
+  <!-- App instalable (PWA). pwa.js decide que caja se ve segun el equipo (Android, iPhone, computador o ya instalada) -->
+  <div class="pq-cabecera">
+    <span class="tc-pill ap-pill"><span class="it-pill-foto"><img src="/img/app-icono-192.png" width="192" height="192" alt="" loading="lazy" decoding="async"></span>App DAVIERCELL</span>
+    <h2>La tienda en tu celular, <span>a un toque</span></h2>
+    <p>Instala gratis la app de DAVIERCELL: abre directo en la tienda, carga más rápido y casi no ocupa espacio. Funciona en Android y en iPhone, sin pasar por la Play Store.</p>
+    <ul class="vd-ventajas ap-ventajas">
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-tienda.webp" width="96" height="96" alt="" decoding="async"></span>Abre directo en la tienda</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/cal-v-rapido.webp" width="120" height="120" alt="" decoding="async"></span>Más rápida</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-taller.webp" width="96" height="96" alt="" decoding="async"></span>Siempre al día, sin actualizar</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-pago.webp" width="96" height="96" alt="" decoding="async"></span>Gratis</li>
+    </ul>
+  </div>
+
+  <div class="ap-cuerpo">
+    <div class="ap-telefono" aria-hidden="true">
+      <img src="/img/app-telefono.webp" width="520" height="1125" alt="" loading="lazy" decoding="async">
+    </div>
+
+    <div class="ap-instalar">
+      <div class="ap-caja" id="ap-interno" hidden>
+        <h3>Ábrela en tu navegador para instalarla</h3>
+        <p class="ap-nota">Estás viendo la página dentro de otra app (Instagram, Facebook, TikTok…), y esas apps no dejan instalar. Ábrela en Chrome o Safari:</p>
+        <ol class="ap-pasos">
+          <li>Toca el menú <b>⋯</b> o <b>⋮</b> de esta pantalla (arriba a la derecha).</li>
+          <li>Elige <b>Abrir en el navegador</b> (o "Abrir en Chrome" / "Abrir en Safari").</li>
+          <li>Allí te mostramos cómo instalarla en segundos.</li>
+        </ol>
+        <a class="ap-btn" id="ap-interno-chrome" href="intent://daviercell.com/app#Intent;scheme=https;package=com.android.chrome;end" hidden>Abrir en Chrome</a>
+        <button type="button" class="ap-btn ap-btn-sec" id="ap-copiar">Copiar el enlace</button>
+        <p class="ap-nota" id="ap-enlace" hidden>Copia este enlace y pégalo en tu navegador: <b class="ap-enlace">daviercell.com/app</b></p>
+      </div>
+
+      <div class="ap-caja" id="ap-android" hidden>
+        <h3>Instálala en un toque</h3>
+        <button type="button" class="ap-btn" id="ap-boton"><i class="fas fa-mobile-screen-button" aria-hidden="true"></i> Instalar app gratis</button>
+        <p class="ap-nota">Se instala en segundos y queda en tu pantalla con el ícono de DAVIERCELL.</p>
+      </div>
+
+      <div class="ap-caja" id="ap-android-manual" hidden>
+        <h3>Instálala desde tu navegador</h3>
+        <ol class="ap-pasos">
+          <li>Toca el menú <b>⋮</b> de tu navegador (arriba a la derecha).</li>
+          <li>Elige <b>Instalar app</b> o <b>Agregar a pantalla de inicio</b>.</li>
+          <li>Confirma con <b>Instalar</b>. ¡Listo!</li>
+        </ol>
+      </div>
+
+      <div class="ap-caja" id="ap-iphone" hidden>
+        <h3>En iPhone son 3 pasos</h3>
+        <ol class="ap-pasos">
+          <li>Toca <b>Compartir</b>
+            <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
+            en la barra de Safari.</li>
+          <li>Desliza y elige <b>Agregar a inicio</b>
+            <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</li>
+          <li>Deja activo <b>Abrir como app web</b> y toca <b>Agregar</b>.</li>
+        </ol>
+        <p class="ap-nota">Apple no permite instalar con un botón; por eso se hace desde Compartir. También funciona desde Chrome en iPhone.</p>
+      </div>
+
+      <div class="ap-caja" id="ap-pc" hidden>
+        <h3>Escanéalo con tu celular</h3>
+        <p class="ap-nota">Abre la cámara de tu celular, apunta a este código y sigue los pasos.</p>
+        <img class="ap-qr" src="/img/app-qr.svg" width="190" height="190" alt="Código QR para instalar la app: daviercell.com/app" loading="lazy" decoding="async">
+        <div id="ap-pc-boton" hidden>
+          <p class="ap-nota">¿La quieres también en este computador?</p>
+          <button type="button" class="ap-btn ap-btn-sec" id="ap-pc-instalar">Instalar en este computador</button>
+        </div>
+      </div>
+
+      <div class="ap-caja ap-lista" id="ap-lista" hidden>
+        <h3><i class="fas fa-circle-check" aria-hidden="true"></i> ¡Ya tienes la app!</h3>
+        <p class="ap-nota" id="ap-lista-txt">Estás usando la app de DAVIERCELL.</p>
+        <a class="ap-btn" href="/tienda" data-seccion="tienda">Ir a la tienda</a>
+      </div>
+
+      <div class="ap-preguntas">
+        <details>
+          <summary>¿Es segura?</summary>
+          <p>Sí. Es la misma página daviercell.com, con conexión segura. No pide permisos de cámara, contactos ni ubicación, y no lee nada de tu celular.</p>
+        </details>
+        <details>
+          <summary>¿Cuánto espacio ocupa?</summary>
+          <p>Casi nada: menos de 1 MB, mucho menos que una foto. No se descarga de ninguna tienda de apps.</p>
+        </details>
+        <details>
+          <summary>¿Cómo se actualiza?</summary>
+          <p>Sola. Cada vez que la abres ves los productos, precios y novedades del día; no tienes que hacer nada.</p>
+        </details>
+        <details>
+          <summary>¿Cómo la quito?</summary>
+          <p>Como cualquier app: mantén presionado el ícono de DAVIERCELL y toca <b>Desinstalar</b> (Android) o <b>Eliminar app</b> (iPhone).</p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="tecnico" class="oculto">
   <div class="tc">
     <div class="tc-texto">
-      <span class="tc-pill tc-yo-pill"><span class="tc-pill-yo"><span class="it-pill-foto"><img src="img/tc-pill-davier.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><img class="tc-pill-sello" src="img/tc-pill-engranaje.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>Conóceme</span>
+      <span class="tc-pill tc-yo-pill"><span class="tc-pill-yo"><span class="it-pill-foto"><img src="/img/tc-pill-davier.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><img class="tc-pill-sello" src="/img/tc-pill-engranaje.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>Conóceme</span>
       <h2 class="tc-nombre">Davier David <span>Solar Vega</span></h2>
-      <p class="tc-cargo"><span class="it-pill-foto tc-cargo-foto"><img src="img/sv-pill-herramientas.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span>Técnico Especializado en Dispositivos Móviles</span></p>
+      <p class="tc-cargo"><span class="it-pill-foto tc-cargo-foto"><img src="/img/sv-pill-herramientas.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span><span>Técnico Especializado en Dispositivos Móviles</span></p>
       <p class="tc-cita">«Tu confianza es mi mayor motivación.»</p>
       <p class="tc-desc">Más de <strong>5 años de experiencia</strong> en reparación de celulares y dispositivos móviles. Me apasiona la tecnología y siempre busco brindar un servicio de calidad, con honestidad y compromiso.</p>
       <ul class="tc-feats">
-        <li><span class="tc-feat-foto"><img src="img/ft-experiencia.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01"/></svg></span><span>5+ años<br>de experiencia</span></li>
-        <li><span class="tc-feat-foto"><img src="img/ft-equipos.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/><path d="M14 2a9 9 0 0 1 8 8M14 6a5 5 0 0 1 4 4"/></svg></span><span>Especialista en<br>Android e iPhone</span></li>
-        <li><span class="tc-feat-foto"><img src="img/ft-diagnostico.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Diagnóstico y<br>reparación avanzada</span></li>
-        <li><span class="tc-feat-foto"><img src="img/ft-atencion.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></svg></span><span>Atención<br>personalizada</span></li>
+        <li><span class="tc-feat-foto"><img src="/img/ft-experiencia.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4M7.5 14h.01M12 14h.01M16.5 14h.01M7.5 17.5h.01M12 17.5h.01M16.5 17.5h.01"/></svg></span><span>5+ años<br>de experiencia</span></li>
+        <li><span class="tc-feat-foto"><img src="/img/ft-equipos.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8.1 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/><path d="M14 2a9 9 0 0 1 8 8M14 6a5 5 0 0 1 4 4"/></svg></span><span>Especialista en<br>Android e iPhone</span></li>
+        <li><span class="tc-feat-foto"><img src="/img/ft-diagnostico.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><span>Diagnóstico y<br>reparación avanzada</span></li>
+        <li><span class="tc-feat-foto"><img src="/img/ft-atencion.webp" width="200" height="200" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m11 17 2 2a1 1 0 1 0 3-3"/><path d="m14 14 2.5 2.5a1 1 0 1 0 3-3l-3.9-3.9a3 3 0 0 0-4.2 0l-.9.9a1 1 0 1 1-3-3l2.8-2.8a5.8 5.8 0 0 1 7.1-.9l.5.3a2 2 0 0 0 1.4.3L21 4"/><path d="m21 3 1 11h-2M3 3 2 14l6.5 6.5a1 1 0 1 0 3-3M3 4h8"/></svg></span><span>Atención<br>personalizada</span></li>
       </ul>
       <a class="tc-boton" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Contactar ahora</span><i class="fas fa-arrow-right" aria-hidden="true"></i></a>
     </div>
@@ -387,7 +703,7 @@
     <!-- Foto de Davier (la original, sin retocar) dentro de un marco tipo pantalla dibujado en SVG -->
     <div class="tc-foto">
       <div class="tc-marco">
-        <div class="tc-img"><img src="img/davier-tecnico.jpeg" width="419" height="400" alt="Davier David Solar Vega, técnico especializado en dispositivos móviles"></div>
+        <div class="tc-img"><img loading="lazy" src="/img/davier-tecnico.jpeg" width="419" height="400" alt="Davier David Solar Vega, técnico especializado en dispositivos móviles"></div>
         <svg class="tc-hud" viewBox="0 0 1000 940" aria-hidden="true" focusable="false">
           <defs>
             <filter id="tc-brillo" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
@@ -408,12 +724,12 @@
     <h2 class="tc-titulo"><span>¿Por qué elegir <strong>DAVIERCELL?</strong></span></h2>
     <p class="tc-sub">No solo reparamos equipos, construimos confianza. Estos son algunos motivos por los que nuestros clientes nos prefieren:</p>
     <ul class="tc-grid">
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-experiencia.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3z"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><div><h3>Experiencia comprobada</h3><p>Más de 5 años en el sector.</p></div></li>
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-repuestos.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Repuestos de calidad</h3><p>Originales y garantizados.</p></div></li>
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-atencion.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/><path d="M18 17v1a3 3 0 0 1-3 3h-2"/></svg></span><div><h3>Atención personalizada</h3><p>Te asesoramos en todo el proceso.</p></div></li>
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-precios.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M13.2 9.4c-.4-.6-1.1-.9-1.8-.8-.9.1-1.5.7-1.4 1.4.1 1.6 3.4 1 3.4 2.8 0 .8-.8 1.4-1.8 1.4-.8 0-1.5-.3-1.9-.9M11.5 7.6v1M11.5 14.2v1"/></svg></span><div><h3>Precios justos</h3><p>Sin costos ocultos.</p></div></li>
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-rapidez.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="14" r="7"/><path d="M14 10.5V14l2 2M12 3h4M14 3v4M20 7l1.5-1.5M2 12h4M1.5 15.5h4M3 19h3.5"/></svg></span><div><h3>Rapidez en el servicio</h3><p>Tu equipo en el menor tiempo posible.</p></div></li>
-      <li class="tc-card"><span class="tc-card-foto"><img src="img/pq-garantia.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Garantía en cada reparación</h3><p>Tu tranquilidad es lo más importante.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-experiencia.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="6"/><path d="m12 6.2.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.3l2-.3z"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg></span><div><h3>Experiencia comprobada</h3><p>Más de 5 años en el sector.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-repuestos.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Repuestos de calidad</h3><p>Originales y garantizados.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-atencion.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 14v-2a9 9 0 0 1 18 0v2"/><path d="M21 15a2 2 0 0 1-2 2h-1v-6h1a2 2 0 0 1 2 2zM3 15a2 2 0 0 0 2 2h1v-6H5a2 2 0 0 0-2 2z"/><path d="M18 17v1a3 3 0 0 1-3 3h-2"/></svg></span><div><h3>Atención personalizada</h3><p>Te asesoramos en todo el proceso.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-precios.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><path d="M13.2 9.4c-.4-.6-1.1-.9-1.8-.8-.9.1-1.5.7-1.4 1.4.1 1.6 3.4 1 3.4 2.8 0 .8-.8 1.4-1.8 1.4-.8 0-1.5-.3-1.9-.9M11.5 7.6v1M11.5 14.2v1"/></svg></span><div><h3>Precios justos</h3><p>Sin costos ocultos.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-rapidez.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="14" cy="14" r="7"/><path d="M14 10.5V14l2 2M12 3h4M14 3v4M20 7l1.5-1.5M2 12h4M1.5 15.5h4M3 19h3.5"/></svg></span><div><h3>Rapidez en el servicio</h3><p>Tu equipo en el menor tiempo posible.</p></div></li>
+      <li class="tc-card"><span class="tc-card-foto"><img src="/img/pq-garantia.webp" width="260" height="260" alt="" loading="lazy" decoding="async"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div><h3>Garantía en cada reparación</h3><p>Tu tranquilidad es lo más importante.</p></div></li>
     </ul>
   </div>
 </section>
@@ -425,7 +741,7 @@
     <!-- Encabezado: que es esto y lo mas importante en 4 datos -->
     <div class="cond-intro">
       <div class="cond-texto">
-        <span class="tc-pill cd-pill"><span class="it-pill-foto"><img src="img/cond-candado.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Condiciones de servicio</span>
+        <span class="tc-pill cd-pill"><span class="it-pill-foto"><img src="/img/cond-candado.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Condiciones de servicio</span>
         <h2>Todo lo que necesitas <span class="cond-saber">saber</span></h2>
         <p>Antes de dejarnos tu equipo, aquí tienes claro cómo trabajamos: tiempos, pagos, garantía y lo que no hacemos. Sin letra pequeña.</p>
         <ul class="cd-claves">
@@ -438,7 +754,7 @@
       </div>
       <div class="cond-der">
         <!-- Foto: Pexels 6207758 (licencia libre) -->
-        <img class="cond-ilustracion cond-foto" src="img/cond-confianza.webp" alt="Manos entregando un celular a su dueño" width="640" height="800" loading="lazy">
+        <img class="cond-ilustracion cond-foto" src="/img/cond-confianza.webp" alt="Manos entregando un celular a su dueño" width="640" height="800" loading="lazy">
         <p class="cond-lema">Tu confianza<br>es nuestra prioridad</p>
       </div>
     </div>
@@ -449,13 +765,13 @@
       <p class="cd-ayuda">Elige un tema para ver el detalle.</p>
       <div class="cd-temas">
         <div class="condiciones-menu" role="group" aria-label="Temas de las condiciones">
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="revision-presupuesto"><b class="cond-icono cond-foto"><img src="img/cd-tema-revision.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Revisión y presupuesto</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="reparacion"><b class="cond-icono cond-foto"><img src="img/cd-tema-reparacion.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Reparación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="pago-reparacion"><b class="cond-icono cond-foto"><img src="img/cd-tema-pago.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Pago de reparación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="garantia"><b class="cond-icono cond-foto"><img src="img/cd-tema-garantia.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Garantía</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="equipos-abandonados"><b class="cond-icono cond-foto"><img src="img/cd-tema-abandonados.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Equipos abandonados</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="desbloqueo"><b class="cond-icono cond-foto"><img src="img/cd-tema-desbloqueo.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Desbloqueo</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="revision-calidad"><b class="cond-icono cond-foto"><img src="img/cd-tema-calidad.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Revisión de calidad</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="revision-presupuesto"><b class="cond-icono cond-foto"><img src="/img/cd-tema-revision.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Revisión y presupuesto</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="reparacion"><b class="cond-icono cond-foto"><img src="/img/cd-tema-reparacion.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Reparación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="pago-reparacion"><b class="cond-icono cond-foto"><img src="/img/cd-tema-pago.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Pago de reparación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="garantia"><b class="cond-icono cond-foto"><img src="/img/cd-tema-garantia.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Garantía</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="equipos-abandonados"><b class="cond-icono cond-foto"><img src="/img/cd-tema-abandonados.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Equipos abandonados</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="desbloqueo"><b class="cond-icono cond-foto"><img src="/img/cd-tema-desbloqueo.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Desbloqueo</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="revision-calidad"><b class="cond-icono cond-foto"><img src="/img/cd-tema-calidad.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Revisión de calidad</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
         </div>
         <div id="detalle-condicion" class="cd-detalle" aria-live="polite"></div>
       </div>
@@ -467,7 +783,7 @@
       <div class="terminos-generales-bloque">
       <div class="cond-banner">
         <!-- Foto: Pexels 261621 (licencia libre) -->
-        <div class="cond-banner-icono"><img src="img/cond-firma.webp" alt="Mano firmando un contrato" width="600" height="400" loading="lazy"></div>
+        <div class="cond-banner-icono"><img src="/img/cond-firma.webp" alt="Mano firmando un contrato" width="600" height="400" loading="lazy"></div>
         <div class="cond-banner-texto">
           <h3><span class="cond-marca">Daviercell</span> Términos y Condiciones</h3>
           <p>Al ingresar y autorizar la revisión o reparación de su dispositivo en nuestro centro de servicios en Cartagena, el cliente acepta de manera expresa las siguientes políticas comerciales, operativas y de respaldo, en cumplimiento del Estatuto del Consumidor (Ley 1480 de 2011) y la legislación comercial de Colombia.</p>
@@ -568,7 +884,7 @@
             <label for="f-equipo">Referencia del equipo (Ej: iPhone 13 Pro)</label>
             <div class="entrada"><i class="fas fa-mobile-screen"></i><input id="f-equipo" type="text" name="equipo" required></div>
           </div>
-          <p class="nota-datos full-width">Al enviar este formulario autorizas a DAVIERCELL a tratar tus datos personales (nombre, identificaci&oacute;n, correo, WhatsApp y equipo) para gestionar la recepci&oacute;n y reparaci&oacute;n de tu equipo y contactarte sobre ella. Puedes consultar, actualizar o pedir la eliminaci&oacute;n de tus datos escribi&eacute;ndonos a solarvegadavierdavid@gmail.com. M&aacute;s informaci&oacute;n en la <a href="#" data-seccion="privacidad">Pol&iacute;tica de Privacidad</a>.</p>
+          <p class="nota-datos full-width">Al enviar este formulario autorizas a DAVIERCELL a tratar tus datos personales (nombre, identificaci&oacute;n, correo, WhatsApp y equipo) para gestionar la recepci&oacute;n y reparaci&oacute;n de tu equipo y contactarte sobre ella. Puedes consultar, actualizar o pedir la eliminaci&oacute;n de tus datos escribi&eacute;ndonos a solarvegadavierdavid@gmail.com. M&aacute;s informaci&oacute;n en la <a href="/privacidad" data-seccion="privacidad">Pol&iacute;tica de Privacidad</a>.</p>
           <div class="campo-aceptacion full-width">
             <label>&iquest;Aceptas los t&eacute;rminos y condiciones?</label>
             <div class="opciones-acepto">
@@ -588,7 +904,7 @@
 <section id="pqrs" class="oculto">
   <!-- 1. Encabezado del centro de atencion -->
   <div class="pq-cabecera">
-    <span class="tc-pill pq-pill"><span class="it-pill-foto"><img src="img/pq-audifonos.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Centro de atención</span>
+    <span class="tc-pill pq-pill"><span class="it-pill-foto"><img src="/img/pq-audifonos.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Centro de atención</span>
     <h2>PQRS: <span>queremos escucharte</span></h2>
     <p>Peticiones, quejas, reclamos, sugerencias y felicitaciones. Cada solicitud queda registrada y la revisamos personalmente.</p>
   </div>
@@ -630,7 +946,7 @@
       </div>
 
       <div class="pqrs-legal">
-        <p class="nota-datos">Usamos tus datos solo para responderte. Responsable: Davier David Solar Vega (DAVIERCELL). Puedes conocer, corregir o pedir que borremos tus datos escribiendo a solarvegadavierdavid@gmail.com (<a href="#" data-seccion="privacidad">privacidad&nbsp;›</a>).</p>
+        <p class="nota-datos">Usamos tus datos solo para responderte. Responsable: Davier David Solar Vega (DAVIERCELL). Puedes conocer, corregir o pedir que borremos tus datos escribiendo a solarvegadavierdavid@gmail.com (<a href="/privacidad" data-seccion="privacidad">privacidad&nbsp;›</a>).</p>
         <label class="check-autoriza"><input type="checkbox" name="autoriza" required><span>Autorizo el tratamiento de mis datos personales para este fin.</span></label>
       </div>
 
@@ -659,7 +975,7 @@
       <div class="pq-caja">
         <h3 class="pq-caja-titulo">Datos de contacto</h3>
         <ul class="pq-datos">
-          <li><i class="fas fa-location-dot" aria-hidden="true"></i><span>Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bolívar</span></li>
+          <li><i class="fas fa-location-dot" aria-hidden="true"></i><span translate="no">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bolívar</span></li>
           <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+573205972997">+57 320 597 2997</a></li>
           <li><i class="far fa-envelope" aria-hidden="true"></i><a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></li>
           <li><i class="far fa-clock" aria-hidden="true"></i><span>Lunes a viernes y domingos, 9:00 a.m. - 7:00 p.m. (sábados descanso)</span></li>
@@ -682,7 +998,7 @@
   <div class="pv-escena">
     <div class="pv-cabecera">
       <div class="pv-intro">
-        <span class="tc-pill pv-pill"><span class="it-pill-foto"><img src="img/pv-pill-candado.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Protección de datos</span>
+        <span class="tc-pill pv-pill"><span class="it-pill-foto"><img src="/img/pv-pill-candado.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Protección de datos</span>
         <h2>Pol&iacute;ticas de Privacidad y Tratamiento de <span>Datos</span></h2>
         <p>La presente Política de Privacidad establece las condiciones bajo las cuales Daviercell recopila, almacena, utiliza y protege la información personal suministrada a través de este sitio web, sus formularios y demás canales de atención. El tratamiento se realiza de conformidad con la Ley 1581 de 2012, sus normas reglamentarias y las disposiciones colombianas aplicables.</p>
         <p class="pv-esencial-tit">Lo esencial</p>
@@ -824,7 +1140,7 @@
           <ul class="pv-lista">
             <li><strong>Nombre:</strong> Davier David Solar Vega.</li>
             <li><strong>Nombre comercial:</strong> Daviercell.</li>
-            <li><strong>Dirección:</strong> Principal hacia el barrio El Sucre, Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bolívar, Colombia.</li>
+            <li><strong>Dirección:</strong> <span translate="no">Principal hacia el barrio El Sucre, Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bolívar, Colombia.</span></li>
             <li><strong>Correo:</strong> solarvegadavierdavid@gmail.com.</li>
           </ul>
           <p class="mt12">Podemos actualizar esta política por cambios normativos, tecnológicos u operativos. Las modificaciones se publican en este sitio con su fecha de actualización.</p>
@@ -842,7 +1158,7 @@
 <footer class="foot2">
   <div class="foot-grid">
     <div class="foot-marca">
-      <img class="logo-footer" src="img/daviercell-pie.webp" alt="DAVIERCELL" width="560" height="193">
+      <img class="logo-footer" src="/img/daviercell-pie.webp" alt="DAVIERCELL" width="560" height="193" loading="lazy" decoding="async">
       <p>Reparamos tu celular, conectamos contigo.</p>
       <div class="redes-iconos">
         <a href="https://www.facebook.com/profile.php?id=61589917534078" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fab fa-facebook"></i></a>
@@ -854,36 +1170,42 @@
     </div>
     <div class="foot-col">
       <h4>Enlaces rápidos</h4>
-      <a data-seccion="inicio">Inicio</a>
-      <a data-seccion="servicios">Servicios</a>
-      <a data-seccion="tienda">Tienda</a>
-      <a data-seccion="tecnico">Sobre el técnico</a>
-      <a data-seccion="condiciones">Condiciones</a>
-      <a data-seccion="pqrs">PQRS</a>
-      <a data-seccion="calificaciones">Calificaciones</a>
+      <a href="/" data-seccion="inicio">Inicio</a>
+      <a href="/servicios" data-seccion="servicios">Servicios</a>
+      <a href="/tienda" data-seccion="tienda">Tienda</a>
+      <a href="/vender" data-seccion="vender">Vende con nosotros</a>
+      <a href="/tecnico" data-seccion="tecnico">Sobre el técnico</a>
+      <a href="/condiciones" data-seccion="condiciones">Condiciones</a>
+      <a href="/pqrs" data-seccion="pqrs">PQRS</a>
+      <a href="/calificaciones" data-seccion="calificaciones">Calificaciones</a>
+      <a class="solo-navegador" href="/app" data-seccion="app">Descarga la app</a>
     </div>
     <div class="foot-col">
       <h4>Contacto</h4>
-      <p><i class="fas fa-map-marker-alt"></i> <a href="https://www.google.com/maps/place/DAVIERCELL/@10.3730437,-75.5001781,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef625ff89223067:0xc71d326e6ec5488f!8m2!3d10.3730384!4d-75.4976032!16s%2Fg%2F11njp815mk" target="_blank" rel="noopener">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bol&#237;var</a></p>
+      <p><i class="fas fa-map-marker-alt"></i> <a translate="no" href="https://www.google.com/maps/place/DAVIERCELL/@10.3730437,-75.5001781,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef625ff89223067:0xc71d326e6ec5488f!8m2!3d10.3730384!4d-75.4976032!16s%2Fg%2F11njp815mk" target="_blank" rel="noopener">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bol&#237;var</a></p>
       <p><i class="fas fa-phone-alt"></i> <a href="tel:+573205972997">+57 320 597 2997</a></p>
       <p><i class="far fa-envelope"></i> <a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></p>
       <p><i class="far fa-clock"></i> Atención de lunes a viernes y domingos<br>(sábados descanso)<br>9:00 a.m. - 7:00 p.m.</p>
     </div>
   </div>
+  <div class="foot-pagos">
+    <div class="fp-texto">
+      <p class="fp-tit"><i class="far fa-credit-card" aria-hidden="true"></i> Medios de pago</p>
+      <p class="fp-nota">Coordinamos el pago contigo por WhatsApp.</p>
+    </div>
+    <ul aria-label="Medios de pago">
+      <li><span class="fp-pse">pse</span></li>
+      <li><i class="fab fa-bitcoin fp-btc" aria-hidden="true"></i><span>bitcoin</span></li>
+      <li><span class="fp-visa">VISA</span></li>
+      <li><span class="fp-mc" aria-hidden="true"><b></b><b></b></span><span class="fp-mc-txt">mastercard</span></li>
+      <li><span class="fp-wompi">wompi</span></li>
+    </ul>
+  </div>
   <div class="footer-bottom">
     <p>© 2026 DAVIERCELL. Todos los derechos reservados. Desarrollado por Davier Inge.</p>
-    <a href="#" data-seccion="privacidad">Políticas de Privacidad y Tratamiento de Datos</a>
+    <a href="/privacidad" data-seccion="privacidad">Políticas de Privacidad y Tratamiento de Datos</a>
     <a href="#" id="pref-privacidad" hidden>Preferencias de privacidad</a>
     <a href="#" id="mi-cuenta" hidden>Iniciar sesión</a>
-  </div>
-  <div class="foot-pagos">
-    <ul>
-      <li class="pse" aria-label="PSE" title="PSE">PSE</li>
-      <li aria-label="Bitcoin" title="Bitcoin"><i class="fab fa-bitcoin ic-btc" aria-hidden="true"></i><span>bitcoin</span></li>
-      <li aria-label="Visa" title="Visa"><i class="fab fa-cc-visa ic-visa" aria-hidden="true"></i></li>
-      <li aria-label="Mastercard" title="Mastercard"><i class="fab fa-cc-mastercard ic-mc" aria-hidden="true"></i></li>
-      <li class="wompi" aria-label="Wompi" title="Wompi">wompi</li>
-    </ul>
   </div>
 </footer>
 
@@ -893,16 +1215,19 @@
   <i class="fab fa-whatsapp"></i>
 </a>
 
-<script src="supabase-config.js"></script>
-<script src="config.js"></script>
-<script src="app.js"></script>
-<script src="pqrs-archivos.js"></script>
-<script src="resenas.js"></script>
-<script src="privacidad.js"></script>
-<script src="carrito.js"></script>
-<script src="cuenta.js"></script>
-<script src="tienda.js"></script>
-<script src="analitica.js"></script>
+<script src="/supabase-config.js"></script>
+<script src="/config.js"></script>
+<script src="/app.js"></script>
+<script src="/pqrs-archivos.js"></script>
+<script src="/resenas.js"></script>
+<script src="/privacidad.js"></script>
+<script src="/carrito.js"></script>
+<script src="/cuenta.js"></script>
+<script src="/categorias.js"></script>
+<script src="/tienda.js"></script>
+<script src="/vender.js"></script>
+<script src="/pwa.js"></script>
+<script src="/analitica.js"></script>
 
   </body>
 </html>

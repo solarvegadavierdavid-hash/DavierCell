@@ -77,7 +77,7 @@
   // ---------- cliente de Supabase (se carga solo cuando hace falta) ----------
   function iniciarCliente() {
     if (iniciando) return iniciando;
-    iniciando = (window.supabase && window.supabase.createClient ? Promise.resolve() : cargarScript('vendor/supabase/supabase.js'))
+    iniciando = (window.supabase && window.supabase.createClient ? Promise.resolve() : cargarScript('/vendor/supabase/supabase.js'))
       .then(function () {
         sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
         sb.auth.onAuthStateChange(function (ev, ses) {
@@ -421,7 +421,11 @@
         if (r.error) { mostrarAviso(mensajeError(r.error, modo), true); return; }
         // Correo ya registrado: Supabase devuelve un usuario sin identidades
         if (r.data && r.data.user && r.data.user.identities && !r.data.user.identities.length) { mostrarAviso('Ese correo ya tiene cuenta. Inicia sesión.', true); return; }
-        abrir('exito', '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.');
+        // En la app instalada (sobre todo iPhone) el enlace del correo abre el navegador, que guarda
+        // la sesion aparte: al volver a la app hay que ingresar con correo y contrasena.
+        abrir('exito', document.documentElement.classList.contains('dc-app')
+          ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a la app y toca Ingresa con tu correo y contraseña.'
+          : '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.');
       } else if (modo === 'login') {
         const r = await sb.auth.signInWithPassword({ email: email, password: form.elements.password.value, options: cap });
         if (r.error) { mostrarAviso(mensajeError(r.error, modo), true); return; }
@@ -506,27 +510,43 @@
     }
   }
 
-  // ---------- enlace "Mi cuenta" del pie ----------
+  // ---------- enlaces de cuenta: "Iniciar sesion" del pie y "Crea tu cuenta / Ingresa" de la tienda ----------
+  function primerNombre() {
+    const n = (perfil && perfil.nombre) || (user && user.user_metadata && user.user_metadata.nombre) || '';
+    return String(n).trim().split(/\s+/)[0].slice(0, 16);
+  }
   function actualizarEnlace() {
     const a = $('mi-cuenta');
-    if (!a) return;
-    a.hidden = false;
-    a.textContent = user ? 'Mi cuenta' : 'Iniciar sesión';
+    if (a) { a.hidden = false; a.textContent = user ? 'Mi cuenta' : 'Iniciar sesión'; }
+    const zona = $('t-cuenta'), crear = $('t-crear'), entrar = $('t-ingresa');
+    if (!zona || !crear || !entrar) return;
+    zona.hidden = false;
+    crear.hidden = !!user;
+    const nombre = user ? primerNombre() : '';
+    entrar.querySelector('span').textContent = user ? (nombre ? 'Hola, ' + nombre : 'Mi cuenta') : 'Ingresa';
+    if (user) entrar.setAttribute('aria-label', 'Mi cuenta'); else entrar.removeAttribute('aria-label');
   }
-  async function alClicEnlace(e) {
-    e.preventDefault();
-    try {
-      await iniciarCliente();
-      const s = await sb.auth.getSession();
-      user = s.data && s.data.session ? s.data.session.user : null;
-      if (user) { await cargarPerfil(); abrir('cuenta'); } else abrir('login');
-    } catch (err) { abrir('fallo'); }
+  // Con sesion abierta cualquiera de los enlaces lleva a "Mi cuenta"; sin sesion, al formulario indicado
+  function alClicEnlace(modoSinSesion) {
+    return async function (e) {
+      e.preventDefault();
+      try {
+        await iniciarCliente();
+        const s = await sb.auth.getSession();
+        user = s.data && s.data.session ? s.data.session.user : null;
+        if (user) { await cargarPerfil(); abrir('cuenta'); } else abrir(modoSinSesion);
+      } catch (err) { abrir('fallo'); }
+    };
   }
 
   // ---------- arranque ----------
   function iniciar() {
     const a = $('mi-cuenta');
-    if (a) { a.hidden = false; a.addEventListener('click', alClicEnlace); }
+    if (a) a.addEventListener('click', alClicEnlace('login'));
+    const crear = $('t-crear'), entrar = $('t-ingresa');
+    if (crear) crear.addEventListener('click', alClicEnlace('signup'));
+    if (entrar) entrar.addEventListener('click', alClicEnlace('login'));
+    actualizarEnlace();
     // Si ya hay una sesion guardada, o el cliente vuelve desde un correo de Supabase, se restaura al cargar la pagina
     let sesionGuardada = false;
     try {

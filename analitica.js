@@ -12,7 +12,7 @@
   if (!/^G-[A-Z0-9]{6,}$/.test(GA_ID)) return;
 
   const CLAVE = 'dc-analitica';
-  const FORMULARIOS = { 'form-aceptacion': 'aceptacion', 'form-pqrs': 'pqrs', 'form-calificacion': 'calificacion' };
+  const FORMULARIOS = { 'form-aceptacion': 'aceptacion', 'form-pqrs': 'pqrs', 'form-calificacion': 'calificacion', 'form-vender': 'vender' };
 
   let activo = false;
   let seccion = null;
@@ -66,8 +66,8 @@
   function vistaDePagina(id) {
     evento('page_view', {
       page_title: document.title,
-      page_location: location.origin + location.pathname + '#' + id,
-      page_path: '/' + id
+      page_location: location.origin + location.pathname,
+      page_path: location.pathname
     });
   }
 
@@ -132,7 +132,7 @@
     if (d.accion === 'agregar') {
       evento('add_to_cart', { currency: 'COP', value: d.precio, items: [{ item_id: d.codigo, item_name: d.nombre, price: d.precio, quantity: 1 }] });
     } else if (d.accion === 'checkout') {
-      evento('begin_checkout', { currency: 'COP', value: d.valor, items: (d.productos || []).map(function (x) {
+      evento('begin_checkout', { currency: 'COP', value: d.valor, entrega: d.entrega || 'envio', items: (d.productos || []).map(function (x) {
         return { item_id: x.codigo, item_name: x.nombre, price: x.precio, quantity: x.cantidad };
       }) });
     }
@@ -151,6 +151,33 @@
     if (!nombre || iniciados[nombre]) return;
     iniciados[nombre] = true;
     evento('form_start', { form_id: nombre });
+  });
+
+  // App instalable (pwa.js): app_boton, app_aceptada, app_rechazada, app_instalada, app_abierta
+  document.addEventListener('daviercell:app', function (e) {
+    const d = e.detail || {};
+    evento('app_' + d.accion, { plataforma: d.plataforma });
+  });
+
+  // Productos en video (tienda.js > armarVideos): video_ver (lo abrio en grande) y video_producto (toco "Ver producto")
+  document.addEventListener('daviercell:video', function (e) {
+    const d = e.detail || {};
+    evento('video_' + d.accion, { titulo: String(d.titulo || '').slice(0, 80), codigo: d.codigo || '' });
+  });
+
+  // Buscador de la tienda (tienda.js): evento estandar "search" con el texto y si hubo coincidencia
+  // (completo, parecido o ninguno). Antes de enviarlo se quitan correos y numeros largos (telefonos, cedulas).
+  document.addEventListener('daviercell:busqueda', function (e) {
+    const d = e.detail || {};
+    const termino = String(d.termino || '').replace(/[^ ]+@[^ ]+/g, '').replace(/[0-9][0-9 .-]{5,}[0-9]/g, '').trim().slice(0, 60);
+    if (!termino) return;
+    evento('search', { search_term: termino, coincidencia: d.tipo, resultados: Number(d.resultados) || 0 });
+  });
+
+  // Buscar con foto (tienda.js > fotoBusq): solo el resultado (igual, parecido o ninguno). La foto nunca sale del telefono.
+  document.addEventListener('daviercell:foto', function (e) {
+    const d = e.detail || {};
+    evento('foto_busqueda', { resultado: String(d.resultado || '').slice(0, 12) });
   });
 
   document.addEventListener('daviercell:form-ok', function (e) {

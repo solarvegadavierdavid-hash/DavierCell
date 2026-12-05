@@ -48,6 +48,12 @@
 .cx-toast.alerta { border-left-color: var(--t-oferta); }
 .cx-toast-ico { color: var(--t-acento); font-size: 1.3rem; margin-top: 2px; width: 36px; text-align: center; }
 .cx-toast.alerta .cx-toast-ico { color: var(--t-oferta); }
+.cx-toast.favorito { border-left-color: #e8364f; }
+.cx-toast.favorito .cx-toast-ico { color: #e8364f; }
+/* El recordatorio trae mas texto: el boton va debajo del mensaje para que se lea comodo */
+.cx-toast.favorito { flex-wrap: wrap; }
+.cx-toast.favorito .cx-toast-txt { flex: 1 1 calc(100% - 64px); }
+.cx-toast.favorito .cx-toast-btn { margin-left: 48px; }
 .cx-toast-txt { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .cx-toast-txt strong { font-size: .95rem; line-height: 1.3; overflow-wrap: anywhere; }
 .cx-toast-txt span { color: var(--t-suave); font-size: .85rem; line-height: 1.4; }
@@ -132,3 +138,44 @@ html[data-tema="claro"] .cx-envio { background: #e6f2ff; color: #2c4a78; }
 html[data-tema="claro"] .cx-envio.ok { background: #dcf7e9; color: #12704a; }
 html[data-tema="claro"] .cx-total strong { color: #0a6cff; }
 html[data-tema="claro"] .tm-agregar { color: #fff; }
+/* Carrito por debajo del pedido minimo para envio: se ofrece recoger en el taller */
+.cx-envio.minimo { display: flex; gap: 10px; align-items: flex-start; background: rgba(255,196,0,.12); color: #ffe08a; }
+.cx-envio.minimo i { margin-top: 3px; }
+.cx-envio.minimo > span { display: flex; flex-direction: column; gap: 2px; }
+.cx-envio.minimo strong { color: #fff3c4; }
+html[data-tema="claro"] .cx-envio.minimo { background: #fff6d6; color: #6b4e00; }
+html[data-tema="claro"] .cx-envio.minimo strong { color: #4a3600; }
+/* "¿Donde recibes tu pedido?": 3 opciones tipo tarjeta (radios reales, accesibles con teclado) */
+.cx-entrega { margin: 0; padding: 0; border: 0; min-width: 0; }
+.cx-entrega legend { padding: 0; margin-bottom: 8px; font-size: .9rem; font-weight: 700; color: #e9f1ff; }
+.cx-entrega-ops { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.cx-op { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px 6px; border: 1px solid var(--t-borde); border-radius: 12px;
+  background: rgba(10,90,220,.18); color: var(--t-suave); text-align: center; cursor: pointer; transition: border-color .15s, background .15s; }
+.cx-op input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; pointer-events: none; }
+.cx-op i { font-size: 1.05rem; color: var(--t-acento); }
+.cx-op-txt { display: flex; flex-direction: column; gap: 1px; line-height: 1.2; }
+.cx-op-txt strong { font-size: .8rem; color: #e9f1ff; }
+.cx-op-txt small { font-size: .7rem; }
+.cx-op:hover { border-color: var(--t-acento); }
+.cx-op.activa { border: 2px solid var(--t-acento); padding: 9px 5px; background: rgba(23,197,246,.16); }
+.cx-op.activa::after { content: "\2713"; position: absolute; top: -7px; right: -7px; width: 18px; height: 18px; border-radius: 50%; background: var(--t-acento); color: #031230;
+  font: 700 11px/18px Arial, sans-serif; text-align: center; }
+.cx-op:has(input:focus-visible) { outline: 3px solid #fff; outline-offset: 2px; }
+.cx-entrega-nota { margin: 6px 0 0; font-size: .72rem; color: var(--t-suave); }
+.cx-cambio { align-self: flex-start; margin-top: 6px; padding: 6px 12px; border: 1px solid currentColor; border-radius: 999px; background: none; color: inherit;
+  font: inherit; font-size: .8rem; font-weight: 700; cursor: pointer; }
+.cx-cambio:hover { background: rgba(255,196,0,.18); }
+.cx-cambio:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.cx-btn.espera, .cx-btn.espera:hover { background: rgba(157,180,214,.18); color: var(--t-suave); cursor: not-allowed; filter: none; font-size: .9rem; }
+@media (max-width: 360px) { .cx-op-txt strong { font-size: .74rem; } .cx-op { padding: 8px 4px; } .cx-op.activa { padding: 7px 3px; } }
+html[data-tema="claro"] .cx-entrega legend, html[data-tema="claro"] .cx-op-txt strong { color: #0b1d3f; }
+html[data-tema="claro"] .cx-op { background: #fff; }
+html[data-tema="claro"] .cx-op.activa { background: #e6f2ff; }
+html[data-tema="claro"] .cx-op.activa::after { color: #fff; }
+html[data-tema="claro"] .cx-btn.espera { background: #e3e9f2; color: #4a6285; }
+html[data-tema="claro"] .cx-cambio:hover { background: #ffecb0; }
+/* Pantallas bajas (celular acostado): todo el carrito se desliza junto, asi no se cortan los botones ni desaparece la lista */
+@media (max-height: 560px) {
+  .cx-panel { overflow-y: auto; }
+  .cx-cuerpo { flex: none; overflow: visible; }
+}

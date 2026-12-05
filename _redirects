@@ -14,3 +14,15 @@ https://daviercell.netlify.app/*  https://daviercell.com/:splat  301!
 /*.log        /404.html  404!
 /_privado/*   /404.html  404!
 /netlify.toml /404.html  404!
+
+# Secciones con direccion propia (para Google y para compartir enlaces).
+# Se sirven con index.htm (200 = sin cambiar la direccion); app.js abre la seccion.
+/servicios       /index.htm  200
+/tienda          /index.htm  200
+/tecnico         /index.htm  200
+/condiciones     /index.htm  200
+/pqrs            /index.htm  200
+/vender          /index.htm  200
+/app             /index.htm  200
+/privacidad      /index.htm  200
+/calificaciones  /index.htm  200

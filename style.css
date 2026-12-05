@@ -61,7 +61,7 @@ header::after {
 ============================================= */
 
 /* =============================================
-   MENÚ HAMBURGUESA (solo celular < 480px)
+   MENÚ HAMBURGUESA (celulares y tablets < 1024px)
 ============================================= */
 
 .menu-hamburguesa {
@@ -276,6 +276,13 @@ footer::before {
   display: none;
 }
 
+/* Primer pintado: mientras carga, la direccion (/tienda, /vender...) ya decide que seccion se ve
+   (tema.js pone data-ruta; app.js lo quita al tomar el control). Evita ver el Inicio y luego un salto. */
+html[data-ruta] #inicio { display: none; }
+html[data-ruta="servicios"] #servicios, html[data-ruta="tienda"] #tienda, html[data-ruta="tecnico"] #tecnico,
+html[data-ruta="condiciones"] #condiciones, html[data-ruta="pqrs"] #pqrs, html[data-ruta="vender"] #vender,
+html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: block; }
+
 /* =============================================
    CONDICIONES (base = celular 320px)
 ============================================= */
@@ -481,22 +488,33 @@ footer::before {
   font-size: 1.6rem; text-decoration: none; z-index: 999;
   box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4);
   transition: transform 0.3s ease, background-color 0.3s ease;
-  animation: pulso-whatsapp 2s infinite;
 }
+
+/* Pulso: un disco detras del boton que crece y se desvanece. Solo usa transform y opacity, que el
+   telefono mueve sin redibujar la pagina (antes se animaba la sombra y redibujaba sin parar). */
+.boton-whatsapp-flotante::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%;
+  background: rgba(37, 211, 102, 0.6); opacity: 0; pointer-events: none; animation: pulso-whatsapp 2s infinite; }
 
 .boton-whatsapp-flotante:hover { transform: scale(1.1); background-color: #1ebe5d; }
 
 @keyframes pulso-whatsapp {
-  0% {
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4), 0 0 0 0 rgba(37, 211, 102, 0.6);
-  }
-  70% {
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4), 0 0 0 30px rgba(37, 211, 102, 0);
-  }
-  100% {
-    box-shadow: 0 4px 12px rgba(37, 211, 102, 0.4), 0 0 0 0 rgba(37, 211, 102, 0);
-  }
+  0% { transform: scale(1); opacity: 1; }
+  70% { transform: scale(2.2); opacity: 0; }
+  100% { transform: scale(2.2); opacity: 0; }
 }
+
+/* =============================================
+   MODO LIVIANO (telefonos modestos tipo Samsung A14, ahorro de datos o "menos animaciones")
+   tema.js pone la clase dc-liviano en <html>. Se quitan los efectos que mas le cuestan a un
+   telefono de gama baja: el vidrio difuminado (se recalcula en cada movimiento del dedo), los
+   desenfoques grandes y las animaciones que no paran. El diseno, colores y textos no cambian.
+============================================= */
+html.dc-liviano header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(5, 13, 31, 0.97); }
+html.dc-liviano .it-marca { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(closest-side, rgba(40, 120, 255, 0.3), rgba(40, 120, 255, 0)); }
+html.dc-liviano .boton-whatsapp-flotante::after { animation-iteration-count: 3; }
+@media (prefers-reduced-motion: reduce) { .boton-whatsapp-flotante::after { animation: none; } }
 
 /* =============================================
    TÉCNICO (base = celular)
@@ -663,10 +681,11 @@ footer::before {
 }
 
 /* =============================================================
-   BREAKPOINT 1: 480px — Tablets pequeñas
-   En 480px+ el hamburguesa desaparece y el menú vuelve horizontal
+   MENÚ HORIZONTAL: desde 1024px (computador). En celulares y tablets
+   se usa el menú hamburguesa: en tablet los enlaces quedaban apretados
+   en dos filas y muy pequeños para el dedo.
 ============================================================= */
-@media (min-width: 480px) {
+@media (min-width: 1024px) {
 
   /* Ocultar hamburguesa */
   .menu-hamburguesa {
@@ -691,6 +710,12 @@ footer::before {
     border-bottom: none;
     width: auto;
   }
+}
+
+/* =============================================================
+   BREAKPOINT 1: 480px — Tablets pequeñas
+============================================================= */
+@media (min-width: 480px) {
 
   header {
     padding: 16px 24px;
@@ -741,3 +766,112 @@ footer::before {
 @media (min-width: 1920px) {
   section { max-width: 1200px; }
 }
+
+/* =============================================
+   AVISO DE IDIOMA (solo telefonos en ingles u otro idioma; lo arma app.js)
+   Tarjeta fija bajo la barra de arriba: como traducir con el navegador y que los precios son COP.
+============================================= */
+.dc-idioma { position: fixed; left: 12px; right: 12px; z-index: 150; display: flex; align-items: center; gap: 12px;
+  max-width: 460px; margin: 0 auto; padding: 12px 12px 12px 14px; border-radius: 12px; border: 1px solid rgba(10, 108, 255, 0.22);
+  background: #fff; color: #031230; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); font-size: 0.86rem; line-height: 1.4;
+  animation: dc-idioma-entra 0.35s ease-out; transition: opacity 0.25s ease; }
+.dc-idioma > i { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
+  background: #e8f1ff; color: #0a6cff; font-size: 1.1rem; }
+.dc-idioma-txt { flex: 1 1 auto; min-width: 0; }
+.dc-idioma-txt strong { display: block; font-size: 0.95rem; font-weight: 700; }
+.dc-idioma-txt span { display: block; color: #3c4a63; }
+.dc-idioma-ok { flex: 0 0 auto; padding: 8px 14px; border: 0; border-radius: 8px; background: #0a6cff; color: #fff;
+  font: inherit; font-weight: 600; cursor: pointer; }
+.dc-idioma-ok:hover { filter: brightness(1.08); }
+.dc-idioma-ok:focus-visible { outline: 3px solid #19c8ff; outline-offset: 2px; }
+.dc-idioma.sale { opacity: 0; }
+@keyframes dc-idioma-entra { from { opacity: 0; transform: translateY(-8px); } }
+@media (max-width: 420px) { .dc-idioma { flex-wrap: wrap; gap: 10px 12px; } .dc-idioma-txt { flex: 1 1 0; } .dc-idioma-ok { flex: 1 1 100%; padding: 9px 14px; } }
+@media (prefers-reduced-motion: reduce) { .dc-idioma { animation: none; transition: none; } }
+
+/* =============================================
+   APP INSTALABLE (/app). La estructura de la cabecera es la de PQRS/Vender (.pq-cabecera,
+   .tc-pill, .vd-ventajas); misma paleta sobria: carbon mate (oscuro) y blanco hueso (claro).
+   pwa.js muestra la caja que corresponde al equipo del visitante.
+============================================= */
+#app { --ap-caja: #191e25; --ap-linea: rgba(255, 255, 255, .08); --ap-texto: #c3cede;
+  max-width: 100%; padding: 0 0 clamp(40px, 4vw, 70px);
+  background: radial-gradient(1200px 600px at 50% 0%, rgba(255, 255, 255, .025), transparent 70%), #12161c; }
+#app .tc-pill { padding: 6px 30px 6px 6px; background: #191e25; border-color: rgba(255, 255, 255, .12); box-shadow: none; }
+#app .tc-pill .it-pill-foto { width: 48px; height: 48px; }
+#app .pq-cabecera h2 { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
+#app .pq-cabecera h2 span { background: linear-gradient(180deg, #7db8ff, #3d7fe6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#app .pq-cabecera p { max-width: 760px; margin: 0; color: var(--ap-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; text-align: center; }
+
+.ap-cuerpo { display: grid; grid-template-columns: minmax(220px, 290px) minmax(0, 520px); justify-content: center; align-items: start;
+  gap: clamp(28px, 5vw, 80px); max-width: 1100px; margin: clamp(30px, 4vw, 56px) auto 0; padding: 0 20px; }
+
+/* Telefono con una captura real de la tienda */
+.ap-telefono { position: relative; padding: 34px 10px 10px; border-radius: 42px; background: #0b0e13;
+  box-shadow: 0 0 0 2px #2a313c, 0 30px 60px rgba(0, 0, 0, .45); }
+/* Camara del telefono en la franja de arriba (como la barra de estado), sin tapar la pantalla */
+.ap-telefono::before { content: ""; position: absolute; top: 13px; left: 50%; width: 64px; height: 10px; margin-left: -32px; border-radius: 6px; background: #1c222b; }
+.ap-telefono img { display: block; width: 100%; height: auto; border-radius: 20px 20px 32px 32px; }
+
+.ap-instalar { display: grid; gap: 18px; align-content: start; min-width: 0; }
+.ap-caja { padding: clamp(20px, 2.4vw, 30px); border-radius: 16px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
+.ap-caja h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: #fff; font-size: clamp(1.2rem, 1.6vw, 1.45rem); font-weight: 700; }
+.ap-lista h3 i { color: #3ccf7e; }
+.ap-nota { margin: 12px 0 0; color: var(--ap-texto); font-size: .9rem; line-height: 1.5; }
+.ap-caja h3 + .ap-nota { margin-top: 0; }
+
+.ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 20px; border: 0; border-radius: 12px;
+  background: linear-gradient(90deg, #0a84ff, #19c8ff); color: #04122b; font: inherit; font-size: 1rem; font-weight: 700; text-decoration: none;
+  cursor: pointer; box-shadow: 0 8px 22px rgba(10, 132, 255, .28); }
+.ap-btn:hover { filter: brightness(1.06); }
+.ap-btn:focus-visible { outline: 3px solid #19c8ff; outline-offset: 3px; }
+.ap-btn[hidden] { display: none; }
+#ap-interno .ap-pasos { margin-top: 16px; }
+#ap-interno .ap-btn { margin-top: 16px; }
+#ap-interno .ap-btn + .ap-btn { margin-top: 10px; }
+.ap-enlace { user-select: all; -webkit-user-select: all; color: inherit; }
+.ap-btn-sec { margin-top: 10px; background: transparent; color: #e8f1ff; border: 1px solid rgba(25, 200, 255, .5); box-shadow: none; }
+
+/* Pasos numerados (iPhone y navegador de Android) */
+.ap-pasos { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
+.ap-pasos li { position: relative; min-height: 34px; padding: 5px 0 0 48px; color: var(--ap-texto); line-height: 1.5; counter-increment: paso; }
+.ap-pasos li::before { content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; background: rgba(25, 200, 255, .12); color: #19c8ff; font-weight: 700; }
+.ap-pasos b { color: #fff; }
+.ap-ios { display: inline-block; width: 22px; height: 22px; margin: 0 2px; vertical-align: -5px; fill: none; stroke: #4d9bff; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+
+.ap-qr { display: block; width: 190px; height: 190px; margin: 16px auto 4px; padding: 10px; border-radius: 12px; background: #fff; }
+#ap-pc-boton { margin-top: 10px; text-align: center; }
+
+/* Preguntas frecuentes */
+.ap-preguntas { display: grid; gap: 10px; }
+.ap-preguntas details { border-radius: 12px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
+.ap-preguntas summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; color: #fff; font-weight: 600; cursor: pointer; list-style: none; }
+.ap-preguntas summary::-webkit-details-marker { display: none; }
+.ap-preguntas summary::after { content: "+"; color: #19c8ff; font-size: 1.35rem; font-weight: 400; line-height: 1; }
+.ap-preguntas details[open] summary::after { content: "–"; }
+.ap-preguntas summary:focus-visible { outline: 2px solid #19c8ff; outline-offset: -2px; border-radius: 12px; }
+.ap-preguntas p { margin: 0; padding: 0 18px 16px; color: var(--ap-texto); font-size: .92rem; line-height: 1.55; }
+.ap-preguntas p b { color: #fff; }
+
+/* Celular: primero como instalar; el dibujo del telefono sobra (ya esta en uno) y no se descarga */
+@media (max-width: 760px) {
+  .ap-cuerpo { grid-template-columns: 1fr; }
+  .ap-telefono { display: none; }
+}
+
+/* Tema claro */
+html[data-tema="claro"] #app { --ap-caja: #fbfaf7; --ap-linea: #e2ddd3; --ap-texto: #3a5580; background: #f3f1ec; }
+html[data-tema="claro"] #app .tc-pill { background: #fbfaf7; border-color: #e2ddd3; }
+html[data-tema="claro"] #app .pq-cabecera h2, html[data-tema="claro"] .ap-caja h3, html[data-tema="claro"] .ap-pasos b,
+html[data-tema="claro"] .ap-preguntas summary, html[data-tema="claro"] .ap-preguntas p b { color: #0b1d3f; }
+html[data-tema="claro"] .ap-btn-sec { color: #0a6cff; border-color: rgba(10, 108, 255, .4); }
+html[data-tema="claro"] .ap-pasos li::before { background: #e8f1ff; color: #0a6cff; }
+html[data-tema="claro"] .ap-ios { stroke: #0a6cff; }
+html[data-tema="claro"] .ap-qr { box-shadow: 0 0 0 1px #e2ddd3; }
+html[data-tema="claro"] .ap-telefono { box-shadow: 0 0 0 2px #cfc8bb, 0 30px 60px rgba(60, 50, 30, .25); }
+html[data-tema="claro"] .ap-caja, html[data-tema="claro"] .ap-preguntas details { box-shadow: 0 1px 2px rgba(60, 50, 30, .05); }
+
+/* Dentro de la app instalada sobran los enlaces para instalarla */
+html.dc-app .solo-navegador { display: none !important; }

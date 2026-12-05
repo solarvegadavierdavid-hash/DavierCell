@@ -10,10 +10,13 @@
 .btn-tema:hover { background: rgba(25,200,255,.25); transform: rotate(18deg); }
 .btn-tema:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
 .menu-hamburguesa { order: 2; margin-left: 8px; }
-@media (min-width: 480px) {
+@media (min-width: 1024px) {
   .btn-tema { margin-left: 14px; }
   nav#nav-menu { margin-left: auto; }
 }
+/* La tienda es siempre clara, estilo marketplace: ahi no se ofrece cambiar el tema */
+body[data-vista="tienda"] .btn-tema { display: none; }
+body[data-vista="tienda"] .menu-hamburguesa { margin-left: auto; }
 html { color-scheme: dark; }
 body { transition: background-color .3s ease, color .3s ease; }
 

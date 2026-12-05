@@ -70,7 +70,54 @@ if (listaFaq) {
 // NAVEGACIÓN
 // =============================================
 
-function mostrarSeccion(idSeccion) {
+// Cada seccion tiene su propia direccion (Netlify la sirve con index.htm, ver _redirects).
+// Titulo y descripcion propios: es lo que Google muestra en cada acceso directo.
+const RUTAS = {
+  inicio: { ruta: '/', titulo: 'DAVIERCELL | Reparación de Celulares y Software en Cartagena',
+    descripcion: 'Servicio técnico profesional de celulares en Cartagena. Expertos en microelectrónica, reparación de pantallas, baterías y soluciones de software.' },
+  servicios: { ruta: '/servicios', titulo: 'Servicios de reparación de celulares en Cartagena | DAVIERCELL',
+    descripcion: 'Pantallas, baterías, puertos de carga, daños por humedad, software y microsoldadura. Diagnóstico y garantía en Cartagena de Indias.' },
+  tienda: { ruta: '/tienda', titulo: 'Tienda de accesorios para celular | DAVIERCELL',
+    descripcion: 'Audífonos, cargadores, cables, relojes inteligentes y más. Retiro gratis en el taller y envíos a toda Colombia; compra por WhatsApp.' },
+  tecnico: { ruta: '/tecnico', titulo: 'Sobre el técnico | DAVIERCELL',
+    descripcion: 'Conoce a Davier, técnico en reparación de celulares y microelectrónica con más de 5 años de experiencia en Cartagena.' },
+  condiciones: { ruta: '/condiciones', titulo: 'Condiciones del servicio técnico | DAVIERCELL',
+    descripcion: 'Revisión y presupuesto, pago, garantía, equipos abandonados y demás condiciones del servicio técnico de DAVIERCELL.' },
+  pqrs: { ruta: '/pqrs', titulo: 'PQRS: peticiones, quejas y reclamos | DAVIERCELL',
+    descripcion: 'Radica una petición, queja, reclamo o sugerencia y revisa las preguntas frecuentes del servicio técnico DAVIERCELL.' },
+  privacidad: { ruta: '/privacidad', titulo: 'Política de privacidad y tratamiento de datos | DAVIERCELL',
+    descripcion: 'Cómo DAVIERCELL recoge, usa y protege tus datos personales, conforme a la Ley 1581 de 2012.' },
+  vender: { ruta: '/vender', titulo: 'Vende tu celular o accesorio en consignación | DAVIERCELL',
+    descripcion: 'Trae al taller el celular, la tablet o el accesorio que ya no usas: lo revisamos, lo publicamos en nuestra tienda y te pagamos cuando se venda. Cartagena.' },
+  app: { ruta: '/app', titulo: 'Instala la app de DAVIERCELL | Tienda en tu celular',
+    descripcion: 'Instala gratis la app de DAVIERCELL en Android o iPhone: abre directo en la tienda, carga más rápido y casi no ocupa espacio.' },
+  calificaciones: { ruta: '/calificaciones', canonica: '/', titulo: 'Calificaciones de clientes | DAVIERCELL',
+    descripcion: 'Opiniones y calificaciones de clientes del servicio técnico DAVIERCELL en Cartagena.' }
+};
+const DOMINIO = 'https://daviercell.com';
+
+function seccionDeRuta(ruta) {
+  const limpia = (ruta || '/').replace(/\/+$/, '') || '/';
+  return Object.keys(RUTAS).find(id => RUTAS[id].ruta === limpia) || 'inicio';
+}
+
+// Titulo, descripcion y direccion canonica de la seccion visible
+function ponerDatosDePagina(id) {
+  const d = RUTAS[id] || RUTAS.inicio;
+  document.title = d.titulo;
+  const desc = document.querySelector('meta[name="description"]');
+  if (desc) desc.setAttribute('content', d.descripcion);
+  let canon = document.querySelector('link[rel="canonical"]');
+  if (!canon) { canon = document.createElement('link'); canon.rel = 'canonical'; document.head.appendChild(canon); }
+  canon.href = DOMINIO + (d.canonica || d.ruta);
+}
+
+// opciones.historial: 'agregar' (por defecto, al navegar) o 'ninguno' (al abrir la pagina o al usar Atras)
+function mostrarSeccion(idSeccion, opciones) {
+  const historial = (opciones && opciones.historial) || 'agregar';
+  const pedida = idSeccion;
+  // tema.js marco la seccion de la direccion para el primer pintado; desde aqui manda app.js
+  document.documentElement.removeAttribute('data-ruta');
   const secciones = document.querySelectorAll('section');
   secciones.forEach(sec => { sec.classList.add('oculto'); });
 
@@ -84,6 +131,8 @@ function mostrarSeccion(idSeccion) {
     idSeccion = seccionActiva ? seccionActiva.id : idSeccion;
   }
   if (seccionActiva) { seccionActiva.classList.remove('oculto'); }
+  // La seccion visible queda marcada en <body> (la tienda, por ejemplo, oculta el boton de tema)
+  document.body.dataset.vista = idSeccion;
 
   const enlacesNav = document.querySelectorAll('nav a');
   enlacesNav.forEach(enlace => {
@@ -93,6 +142,13 @@ function mostrarSeccion(idSeccion) {
 
   const nav = document.getElementById('nav-menu');
   if (nav) nav.classList.remove('nav-abierto');
+
+  // Direccion propia en la barra del navegador (solo en la web; abierto como archivo no se puede)
+  const datos = RUTAS[pedida] ? pedida : idSeccion;
+  ponerDatosDePagina(datos);
+  if (historial === 'agregar' && RUTAS[datos] && /^https?:$/.test(location.protocol) && location.pathname !== RUTAS[datos].ruta) {
+    history.pushState({ seccion: datos }, '', RUTAS[datos].ruta);
+  }
 
   if (bloque) bloque.scrollIntoView({ behavior: 'smooth', block: 'start' });
   else window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -251,8 +307,13 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (document.getElementById('detalle-condicion')) mostrarCondicion('revision-presupuesto', true);
-  mostrarSeccion('inicio');
+  // Se abre la seccion de la direccion con la que se entro (ej. daviercell.com/tienda), sin tocar
+  // la direccion: los enlaces de confirmacion de cuenta traen datos en el #hash que lee cuenta.js
+  mostrarSeccion(seccionDeRuta(location.pathname), { historial: 'ninguno' });
 });
+
+// Boton Atras / Adelante del navegador
+window.addEventListener('popstate', () => mostrarSeccion(seccionDeRuta(location.pathname), { historial: 'ninguno' }));
 
 
 // =============================================
@@ -309,4 +370,92 @@ document.addEventListener('DOMContentLoaded', () => {
   }, { rootMargin: '0px 0px -30% 0px' });
   // Se vigila el recuadro (la firma recortada no cuenta como visible para el navegador)
   obs.observe(firma.parentElement);
+})();
+
+// =============================================
+// Aviso para quien tiene el telefono en otro idioma (ingles u otro que no sea espanol).
+// La traduccion la hace el propio navegador (Chrome, Safari, Edge): traduce la pagina entera,
+// gratis y sin descargar nada mas. Aqui solo se le recuerda, en ingles, como activarla y que
+// los precios estan en pesos colombianos. No sale a quien tiene el telefono en espanol.
+// "Got it" lo cierra para siempre (dc-aviso-idioma); si lo ignora, se va solo y no vuelve en
+// esta visita. Si la persona ya tradujo la pagina, se quita solo.
+// =============================================
+(function avisoIdioma() {
+  const CLAVE = 'dc-aviso-idioma';
+  const lista = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || 'es'];
+  const principal = String(lista[0] || 'es').toLowerCase();
+  if (principal.indexOf('es') === 0) return;
+  if (document.documentElement.classList.contains('dc-app')) return; // en la app instalada no hay menu del navegador
+  try {
+    if (localStorage.getItem(CLAVE) === '1' || sessionStorage.getItem(CLAVE) === '1') return;
+  } catch (e) { return; }
+
+  const raiz = document.documentElement;
+  const traducida = function () { return /translated-(ltr|rtl)/.test(raiz.className); };
+
+  function instruccion() {
+    const ua = navigator.userAgent || '';
+    const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) return 'In Safari, tap the page menu (aA) next to the address, then "Translate to English".';
+    if (/Android/.test(ua)) return 'In Chrome, tap the menu (three dots, top right), then "Translate".';
+    return 'Right-click anywhere on the page and choose "Translate to English".';
+  }
+
+  function mostrar() {
+    if (traducida() || document.querySelector('.dc-idioma')) return;
+    const caja = document.createElement('div');
+    caja.className = 'dc-idioma';
+    caja.setAttribute('role', 'dialog');
+    caja.setAttribute('aria-label', 'Translate this page');
+    caja.lang = 'en';
+
+    const ico = document.createElement('i');
+    ico.className = 'fas fa-language';
+    ico.setAttribute('aria-hidden', 'true');
+
+    const txt = document.createElement('div');
+    txt.className = 'dc-idioma-txt';
+    const titulo = document.createElement('strong');
+    titulo.textContent = 'Prefer English?';
+    const detalle = document.createElement('span');
+    detalle.textContent = instruccion() + ' Prices are in Colombian pesos (COP).';
+    txt.appendChild(titulo);
+    txt.appendChild(detalle);
+
+    const ok = document.createElement('button');
+    ok.type = 'button';
+    ok.className = 'dc-idioma-ok';
+    ok.textContent = 'Got it';
+
+    caja.appendChild(ico);
+    caja.appendChild(txt);
+    caja.appendChild(ok);
+
+    // Justo debajo de la barra de arriba (fija), sin tapar el menu
+    const cab = document.querySelector('header');
+    caja.style.top = ((cab ? Math.max(0, cab.getBoundingClientRect().bottom) : 0) + 10) + 'px';
+    document.body.appendChild(caja);
+
+    let reloj = null;
+    let vigia = null;
+    function cerrar(siempre) {
+      clearTimeout(reloj);
+      if (vigia) vigia.disconnect();
+      try {
+        sessionStorage.setItem(CLAVE, '1');
+        if (siempre) localStorage.setItem(CLAVE, '1');
+      } catch (e) { /* sin almacenamiento */ }
+      caja.classList.add('sale');
+      setTimeout(function () { caja.remove(); }, 260);
+    }
+    ok.addEventListener('click', function () { cerrar(true); });
+    reloj = setTimeout(function () { cerrar(false); }, 25000);
+    // Si la persona ya tradujo la pagina con el navegador, el aviso sobra
+    vigia = new MutationObserver(function () { if (traducida()) cerrar(true); });
+    vigia.observe(raiz, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  function programar() { setTimeout(mostrar, 1500); }
+  if (document.readyState === 'complete') programar();
+  else window.addEventListener('load', programar);
 })();

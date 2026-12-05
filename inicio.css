@@ -17,8 +17,8 @@ nav#nav-menu a.btn-contactar { background: transparent; color: #fff !important; 
   border-radius: 10px; padding: 11px 30px; font-weight: 600; box-shadow: 0 0 18px rgba(25,200,255,.12); transition: background .2s, color .2s; }
 nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !important; }
 
-@media (min-width: 480px) and (max-width: 1199px) { nav#nav-menu a.nav-tel { display: none; } }
-@media (min-width: 480px) {
+@media (min-width: 1024px) and (max-width: 1199px) { nav#nav-menu a.nav-tel { display: none; } }
+@media (min-width: 1024px) {
   nav#nav-menu a { font-weight: 500; letter-spacing: 0; color: #dbe6f5; }
   nav#nav-menu a.activo { color: #19c8ff; border-bottom: 2px solid #19c8ff; padding-bottom: 10px; margin-bottom: -12px; }
 }
@@ -40,7 +40,8 @@ nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !import
   nav#nav-menu a.btn-contactar { padding: 11px 24px; }
   nav#nav-menu a.btn-contactar::before { left: -11px; }
 }
-@media (max-width: 479px) {
+@media (max-width: 1023px) {
+  nav#nav-menu a { font-size: .98rem; }
   nav#nav-menu a.nav-tel { font-size: 1.05rem; }
   nav#nav-menu a.btn-contactar { text-align: center; }
 }
@@ -126,6 +127,13 @@ nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !import
 @media (min-width: 1200px) { .ini-servicios { grid-template-columns: repeat(3, 1fr); } }
 @media (min-width: 1400px) { .ini-serv h3 { white-space: nowrap; } }
 @media (max-width: 699px) {
+  /* La fila de marcas no debe ensanchar el inicio (antes se salia 7px en celulares de 320-389px) */
+  .hero-nuevo-grid { grid-template-columns: minmax(0, 1fr); }
+  .marcas-fila { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .marcas-fila li { gap: 6px; padding: 6px 4px; font-size: clamp(.86rem, 4.3vw, 1.05rem); }
+  .m-samsung { letter-spacing: .08em; font-size: clamp(.8rem, 3.6vw, .95rem) !important; }
+  .m-huawei { font-size: clamp(.8rem, 3.6vw, .95rem) !important; }
+  .m-oppo { font-size: clamp(1rem, 4.8vw, 1.2rem) !important; }
   .hero-stat { justify-content: flex-start; }
   .hero-stat + .hero-stat { border-top: 1px solid rgba(150,180,220,.2); }
 }

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CO">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -17,6 +17,8 @@
       <button type="button" class="ad-tab activo" data-tab="productos"><i class="fas fa-box" aria-hidden="true"></i> Productos</button>
       <button type="button" class="ad-tab" data-tab="categorias"><i class="fas fa-sitemap" aria-hidden="true"></i> Categorías</button>
       <button type="button" class="ad-tab" data-tab="resenas"><i class="fas fa-star" aria-hidden="true"></i> Reseñas <b id="ad-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="ventas"><i class="fas fa-handshake" aria-hidden="true"></i> Ventas <b id="sv-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="videos"><i class="fas fa-film" aria-hidden="true"></i> Videos</button>
     </nav>
     <div class="ad-usuario">
       <a href="/" target="_blank" rel="noopener" class="ad-link"><i class="fas fa-store" aria-hidden="true"></i> Ver tienda</a>
@@ -81,6 +83,16 @@
           <button type="button" id="p-nuevo" class="ad-btn"><i class="fas fa-plus" aria-hidden="true"></i> Nuevo producto</button>
           <button type="button" id="p-exportar" class="ad-btn sec"><i class="fas fa-file-export" aria-hidden="true"></i> Exportar CSV</button>
         </div>
+        <!-- Busqueda por foto: huellas de las fotos de los productos (admin.js > huellas; SQL 12) -->
+        <div id="p-foto" class="ad-foto" hidden>
+          <i class="fas fa-camera" aria-hidden="true"></i>
+          <div class="ad-foto-txt">
+            <strong>B&uacute;squeda por foto</strong>
+            <span id="p-foto-estado" role="status" aria-live="polite"></span>
+            <div class="ad-foto-barra" id="p-foto-barra" hidden><span id="p-foto-avance"></span></div>
+          </div>
+          <button type="button" id="p-foto-calc" class="ad-btn" hidden><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> <span id="p-foto-calc-txt">Calcular huellas</span></button>
+        </div>
         <p id="p-resumen" class="ad-resumen"></p>
         <div id="p-lista" class="ad-lista"></div>
         <div class="ad-paginas" id="p-paginas" hidden>
@@ -93,7 +105,7 @@
       <!-- CATEGORIAS -->
       <div id="t-categorias" class="ad-tabpanel" hidden>
         <div class="ad-barra">
-          <p class="ad-sub">Los productos se asignan a una subcategoría. Las categorías desactivadas no se muestran en la tienda.</p>
+          <p class="ad-sub">Los productos se asignan a una subcategoría. Las categorías desactivadas no se muestran en la tienda. La "frase en el buscador" es la que pasa en la barra de búsqueda de la tienda; si la dejas vacía, la página arma una sola.</p>
           <button type="button" id="c-nueva" class="ad-btn"><i class="fas fa-plus" aria-hidden="true"></i> Nueva categoría principal</button>
         </div>
         <div id="c-lista"></div>
@@ -110,6 +122,60 @@
         </div>
         <div id="r-lista" class="ad-resenas"></div>
       </div>
+
+      <!-- SOLICITUDES DE VENTA (Vende con nosotros) -->
+      <div id="t-ventas" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Lo que los clientes quieren vender en consignación. Revisa las fotos y los datos; si cumple, acéptala y cita al cliente en el taller. Las que no se aceptan se borran solas a los 6 meses.</p>
+          <select id="sv-filtro" aria-label="Filtrar solicitudes">
+            <option value="nueva">Nuevas</option>
+            <option value="aceptada">Aceptadas</option>
+            <option value="rechazada">Rechazadas</option>
+            <option value="todas">Todas</option>
+          </select>
+          <button type="button" id="sv-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <div id="sv-lista" class="sv-lista"></div>
+      </div>
+
+      <!-- VIDEOS DE LA TIENDA ("Productos en video", al inicio de la tienda) -->
+      <div id="t-videos" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Videos cortos de tus productos. Salen al inicio de la tienda, en "Productos en video", y van pasando uno tras otro. Grábalos con el celular en vertical, de 10 a 40 segundos. Antes de subirlos, el panel los deja livianos para que carguen bien en cualquier celular. Cada video dura 30 días en la tienda y luego se borra solo, para que el espacio no se llene.</p>
+          <label class="ad-btn ad-subir" id="vd-elegir"><i class="fas fa-video" aria-hidden="true"></i> Subir video<input type="file" id="vd-archivo" accept="video/mp4,video/quicktime,video/webm,video/*" hidden></label>
+        </div>
+        <div id="vd-falta" class="vd-falta" hidden>
+          <strong>Falta un paso en la base de datos para usar los videos.</strong>
+          <p class="ad-nota">Hay que correr una sola vez el archivo <code>11_videos_de_la_tienda.sql</code> (carpeta DAVIERCELL_PRIVADO › migracion) en Supabase › SQL Editor. Después vuelve a abrir esta pestaña.</p>
+        </div>
+        <div id="vd-espacio" class="vd-espacio" hidden></div>
+
+        <form id="vd-nuevo" class="vd-nuevo ad-form" hidden novalidate>
+          <video id="vd-previa" class="vd-previa" controls muted playsinline></video>
+          <div class="vd-campos">
+            <strong class="vd-nuevo-tit">Video nuevo</strong>
+            <p id="vd-info" class="ad-nota"></p>
+            <label>Título (lo ve el cliente)<input type="text" id="vd-titulo" required minlength="2" maxlength="80" placeholder="Ej.: Audífonos AKZ S19 con estuche de carga"></label>
+            <label>Producto que se abre al tocar "Ver producto" (opcional)<input type="text" id="vd-producto" list="vd-productos" maxlength="200" autocomplete="off" placeholder="Escribe el código o el nombre y elígelo de la lista"></label>
+            <div class="ad-checks">
+              <label class="ad-check"><input type="checkbox" id="vd-sonido" checked> Con sonido</label>
+              <label class="ad-check"><input type="checkbox" id="vd-activo" checked> Mostrar en la tienda</label>
+            </div>
+            <p class="ad-nota">Si el video lleva música, que sea libre de derechos (o tu propia voz): así las redes y la página no tienen problemas.</p>
+            <div id="vd-progreso" class="vd-progreso" hidden>
+              <progress id="vd-barra" max="100" value="0"></progress>
+              <span id="vd-paso" class="ad-nota"></span>
+            </div>
+            <p id="vd-error" class="ad-error" role="alert" hidden></p>
+            <div class="ad-acciones">
+              <button type="button" class="ad-btn sec" id="vd-cancelar">Cancelar</button>
+              <button type="submit" class="ad-btn" id="vd-subir"><i class="fas fa-upload" aria-hidden="true"></i> Preparar y subir</button>
+            </div>
+          </div>
+        </form>
+        <datalist id="vd-productos"></datalist>
+        <div id="vd-lista" class="vd-lista"></div>
+      </div>
     </section>
   </main>
 
@@ -124,9 +190,9 @@
         <label class="ancho">Nombre<input type="text" id="e-nombre" required minlength="2" maxlength="140"></label>
         <label>Categoría<select id="e-cat" required></select></label>
         <label>Marca<input type="text" id="e-marca" maxlength="60"></label>
-        <label>Precio (COP)<input type="number" id="e-precio" required min="1" step="1" inputmode="numeric"></label>
-        <label>Precio de oferta (opcional)<input type="number" id="e-oferta" min="1" step="1" inputmode="numeric"></label>
-        <label>Stock interno (opcional, no se muestra)<input type="number" id="e-stock" min="0" step="1" inputmode="numeric"></label>
+        <label>Precio (COP)<input type="text" id="e-precio" required inputmode="numeric" autocomplete="off" placeholder="Ej.: 15.000"></label>
+        <label>Precio de oferta (opcional)<input type="text" id="e-oferta" inputmode="numeric" autocomplete="off" placeholder="Precio final con descuento"></label>
+        <label>Stock interno (opcional, no se muestra)<input type="text" id="e-stock" inputmode="numeric" autocomplete="off"></label>
         <div class="ad-checks ancho">
           <label class="ad-check"><input type="checkbox" id="e-disp"> Disponible (si no, sale "Agotado")</label>
           <label class="ad-check"><input type="checkbox" id="e-activo"> Visible en la tienda</label>

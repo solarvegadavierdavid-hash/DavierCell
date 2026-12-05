@@ -13,6 +13,11 @@
   const MAX_ITEMS = 12;          // limite para que el mensaje de WhatsApp (con los datos del cliente) no se haga demasiado largo
   const MAX_CANT = 10;
   const ENVIO_GRATIS = 400000;   // mismo valor que el beneficio de la tienda (Cartagena)
+  // Pedido minimo para ENVIOS FUERA DE CARTAGENA. En Cartagena se vende cualquier monto, y recoger en el
+  // taller tampoco tiene minimo. El carrito pregunta "¿Donde recibes tu pedido?" (ver preguntaEntrega); si el
+  // pedido va a otra ciudad y no llega al minimo, no deja enviarlo y ofrece "Prefiero recoger en tienda".
+  // Mismo valor en tienda.js (ficha del producto) e index.htm (aviso de la tienda y beneficios).
+  const MINIMO_ENVIO = 40000;
   const API = SUPABASE_URL + '/rest/v1/';
   const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   const RE_COD = /^[A-Za-z0-9-]{3,24}$/;
@@ -24,7 +29,7 @@
 
   let items = leer();
   let seccion = 'inicio';
-  let fab = null, badge = null, drawer = null, panel = null, cuerpo = null, pie = null, toastEl = null;
+  let fab = null, badge = null, carritoFranja = null, numFranja = null, franjaVisible = false, drawer = null, panel = null, cuerpo = null, pie = null, toastEl = null;
   let ultimoFoco = null, temporizadorToast = null, temporizadorVaciar = null, confirmaVaciar = false;
 
   // ---------- utilidades ----------
@@ -32,13 +37,15 @@
     const e = document.createElement(tag);
     if (clase) e.className = clase;
     if (texto !== undefined) e.textContent = texto;
+    // Traductor del navegador: precios ($ 18.000) y marcas se dejan tal cual
+    if ((texto !== undefined && String(texto).trim().charAt(0) === '$') || (clase && clase.indexOf('marca') !== -1)) e.translate = false;
     return e;
   }
   function icono(clases) { const i = el('i', clases); i.setAttribute('aria-hidden', 'true'); return i; }
   // Dibujo del carrito de DAVIERCELL (img/carrito.webp)
   function imgCarrito() {
     const i = document.createElement('img');
-    i.src = 'img/carrito.webp';
+    i.src = '/img/carrito.webp';
     i.alt = '';
     i.width = 260;
     i.height = 240;
@@ -86,14 +93,51 @@
   function unidades() { return disponibles().reduce(function (s, x) { return s + x.q; }, 0); }
   function total() { return disponibles().reduce(function (s, x) { return s + x.p * x.q; }, 0); }
 
+  // ---------- entrega: el cliente elige donde recibe el pedido ----------
+  // 'cartagena' (sin minimo), 'fuera' (minimo MINIMO_ENVIO) o 'taller' (recoge en el taller, sin minimo).
+  // Lo que importa es A DONDE VA el pedido, no donde esta la persona. Si aun no ha elegido, se sugiere segun la
+  // ciudad de su cuenta (sin guardarla); cuando elige, se recuerda en localStorage "dc-entrega" (solo esa palabra).
+  const CLAVE_ENTREGA = 'dc-entrega';
+  const ENTREGAS = ['cartagena', 'fuera', 'taller'];
+  let entregaElegida = leerEntrega();
+  function leerEntrega() {
+    try { const v = localStorage.getItem(CLAVE_ENTREGA); return ENTREGAS.indexOf(v) !== -1 ? v : null; } catch (e) { return null; }
+  }
+  function elegirEntrega(v) {
+    if (ENTREGAS.indexOf(v) === -1) return;
+    entregaElegida = v;
+    try { localStorage.setItem(CLAVE_ENTREGA, v); } catch (e) { /* sin almacenamiento: vale solo para esta visita */ }
+  }
+  function datosCliente() { return window.DCCuenta && window.DCCuenta.datosPedido ? window.DCCuenta.datosPedido() : null; }
+  // Ciudad de la cuenta: 'cartagena', 'fuera' o null (sin dato)
+  function ciudadCuenta() {
+    const dc = datosCliente();
+    if (!dc || !dc.ciudad) return null;
+    const c = String(dc.ciudad).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+    return /cartagena|cartajena|ctg/.test(c) ? 'cartagena' : 'fuera';
+  }
+  function entrega() { return entregaElegida || ciudadCuenta(); }
+  // Envio a otra ciudad por debajo del minimo: no se puede enviar todavia
+  function faltaMinimo() { return entrega() === 'fuera' && total() < MINIMO_ENVIO; }
+  function lineaEntrega(e) {
+    const dc = datosCliente();
+    // La direccion de la cuenta solo se copia si coincide con lo que eligio (si no, se confirma por WhatsApp)
+    const dir = dc && dc.direccion && ciudadCuenta() === e ? String(dc.ciudad).trim() + ', ' + String(dc.direccion).trim() : '';
+    if (e === 'taller') return 'Entrega: recojo en la tienda';
+    if (e === 'cartagena') return 'Entrega: envío en Cartagena' + (dir ? ' - ' + dir : ' (les paso la dirección)');
+    return 'Entrega: envío a otra ciudad' + (dir ? ' - ' + dir : ' (les paso la ciudad y la dirección)');
+  }
   function mensaje() {
     const lineas = disponibles().map(function (x, i) {
       return (i + 1) + '. ' + x.n.slice(0, 55) + ' (Cód. ' + x.c + ') x' + x.q + ' - ' + peso.format(x.p * x.q);
     });
-    const dc = window.DCCuenta && window.DCCuenta.datosPedido ? window.DCCuenta.datosPedido() : null;
-    const cliente = dc ? 'Cliente: ' + dc.nombre + ' (Tel. ' + dc.telefono + ')\nEntrega: ' + dc.ciudad + ', ' + dc.direccion + '\n\n' : '';
-    return 'Hola DAVIERCELL, quiero hacer este pedido:\n\n' + cliente + lineas.join('\n') +
-      '\n\nTotal: ' + peso.format(total()) + '\n¿Me confirman disponibilidad y envío? Gracias.';
+    const e = entrega();
+    const retiro = e === 'taller';
+    const dc = datosCliente();
+    const cliente = (dc ? 'Cliente: ' + dc.nombre + ' (Tel. ' + dc.telefono + ')\n' : '') + lineaEntrega(e) + '\n\n';
+    return 'Hola DAVIERCELL, quiero hacer este pedido' + (retiro ? ' para recoger en la tienda' : '') + ':\n\n' + cliente + lineas.join('\n') +
+      '\n\nTotal: ' + peso.format(total()) +
+      (retiro ? '\n¿Me confirman disponibilidad para pasar a recogerlo? Gracias.' : '\n¿Me confirman disponibilidad y envío? Gracias.');
   }
   function enlaceWhatsApp() { return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(mensaje()); }
 
@@ -190,7 +234,8 @@
   }
 
   // ---------- avisos en pantalla ----------
-  function avisar(titulo, detalle, accion, tipo) {
+  // tipo: 'alerta' (rojo), 'favorito' (corazon) o nada (carrito). ms: cuanto dura en pantalla.
+  function avisar(titulo, detalle, accion, tipo, ms) {
     if (!toastEl) {
       toastEl = el('div', 'cx-toast');
       toastEl.setAttribute('role', 'status');
@@ -199,8 +244,9 @@
       document.body.appendChild(toastEl);
     }
     toastEl.innerHTML = '';
-    toastEl.className = 'cx-toast' + (tipo === 'alerta' ? ' alerta' : '');
-    toastEl.appendChild(tipo === 'alerta' ? icono('fas fa-circle-exclamation cx-toast-ico') : chipCarrito('mini'));
+    toastEl.className = 'cx-toast' + (tipo === 'alerta' ? ' alerta' : '') + (tipo === 'favorito' ? ' favorito' : '');
+    toastEl.appendChild(tipo === 'alerta' ? icono('fas fa-circle-exclamation cx-toast-ico')
+      : tipo === 'favorito' ? icono('fas fa-heart cx-toast-ico') : chipCarrito('mini'));
     const txt = el('div', 'cx-toast-txt');
     txt.appendChild(el('strong', '', titulo));
     if (detalle) txt.appendChild(el('span', '', detalle));
@@ -218,7 +264,7 @@
     toastEl.appendChild(x);
     toastEl.hidden = false;
     clearTimeout(temporizadorToast);
-    temporizadorToast = setTimeout(ocultarAviso, 7000);
+    temporizadorToast = setTimeout(ocultarAviso, ms || 7000);
   }
   function ocultarAviso() { if (toastEl) toastEl.hidden = true; }
 
@@ -238,12 +284,36 @@
     const n = unidades();
     badge.textContent = n > 99 ? '99+' : String(n);
     badge.hidden = n === 0;
-    fab.setAttribute('aria-label', n ? 'Abrir carrito: ' + n + ' ' + plural(n, 'producto', 'productos') : 'Abrir carrito (vacío)');
-    fab.hidden = n === 0 && seccion !== 'tienda';
+    const etiqueta = n ? 'Abrir carrito: ' + n + ' ' + plural(n, 'producto', 'productos') : 'Abrir carrito (vacío)';
+    fab.setAttribute('aria-label', etiqueta);
+    // En la tienda el carrito vive en la franja de arriba; el flotante sale solo cuando la franja ya no se ve
+    fab.hidden = seccion === 'tienda' ? (!!carritoFranja && franjaVisible) : n === 0;
+    if (carritoFranja) {
+      numFranja.textContent = badge.textContent;
+      numFranja.hidden = n === 0;
+      carritoFranja.setAttribute('aria-label', etiqueta);
+    }
     if (pulso) {
-      fab.classList.remove('pulso');
-      void fab.offsetWidth;
-      fab.classList.add('pulso');
+      [fab, carritoFranja].forEach(function (b) {
+        if (!b) return;
+        b.classList.remove('pulso');
+        void b.offsetWidth;
+        b.classList.add('pulso');
+      });
+    }
+  }
+  function conectarFranja() {
+    carritoFranja = $('t-carrito');
+    numFranja = $('t-carrito-n');
+    if (!carritoFranja || !numFranja) { carritoFranja = null; return; }
+    carritoFranja.addEventListener('click', abrir);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entradas) {
+        franjaVisible = entradas[entradas.length - 1].isIntersecting;
+        actualizarFab(false);
+      }).observe(carritoFranja);
+    } else {
+      franjaVisible = true;
     }
   }
 
@@ -338,6 +408,43 @@
     return li;
   }
 
+  // "¿Donde recibes tu pedido?": 3 opciones (radios reales, se manejan con teclado y lector de pantalla)
+  function preguntaEntrega(actual) {
+    const fs = el('fieldset', 'cx-entrega');
+    fs.appendChild(el('legend', '', '¿Dónde recibes tu pedido?'));
+    const opciones = [
+      ['cartagena', 'fas fa-house', 'En Cartagena', 'Sin mínimo'],
+      ['fuera', 'fas fa-truck', 'Otra ciudad', 'Mínimo ' + peso.format(MINIMO_ENVIO)],
+      ['taller', 'fas fa-store', 'Recoger en tienda', 'Sin mínimo']
+    ];
+    const grupo = el('div', 'cx-entrega-ops');
+    opciones.forEach(function (o) {
+      const lab = el('label', 'cx-op' + (actual === o[0] ? ' activa' : ''));
+      const r = el('input');
+      r.type = 'radio';
+      r.name = 'cx-entrega';
+      r.value = o[0];
+      r.checked = actual === o[0];
+      r.addEventListener('change', function () { elegirEntrega(o[0]); pintar(); enfocarEntrega(o[0]); });
+      lab.appendChild(r);
+      lab.appendChild(icono(o[1]));
+      const t = el('span', 'cx-op-txt');
+      t.appendChild(el('strong', '', o[2]));
+      t.appendChild(el('small', '', o[3]));
+      lab.appendChild(t);
+      grupo.appendChild(lab);
+    });
+    fs.appendChild(grupo);
+    // Sugerencia sacada de la cuenta, aun sin confirmar
+    if (actual && !entregaElegida) fs.appendChild(el('p', 'cx-entrega-nota', 'Lo marcamos según la ciudad de tu cuenta. Cámbialo si lo recibes en otro lugar.'));
+    return fs;
+  }
+  // Al repintar se pierde el foco: se devuelve a la opcion elegida
+  function enfocarEntrega(v) {
+    const r = pie && pie.querySelector('.cx-entrega input[value="' + v + '"]');
+    if (r) r.focus();
+  }
+
   function pintar() {
     if (!drawer) return;
     cuerpo.innerHTML = '';
@@ -367,22 +474,60 @@
     fila1.appendChild(el('span', '', 'Total (' + n + ' ' + plural(n, 'producto', 'productos') + ')'));
     fila1.appendChild(el('strong', '', peso.format(t)));
     pie.appendChild(fila1);
-    if (n) {
+    const e = n ? entrega() : null;
+    if (n) pie.appendChild(preguntaEntrega(e));
+    if (e === 'fuera' && t < MINIMO_ENVIO) {
+      // Otra ciudad y menos del minimo: se explica y se ofrece recoger en el taller (sin minimo)
+      const min = el('div', 'cx-envio minimo');
+      min.appendChild(icono('fas fa-cart-shopping'));
+      const txt = el('span');
+      txt.appendChild(el('strong', '', 'Pedido mínimo para envíos fuera de Cartagena: ' + peso.format(MINIMO_ENVIO)));
+      txt.appendChild(el('span', '', 'Te faltan ' + peso.format(MINIMO_ENVIO - t) + ' para enviarlo a otra ciudad. Si lo recoges en nuestra tienda de Cartagena, no hay mínimo.'));
+      const cambio = el('button', 'cx-cambio', 'Prefiero recoger en tienda');
+      cambio.type = 'button';
+      cambio.addEventListener('click', function () { elegirEntrega('taller'); pintar(); enfocarEntrega('taller'); });
+      txt.appendChild(cambio);
+      min.appendChild(txt);
+      pie.appendChild(min);
+    } else if (e === 'fuera') {
+      // Otra ciudad, ya con el minimo: el costo del envio se acuerda por WhatsApp
+      const envio = el('p', 'cx-envio');
+      envio.appendChild(icono('fas fa-truck'));
+      envio.appendChild(document.createTextNode(' Envío a otra ciudad: te confirmamos el costo por WhatsApp.'));
+      pie.appendChild(envio);
+    } else if (e === 'taller') {
+      const envio = el('p', 'cx-envio ok');
+      envio.appendChild(icono('fas fa-store'));
+      envio.appendChild(document.createTextNode(' Recoges tu pedido en nuestra tienda de Cartagena. Sin pedido mínimo.'));
+      pie.appendChild(envio);
+    } else if (e === 'cartagena') {
       const envio = el('p', 'cx-envio' + (t >= ENVIO_GRATIS ? ' ok' : ''));
       envio.appendChild(icono('fas ' + (t >= ENVIO_GRATIS ? 'fa-gift' : 'fa-truck')));
       envio.appendChild(document.createTextNode(t >= ENVIO_GRATIS
         ? ' ¡Tu pedido tiene envío gratis en Cartagena!'
-        : ' Te faltan ' + peso.format(ENVIO_GRATIS - t) + ' para envío gratis en Cartagena.'));
+        : ' Sin pedido mínimo en Cartagena. Te faltan ' + peso.format(ENVIO_GRATIS - t) + ' para envío gratis.'));
       pie.appendChild(envio);
     }
-    if (n) {
+    if (n && !e) {
+      // Todavia no eligio: el boton espera la respuesta
+      const espera = el('button', 'cx-btn whatsapp espera', 'Elige arriba dónde recibes tu pedido');
+      espera.type = 'button';
+      espera.disabled = true;
+      pie.appendChild(espera);
+    } else if (n && faltaMinimo()) {
+      const espera = el('button', 'cx-btn whatsapp espera', 'Envío a otra ciudad desde ' + peso.format(MINIMO_ENVIO));
+      espera.type = 'button';
+      espera.disabled = true;
+      pie.appendChild(espera);
+    } else if (n) {
+      const retiro = e === 'taller';
       const wa = el('a', 'cx-btn whatsapp');
       wa.href = enlaceWhatsApp();
       wa.target = '_blank';
       wa.rel = 'noopener';
       wa.appendChild(icono('fab fa-whatsapp'));
-      wa.appendChild(document.createTextNode(' Enviar pedido por WhatsApp'));
-      wa.addEventListener('click', function () { evento('checkout', { valor: t, unidades: n, productos: disponibles().map(function (x) { return { codigo: x.c, nombre: x.n, precio: x.p, cantidad: x.q }; }) }); });
+      wa.appendChild(document.createTextNode(retiro ? ' Pedir para recoger en tienda' : ' Enviar pedido por WhatsApp'));
+      wa.addEventListener('click', function () { evento('checkout', { valor: t, unidades: n, entrega: e, productos: disponibles().map(function (x) { return { codigo: x.c, nombre: x.n, precio: x.p, cantidad: x.q }; }) }); });
       pie.appendChild(wa);
     } else {
       pie.appendChild(el('p', 'cx-envio', 'Todos los productos de tu carrito están agotados. Quita los que no estén disponibles.'));
@@ -441,6 +586,7 @@
     const activa = document.querySelector('section:not(.oculto)');
     if (activa && activa.id) seccion = activa.id;
     crearFab();
+    conectarFranja();
     actualizarFab(false);
     document.addEventListener('daviercell:seccion', function (e) {
       seccion = (e.detail && e.detail.id) || seccion;
@@ -454,7 +600,7 @@
       if (!visto) {
         setTimeout(function () {
           const n = unidades();
-          if (!n) return;
+          if (!n || (drawer && !drawer.hidden)) return;   // ya tiene el carrito abierto: no se le tapa
           avisar('Tienes ' + n + ' ' + plural(n, 'producto pendiente', 'productos pendientes') + ' en tu carrito',
             'Termina tu pedido por WhatsApp cuando quieras.', { texto: 'Ver carrito', fn: abrir });
           try { sessionStorage.setItem(AVISO, '1'); } catch (e) { /* sin sessionStorage */ }
@@ -463,7 +609,7 @@
     }
   }
 
-  window.DCCarrito = { agregar: agregar, abrir: abrir, cerrar: cerrar, unidades: unidades, imagen: imgCarrito };
+  window.DCCarrito = { agregar: agregar, abrir: abrir, cerrar: cerrar, unidades: unidades, imagen: imgCarrito, avisar: avisar };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

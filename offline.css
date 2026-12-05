@@ -1,0 +1,15 @@
+/* Pagina "Sin conexion" de la app (offline.html). Sin fuentes externas: si estan guardadas, Poppins. */
+@font-face { font-family: 'Poppins'; font-weight: 400; font-display: swap; src: url('/fonts/poppins-400-latin.woff2') format('woff2'); }
+@font-face { font-family: 'Poppins'; font-weight: 700; font-display: swap; src: url('/fonts/poppins-700-latin.woff2') format('woff2'); }
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body { display: grid; place-items: center; min-height: 100vh; padding: 24px; background: radial-gradient(900px 500px at 50% 0%, #0b2a5c 0%, transparent 60%), #050d1f;
+  color: #e8f1ff; font-family: 'Poppins', system-ui, sans-serif; text-align: center; }
+.sc { max-width: 420px; }
+.sc-logo { display: block; width: 96px; height: 96px; margin: 0 auto 20px; border-radius: 22px; box-shadow: 0 10px 30px rgba(0, 0, 0, .45); }
+h1 { margin: 0 0 10px; font-size: 1.6rem; font-weight: 700; }
+p { margin: 0 0 22px; color: #9db4d6; line-height: 1.55; }
+.sc-boton { display: inline-block; padding: 12px 34px; border-radius: 10px; background: #0a6cff; color: #fff; font-weight: 700; text-decoration: none; }
+.sc-boton:focus-visible { outline: 3px solid #19c8ff; outline-offset: 3px; }
+.sc-tel { margin: 26px 0 0; font-size: .92rem; }
+.sc-tel a { color: #19c8ff; font-weight: 700; }

@@ -1,0 +1,32 @@
+{
+  "id": "/",
+  "name": "DAVIERCELL - Tienda y servicio técnico",
+  "short_name": "DAVIERCELL",
+  "description": "Compra accesorios para tu celular, pide servicio técnico y vende tu equipo en consignación. Cartagena de Indias.",
+  "lang": "es-CO",
+  "dir": "ltr",
+  "start_url": "/tienda",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#001124",
+  "theme_color": "#050d1f",
+  "categories": ["shopping", "business"],
+  "prefer_related_applications": false,
+  "related_applications": [{ "platform": "webapp", "url": "https://daviercell.com/manifest.webmanifest" }],
+  "icons": [
+    { "src": "/img/app-icono-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app-icono-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/img/app-icono-adaptable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "/img/app-icono-adaptable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Tienda", "short_name": "Tienda", "description": "Ver los productos", "url": "/tienda", "icons": [{ "src": "/img/app-icono-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Servicio técnico", "short_name": "Servicios", "description": "Reparación de celulares", "url": "/servicios", "icons": [{ "src": "/img/app-icono-192.png", "sizes": "192x192", "type": "image/png" }] },
+    { "name": "Vende con nosotros", "short_name": "Vender", "description": "Vende tu equipo en consignación", "url": "/vender", "icons": [{ "src": "/img/app-icono-192.png", "sizes": "192x192", "type": "image/png" }] }
+  ],
+  "screenshots": [
+    { "src": "/img/app-pantalla-tienda.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "La tienda de DAVIERCELL" },
+    { "src": "/img/app-pantalla-inicio.webp", "sizes": "780x1688", "type": "image/webp", "form_factor": "narrow", "label": "Servicio técnico de celulares" },
+    { "src": "/img/app-pantalla-pc.webp", "sizes": "1440x900", "type": "image/webp", "form_factor": "wide", "label": "La tienda en el computador" }
+  ]
+}

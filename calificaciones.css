@@ -193,6 +193,8 @@ html[data-tema="claro"] #calificaciones { --c-pista: #ebe6dd; }
 #calificaciones .cal-puntos { display: flex; align-items: center; gap: 8px; }
 #calificaciones .cal-punto { width: 8px; height: 8px; padding: 0; border: 0; border-radius: 99px; background: var(--c-pista); cursor: pointer; transition: width .3s, background .3s; }
 #calificaciones .cal-punto.activo { width: 24px; background: var(--c-acento); }
+#calificaciones .cal-punto { position: relative; }
+#calificaciones .cal-punto::after { content: ""; position: absolute; inset: -8px -4px; }
 html[data-tema="claro"] #calificaciones .cal-punto { background: #d8d2c7; }
 html[data-tema="claro"] #calificaciones .cal-punto.activo { background: var(--c-acento); }
 
@@ -211,8 +213,10 @@ html[data-tema="claro"] #calificaciones .bloque-calificacion { background: none;
 #calificaciones .cal-invita-sub { max-width: 44ch; margin: 0 0 26px; color: var(--c-texto); font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.55; }
 #calificaciones .cal-invita ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
 #calificaciones .cal-invita li { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 14px; }
-#calificaciones .cal-invita li i { display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; font-size: 1.1rem;
-  color: var(--c-acento); background: var(--c-pill); border: 1px solid var(--c-borde); }
+/* Foto real redonda en vez de icono (mano con el celular, el taller revisando, apreton de manos) */
+#calificaciones .cal-invita li .cal-v-foto { display: block; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
+  border: 2px solid var(--c-acento); box-shadow: 0 2px 6px rgba(0,0,0,.22); }
+#calificaciones .cal-invita li .cal-v-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
 #calificaciones .cal-invita li strong { display: block; color: var(--c-titulo); font-size: 1.05rem; font-weight: 700; }
 #calificaciones .cal-invita li span { display: block; color: var(--c-suave); font-size: .92rem; }
 
@@ -236,3 +240,14 @@ html[data-tema="claro"] #calificaciones .cal-form-lado .cal-campo input, html[da
 @media (prefers-reduced-motion: reduce) { #calificaciones .cal-pista { transition: none; } }
 html[data-tema="claro"] #calificaciones .cal-invita h3::before, html[data-tema="claro"] #calificaciones .cal-invita h3::after { background: var(--c-acento); }
 #calificaciones .cal-invita .cal-invita-sub { font-weight: 400; }
+
+/* Resumen y opiniones del mismo alto (tablet y computador): el carrusel ocupa dos filas
+   de la cuadricula (subgrid); en la primera van las tarjetas, a la par del resumen,
+   y en la segunda las flechas y los puntos. */
+@media (min-width: 900px) {
+  @supports (grid-template-rows: subgrid) {
+    #calificaciones .cal-grid { grid-template-rows: auto auto; row-gap: 14px; }
+    #calificaciones .cal-score { grid-row: 1; }
+    #calificaciones .cal-carrusel { grid-row: 1 / span 2; display: grid; grid-template-rows: subgrid; }
+  }
+}

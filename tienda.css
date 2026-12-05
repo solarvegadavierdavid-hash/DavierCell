@@ -4,8 +4,29 @@
 #tienda [hidden], .t-modal[hidden] { display: none !important; }
 .t-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .t-wrap { padding: 22px 16px 56px; }
-.t-banner { max-width: 1600px; margin: 0 auto; aspect-ratio: 1602 / 178; border-radius: 26px;
-  background: url('img/tienda-banner.webp') center / cover no-repeat; box-shadow: 0 0 30px rgba(0,120,255,.35); }
+/* Banner: texto real a la izquierda (azul de la marca) y una vitrina con fotos reales de productos
+   de la tienda a la derecha. Sin neon ni brillos: colores planos y fotos de estudio. */
+.t-banner { max-width: 1600px; margin: 0 auto; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  border-radius: 8px; overflow: hidden; background: #0b1d3f; box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 6px 18px rgba(3,18,48,.10); }
+.tb-texto { display: flex; flex-direction: column; justify-content: center; gap: 8px; padding: 24px clamp(20px, 3.2vw, 52px);
+  border-left: 4px solid #17c5f6; }
+.tb-ceja { margin: 0; color: #9fb6d8; font-size: .76rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; }
+.tb-ceja i { margin-right: 4px; color: #17c5f6; }
+.tb-titulo { margin: 0; color: #fff; font-size: clamp(1.55rem, 2.5vw, 2.45rem); font-weight: 800; line-height: 1.05; letter-spacing: -.01em; }
+.tb-titulo span { color: #17c5f6; }
+/* el banner siempre es azul oscuro: el titulo queda blanco tambien en el tema claro */
+html[data-tema="claro"] section .tb-titulo { color: #fff; }
+.tb-sub { margin: 0; max-width: 36ch; color: #c9d5e8; font-size: clamp(.88rem, 1vw, 1rem); line-height: 1.45; }
+/* --vis = cuantas fotos se ven a la vez; las demas esperan a la derecha (ocultas) */
+.tb-vitrina { --vis: 4; --sep: 2px; overflow: hidden; min-width: 0; }
+.tb-pista { list-style: none; margin: 0; padding: 0; display: flex; column-gap: var(--sep); height: 100%; will-change: transform; }
+.tb-pista li { flex: 0 0 calc((100% - (var(--vis) - 1) * var(--sep)) / var(--vis)); overflow: hidden; background: #fff; }
+.tb-prod { position: relative; display: block; width: 100%; height: 100%; padding: 0; border: 0; background: #fff; cursor: pointer; }
+.tb-prod img { display: block; width: 100%; height: 100%; aspect-ratio: 1; object-fit: cover; transition: transform .5s ease; }
+.tb-prod:hover img, .tb-prod:focus-visible img { transform: scale(1.04); }
+.tb-prod:focus-visible { outline: 3px solid #17c5f6; outline-offset: -3px; }
+.tb-precio { position: absolute; left: 8px; bottom: 8px; padding: 3px 8px; border-radius: 6px; background: rgba(11,29,63,.88);
+  color: #fff; font-size: .78rem; font-weight: 700; line-height: 1.3; }
 .t-beneficios { max-width: 1330px; margin: 22px auto 0; display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
 .t-ben { display: flex; align-items: center; gap: 14px; padding: 12px 18px; min-height: 58px; font-size: .9rem; line-height: 1.3;
   background: rgba(4,18,46,.9); border: 1px solid var(--t-borde); border-radius: 16px; box-shadow: 0 0 18px rgba(0,110,255,.18); }
@@ -81,16 +102,20 @@
   .t-beneficios { grid-template-columns: repeat(2, 1fr); }
   .t-modal-cuerpo { grid-template-columns: 1fr; }
 }
-/* Banner por tamano de pantalla: la imagen siempre llena la altura y se recorta solo por la derecha,
-   asi el carrito y "Tienda DavierCell" nunca se cortan.
-   - PC (>1024): banner completo.
-   - Tablet (601-1024): carrito + texto + celular, para que las letras no queden diminutas.
-   - Celular (<=600): solo carrito + "Tienda DavierCell" + texto. */
+/* Banner por tamano de pantalla:
+   - PC (>1024): texto + 4 fotos.
+   - Tablet (601-1024): texto + 3 fotos.
+   - Celular (<=600): texto arriba y las 4 fotos en una tira debajo. */
 @media (max-width: 1024px) {
-  .t-banner { aspect-ratio: 1185 / 178; min-height: 0; background-size: auto 100%; background-position: left center; }
+  .t-banner { grid-template-columns: minmax(0, 1fr) minmax(0, .95fr); }
+  .tb-vitrina { --vis: 3; }
 }
 @media (max-width: 600px) {
-  .t-banner { aspect-ratio: 870 / 178; border-radius: 14px; }
+  .t-banner { grid-template-columns: 1fr; }
+  .tb-texto { padding: 18px 18px 16px; gap: 6px; }
+  .tb-ceja { font-size: .7rem; }
+  .tb-vitrina { --vis: 4; }
+  .tb-precio { left: 4px; bottom: 4px; padding: 2px 5px; font-size: .64rem; }
   .t-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
   .t-principal { padding: 14px; }
   /* Celular: las 4 cajitas iguales (misma altura y misma letra); icono arriba y texto centrado
@@ -99,7 +124,7 @@
   .t-ben { flex-direction: column; justify-content: center; text-align: center; gap: 6px; padding: 12px 10px; min-height: 0; font-size: .8rem; }
   .t-ben i { width: auto; font-size: 1.35rem; }
 }
-@media (prefers-reduced-motion: reduce) { .t-card { animation: none; transition: none; } }
+@media (prefers-reduced-motion: reduce) { .t-card { animation: none; transition: none; } .tb-prod img { transition: none; } }
 
 /* AMPLIAR A TODA LA PANTALLA */
 section#tienda { max-width: none !important; width: 100% !important; margin: 0 !important; padding: 0 !important; }
@@ -118,3 +143,43 @@ section#tienda { max-width: none !important; width: 100% !important; margin: 0 !
 .t-foto.zoom { cursor: zoom-in; }
 .t-foto.zoom img { transition: transform .15s ease-out, transform-origin .08s linear; }
 @media (prefers-reduced-motion: reduce) { .tm-zoom .tm-principal, .t-foto.zoom img { transition: none; } }
+
+/* AVISO DE BIENVENIDA: como comprar (tienda.js > mostrarAvisoCompra). Tarjeta abajo a la
+   izquierda en computador; en celular ocupa el ancho de abajo. No bloquea la pagina. */
+.dc-compra { position: fixed; left: 20px; bottom: 20px; z-index: 9998; width: min(390px, calc(100vw - 24px));
+  padding: 18px 18px 16px; border-radius: 14px; background: #fff; color: #1f2a3d; border-top: 4px solid #25d366;
+  box-shadow: 0 10px 30px rgba(3,18,48,.22), 0 2px 6px rgba(3,18,48,.12); font-size: .9rem; line-height: 1.45;
+  opacity: 0; transform: translateY(16px); transition: opacity .3s ease, transform .3s ease; }
+.dc-compra.visible { opacity: 1; transform: none; }
+.dc-compra-x { position: absolute; top: 8px; right: 8px; width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #6b7a90; font-size: 1rem; cursor: pointer; }
+.dc-compra-x:hover { background: #f1f4f8; color: #0b1d3f; }
+.dc-compra-cab { display: flex; gap: 12px; align-items: flex-start; padding-right: 26px; }
+.dc-compra-ico { flex: 0 0 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; background: #e8f9ef; color: #128c4a; font-size: 1.35rem; }
+.dc-compra-tit { margin: 0 0 2px; color: #0b1d3f; font-size: 1.05rem; font-weight: 800; line-height: 1.25; }
+.dc-compra-sub { margin: 0; color: #4a5870; font-size: .85rem; }
+.dc-compra-pasos { list-style: none; margin: 14px 0 0; padding: 12px 0 0; border-top: 1px solid #e8edf3; display: grid; gap: 9px; counter-reset: paso; }
+.dc-compra-pasos li { display: flex; gap: 10px; align-items: flex-start; counter-increment: paso; }
+.dc-compra-pasos li::before { content: counter(paso); flex: 0 0 22px; height: 22px; display: grid; place-items: center; border-radius: 50%;
+  background: #0b1d3f; color: #fff; font-size: .72rem; font-weight: 800; }
+.dc-compra-acc { display: flex; gap: 10px; margin-top: 16px; flex-wrap: wrap; }
+.dc-compra-ok, .dc-compra-wa { flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px;
+  padding: 0 14px; border-radius: 10px; font: inherit; font-size: .88rem; font-weight: 700; text-decoration: none; cursor: pointer; }
+.dc-compra-ok { flex: 0 0 auto; padding: 0 22px; border: 0; background: #0b1d3f; color: #fff; }
+.dc-compra-wa { white-space: nowrap; }
+.dc-compra-ok:hover { background: #142c5c; }
+.dc-compra-wa { border: 1.5px solid #25d366; background: #fff; color: #0f7a40; }
+.dc-compra-wa:hover { background: #effbf3; }
+.dc-compra button:focus-visible, .dc-compra a:focus-visible { outline: 3px solid #17c5f6; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .dc-compra { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 14px 12px 12px; font-size: .84rem; line-height: 1.4; }
+  .dc-compra-ico { flex-basis: 34px; height: 34px; font-size: 1.15rem; }
+  .dc-compra-tit { font-size: .98rem; }
+  .dc-compra-sub { font-size: .8rem; }
+  .dc-compra-pasos { margin-top: 10px; padding-top: 10px; gap: 6px; }
+  .dc-compra-acc { margin-top: 12px; gap: 8px; flex-wrap: nowrap; }
+  .dc-compra-ok { padding: 0 14px; }
+  .dc-compra-ok, .dc-compra-wa { min-height: 40px; font-size: .82rem; }
+}
+@media (max-width: 380px) { .dc-compra-wa { min-width: 0; white-space: normal; line-height: 1.2; text-align: center; } }
+@media (prefers-reduced-motion: reduce) { .dc-compra { transition: opacity .2s ease; transform: none; } }
