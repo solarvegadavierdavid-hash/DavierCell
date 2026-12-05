@@ -7,3 +7,6 @@ IRP_CATALOGO_para_Claude/
 IRP_CATALOGO_paquete/
 catalogo_trabajo/
 .venv/
+
+# Configuracion local del editor (Live Server): solo para pruebas en este computador
+.vscode/
