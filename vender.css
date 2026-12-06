@@ -8,6 +8,18 @@
   max-width: 100%; padding: 0 0 clamp(40px, 4vw, 70px);
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
 
+/* Boton "Volver a la tienda": arriba a la izquierda, en el mismo ancho del contenido */
+#vender .vd-barra { max-width: 1500px; margin: 0 auto; padding: clamp(16px, 2vw, 26px) var(--margen) 0; }
+#vender .vd-volver { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; padding: 8px 18px 8px 12px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px;
+  background: #191e25; color: #e3e9f2; font-size: .92rem; font-weight: 600; text-decoration: none; transition: border-color .2s, color .2s; }
+#vender .vd-volver svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; transition: transform .2s; }
+#vender .vd-volver:hover { border-color: #4d9bff; color: #fff; }
+#vender .vd-volver:hover svg { transform: translateX(-3px); }
+#vender .vd-volver:focus-visible { outline: 3px solid #4d9bff; outline-offset: 3px; }
+html[data-tema="claro"] #vender .vd-volver { background: #fbfaf7; border-color: #d3ccc0; color: #0b1d3f; }
+html[data-tema="claro"] #vender .vd-volver:hover { border-color: #1655d8; color: #1655d8; }
+#vender .vd-barra + .pq-cabecera { padding-top: clamp(10px, 1.6vw, 24px); }
+
 /* Encabezado */
 #vender .tc-pill { background: #191e25; border-color: rgba(255,255,255,.12); box-shadow: none; }
 #vender .vd-pill { padding: 6px 30px 6px 6px; }

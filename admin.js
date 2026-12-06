@@ -171,7 +171,7 @@
 
   $('ad-salir').addEventListener('click', async function () {
     await sb.auth.signOut();
-    st.productos = []; st.categorias = []; st.resenas = []; st.ventas = null; st.firmas = {};
+    st.productos = []; st.categorias = []; st.resenas = []; st.ventas = null; st.opiniones = null; st.citas = null; st.consultas = null; st.saber = null; clearInterval(relojAsis); st.firmas = {};
     $('ad-correo').textContent = '';
     vista('v-login');
     montarCaptcha();
@@ -194,7 +194,10 @@
     pintarResenas();
     cargarVentas();   // aparte: si la tabla aun no existe, lo demas del panel sigue funcionando
     cargarVideos();   // aparte: tambien borra solos los videos vencidos al entrar al panel
-    pintarHuellas();  // busqueda por foto: cuantos productos tienen huella (o si falta el SQL 12)
+    cargarHuellas();  // aparte: busqueda por foto (huellas, tope del dia y ajustes; SQL 13)
+    cargarOpiniones(); // aparte: opiniones de productos de la tienda (SQL 14)
+    cargarCitas();     // aparte: citas del taller (SQL 15); tambien borra las de mas de 3 meses
+    cargarAsistente(); // aparte: chat de la pagina (SQL 16); tambien borra las preguntas de mas de 3 meses
   }
 
   function padres() { return st.categorias.filter(function (c) { return c.padre_id === null; }).sort(function (a, b) { return a.orden - b.orden; }); }
@@ -640,34 +643,76 @@
     pintarCategorias();
   }
 
-  // ---------------- busqueda por foto: huellas de los productos ----------------
-  // Cada producto guarda la huella de su foto principal (productos.huella, SQL 12). Se calcula aqui, en el
-  // navegador, con el mismo huella.js que usa la tienda, para que sean comparables. Pendientes: productos
-  // con foto y sin huella, o cuya foto principal cambio (huella_de distinta). Sin foto: se borra la huella.
-  const huellas = { modulo: null, corriendo: false, parar: false };
-  function hayColumnaHuella() { return st.productos.length > 0 && Object.prototype.hasOwnProperty.call(st.productos[0], 'huella'); }
+  // ---------------- busqueda por foto: huellas de los productos y tope diario ----------------
+  // Cada producto tiene la huella de su foto principal en la tabla CERRADA huellas_productos (SQL 13):
+  // solo el admin la lee y escribe; la tienda la recibe por la funcion foto_huellas(), que tiene un tope
+  // diario para cuidar los datos de Supabase. Se calcula aqui, en el navegador, con el mismo huella.js de
+  // la tienda. Pendientes: productos con foto y sin huella, o cuya foto principal cambio (huella_de
+  // distinta). Sin foto: se borra la huella. Aqui tambien se ve el uso del dia y se cambia el tope.
+  const huellas = { modulo: null, corriendo: false, parar: false, tabla: null, ajustes: null, uso: [] };
+  function hayColumnaHuella() { return huellas.tabla === true; }
   function fotoPrincipal(p) { const u = (p.imagenes || [])[0]; return typeof u === 'string' && /^https:\/\//.test(u) ? u : null; }
   function huellaPendiente(p) {
     const u = fotoPrincipal(p);
-    return u ? (!p.huella || p.huella_de !== u) : !!p.huella;
+    return u ? p.huella_de !== u : !!p.huella_de;
+  }
+  function diaColombia() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+  async function cargarHuellas() {
+    const mes = diaColombia().slice(0, 8) + '01';
+    const r = await Promise.all([
+      sb.from('huellas_productos').select('producto_id,huella_de').limit(5000),
+      sb.from('foto_ajustes').select('activa,tope_diario').eq('id', 1).single(),
+      sb.from('foto_uso').select('dia,descargas,en_pausa').gte('dia', mes)
+    ]);
+    huellas.tabla = !r[0].error;
+    if (huellas.tabla) {
+      const de = {};
+      r[0].data.forEach(function (h) { de[h.producto_id] = h.huella_de; });
+      st.productos.forEach(function (p) { p.huella_de = de[p.id] || null; });
+    }
+    huellas.ajustes = r[1].error ? null : r[1].data;
+    huellas.uso = r[2].error ? [] : (r[2].data || []);
+    pintarHuellas();
+  }
+  function pintarUso() {
+    const caja = $('p-foto-control');
+    const a = huellas.ajustes;
+    caja.hidden = !a;
+    if (!a) return;
+    const hoy = diaColombia();
+    const dia = huellas.uso.find(function (u) { return u.dia === hoy; }) || { descargas: 0, en_pausa: 0 };
+    const mes = huellas.uso.reduce(function (t, u) { return t + (u.descargas || 0); }, 0);
+    let txt;
+    if (!a.activa) txt = 'Apagada: la tienda no muestra "Buscar con foto".';
+    else {
+      txt = 'Hoy: ' + dia.descargas + ' de ' + a.tope_diario + ' descargas de la lista · Este mes: ' + mes + ' (unos ' + Math.max(1, Math.round(mes * 0.1)) + ' MB).';
+      if (dia.descargas >= a.tope_diario) txt += ' Llegó al tope: en pausa hasta mañana; los clientes van al buscador escrito y a WhatsApp.';
+      if (dia.en_pausa) txt += ' ' + dia.en_pausa + (dia.en_pausa === 1 ? ' cliente la encontró' : ' clientes la encontraron') + ' en pausa hoy.';
+    }
+    $('p-foto-uso').textContent = txt;
+    if (document.activeElement !== $('p-foto-tope')) $('p-foto-tope').value = a.tope_diario;
+    $('p-foto-activa').checked = !!a.activa;
   }
   function pintarHuellas() {
     const caja = $('p-foto');
     if (!caja) return;
     caja.hidden = !st.productos.length;
     const btn = $('p-foto-calc');
+    if (huellas.tabla === null) { $('p-foto-estado').textContent = 'Revisando...'; btn.hidden = true; return; }
     if (!hayColumnaHuella()) {
-      $('p-foto-estado').textContent = 'Para activar "Buscar con foto" en la tienda, falta correr el SQL 12 (12_busqueda_por_foto.sql) en Supabase.';
+      $('p-foto-estado').textContent = 'Para activar "Buscar con foto" en la tienda, falta correr el SQL 13 (13_tope_busqueda_por_foto.sql) en Supabase.';
       btn.hidden = true;
+      $('p-foto-control').hidden = true;
       return;
     }
+    pintarUso();
     if (huellas.corriendo) return;
     const conFoto = st.productos.filter(fotoPrincipal);
     const listos = conFoto.filter(function (p) { return !huellaPendiente(p); }).length;
     const faltan = st.productos.filter(huellaPendiente).length;
     $('p-foto-estado').textContent = faltan
       ? listos + ' de ' + conFoto.length + ' productos con foto ya se pueden encontrar por foto. Faltan ' + faltan + '.'
-      : 'Listo: los ' + conFoto.length + ' productos con foto se pueden encontrar por foto. La tienda ya muestra "Buscar con foto".';
+      : 'Listo: los ' + conFoto.length + ' productos con foto se pueden encontrar por foto.' + (huellas.ajustes && huellas.ajustes.activa ? ' La tienda ya muestra "Buscar con foto".' : '');
     btn.hidden = !faltan;
     $('p-foto-calc-txt').textContent = 'Calcular las que faltan (' + faltan + ')';
   }
@@ -697,15 +742,19 @@
         if (!silencioso) avanceHuellas('Calculando ' + (hechos + fallas + 1) + ' de ' + pendientes.length + ': ' + p.nombre, (hechos + fallas) / pendientes.length);
         const u = fotoPrincipal(p);
         try {
-          let cambio = { huella: null, huella_de: null };
+          let r;
           if (u) {
             const resp = await fetch(u, { cache: 'no-store' });
             if (!resp.ok) throw new Error('foto HTTP ' + resp.status);
-            cambio = { huella: H.codificar(await H.huellaDe(await resp.blob())), huella_de: u };
+            const huella = H.codificar(await H.huellaDe(await resp.blob()));
+            r = await sb.from('huellas_productos')
+              .upsert({ producto_id: p.id, huella: huella, huella_de: u, actualizado: new Date().toISOString() }, { onConflict: 'producto_id' })
+              .select('producto_id').single();
+          } else {
+            r = await sb.from('huellas_productos').delete().eq('producto_id', p.id);
           }
-          const r = await sb.from('productos').update(cambio).eq('id', p.id).select('id,huella,huella_de').single();
           if (r.error) throw r.error;
-          Object.assign(p, r.data);
+          p.huella_de = u;
           hechos++;
         } catch (e) { fallas++; console.error('Huella de ' + p.codigo + ':', e); }
       }
@@ -723,6 +772,20 @@
     calcularHuellas(null, false);
   });
   window.addEventListener('beforeunload', function (e) { if (huellas.corriendo) { e.preventDefault(); e.returnValue = ''; } });
+  // Encender/apagar y tope por dia (foto_ajustes, SQL 13)
+  $('p-foto-guardar').addEventListener('click', async function () {
+    const tope = Number($('p-foto-tope').value);
+    if (!Number.isInteger(tope) || tope < 0 || tope > 5000) { aviso('El tope por día debe ser un número entero entre 0 y 5000.', true); $('p-foto-tope').focus(); return; }
+    const b = this;
+    b.disabled = true;
+    try {
+      const r = await sb.from('foto_ajustes').update({ activa: $('p-foto-activa').checked, tope_diario: tope }).eq('id', 1).select('activa,tope_diario').single();
+      if (r.error) { falla('Guardando ajustes de busqueda por foto', r.error); return; }
+      huellas.ajustes = r.data;
+      pintarHuellas();
+      aviso(r.data.activa ? 'Listo: búsqueda por foto encendida, tope de ' + r.data.tope_diario + ' por día.' : 'Listo: búsqueda por foto apagada en la tienda.');
+    } finally { b.disabled = false; }
+  });
 
   // ---------------- producto desde una solicitud de venta ----------------
   // "Aceptar" en Ventas abre el editor de productos YA LLENO con los datos y las fotos de la
@@ -992,6 +1055,74 @@
     });
   }
   $('r-filtro').addEventListener('change', pintarResenas);
+
+  // ---------------- opiniones de productos de la tienda (SQL 14) ----------------
+  // Distintas de las resenas del taller. Las escriben clientes con cuenta desde la ficha del producto.
+  // El trigger de la base no deja que el admin cambie el texto ni las estrellas: solo aprobar u ocultar.
+  async function cargarOpiniones() {
+    const r = await sb.from('opiniones_productos').select('id,producto_id,nombre,estrellas,comentario,aprobada,creada,editada')
+      .order('creada', { ascending: false }).limit(1000);
+    if (r.error) {
+      if (/does not exist|could not find|PGRST205|42P01/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) { st.opiniones = 'falta'; pintarOpiniones(); return; }
+      falla('Opiniones de la tienda', r.error);
+      return;
+    }
+    st.opiniones = r.data || [];
+    pintarOpiniones();
+  }
+  function pintarOpiniones() {
+    const cont = $('op-lista');
+    const b = $('op-pend');
+    cont.textContent = '';
+    if (st.opiniones === 'falta') {
+      b.hidden = true;
+      cont.appendChild(el('p', 'ad-centro', 'Falta correr el SQL 14 (opiniones de productos) en Supabase.'));
+      return;
+    }
+    const todas = Array.isArray(st.opiniones) ? st.opiniones : [];
+    const pend = todas.filter(function (o) { return !o.aprobada; }).length;
+    b.textContent = String(pend);
+    b.hidden = pend === 0;
+    const filtro = $('op-filtro').value;
+    const lista = todas.filter(function (o) { return filtro === 'todas' || (filtro === 'aprobadas' ? o.aprobada : !o.aprobada); });
+    if (!lista.length) { cont.appendChild(el('p', 'ad-centro', filtro === 'pendientes' ? 'No hay opiniones pendientes.' : 'No hay opiniones.')); return; }
+    const porId = {};
+    st.productos.forEach(function (p) { porId[p.id] = p; });
+    lista.forEach(function (o) {
+      const p = porId[o.producto_id];
+      const c = el('article', 'ad-resena' + (o.aprobada ? ' ok' : ''));
+      c.appendChild(el('span', 'ad-op-prod', p ? p.codigo + ' · ' + p.nombre : 'Producto ' + o.producto_id));
+      const cab = el('div', 'ad-resena-cab');
+      cab.appendChild(el('strong', '', o.nombre || 'Cliente'));
+      cab.appendChild(el('span', 'ad-est', '★'.repeat(o.estrellas || 0) + '☆'.repeat(5 - (o.estrellas || 0))));
+      cab.appendChild(el('span', 'ad-meta', fecha(o.creada) + (o.editada ? ' · editada ' + fecha(o.editada) : '')));
+      c.appendChild(cab);
+      c.appendChild(el('p', '', o.comentario || ''));
+      const acc = el('div', 'ad-acc');
+      const t = el('button', 'ad-btn' + (o.aprobada ? ' sec' : ''), o.aprobada ? 'Ocultar' : 'Aprobar y publicar');
+      t.type = 'button';
+      t.addEventListener('click', async function () {
+        t.disabled = true;
+        const x = await sb.from('opiniones_productos').update({ aprobada: !o.aprobada }).eq('id', o.id).select('id,producto_id,nombre,estrellas,comentario,aprobada,creada,editada').single();
+        t.disabled = false;
+        if (x.error) { falla('Opinión', x.error); return; }
+        Object.assign(o, x.data);
+        pintarOpiniones();
+        aviso(o.aprobada ? 'Opinión publicada en la tienda.' : 'Opinión ocultada.');
+      });
+      acc.appendChild(t);
+      acc.appendChild(botonBorrar('Borrar', async function () {
+        const x = await sb.from('opiniones_productos').delete().eq('id', o.id);
+        if (x.error) { falla('Opinión', x.error); return; }
+        st.opiniones = st.opiniones.filter(function (y) { return y.id !== o.id; });
+        pintarOpiniones();
+        aviso('Opinión borrada.');
+      }));
+      c.appendChild(acc);
+      cont.appendChild(c);
+    });
+  }
+  $('op-filtro').addEventListener('change', pintarOpiniones);
 
   // ---------------- solicitudes de venta (Vende con nosotros) ----------------
   // Las crea el cliente desde /vender (funcion crear_solicitud_venta del SQL 6). Las fotos estan en un
@@ -1840,13 +1971,572 @@
   // Cerrar o recargar el panel mientras se prepara un video lo pierde: se pide confirmar
   window.addEventListener('beforeunload', function (e) { if (nv.trabajando) { e.preventDefault(); e.returnValue = ''; } });
 
+  // ---------------- citas del taller ("Agenda tu cita" en /pqrs, SQL 15) ----------------
+  // Activas: pendiente > confirmada > en el taller. Al marcar Entregado, No asistio o Cancelada pasa al historial
+  // (la base anota sola la fecha de cierre). El historial se borra a los 3 meses: lo hace la base cada noche
+  // y, por si acaso, tambien el panel al entrar.
+  const MESES_CITAS = 3;
+  const DIRECCION_TALLER = 'Cra. 60 #3-18, 20 de Julio, Cartagena';
+  const ESTADOS_CI = {
+    pendiente: ['Pendiente', 'azul'], confirmada: ['Confirmada', 'verde'], en_taller: ['En el taller', 'verde'],
+    entregado: ['Entregado', 'gris'], no_asistio: ['No asistió', 'rojo'], cancelada: ['Cancelada', 'gris']
+  };
+  const CERRADOS_CI = ['entregado', 'no_asistio', 'cancelada'];
+  const FRANJAS_CI = {
+    manana: ['Mañana', 'en la mañana (9:00 a. m. a 12:00 m.)', 0],
+    mediodia: ['Mediodía', 'al mediodía (12:00 m. a 3:00 p. m.)', 1],
+    tarde: ['Tarde', 'en la tarde (3:00 p. m. a 7:00 p. m.)', 2]
+  };
+  st.citas = null;                     // null = aun no carga; 'falta' = no se ha corrido el SQL 15
+  let limpiezaCitas = false;
+  const fmtDiaCi = new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  function diaCi(iso) { const a = String(iso).split('-').map(Number); return fmtDiaCi.format(new Date(Date.UTC(a[0], a[1] - 1, a[2], 12))).replace(',', ''); }
+  function sumarDias(iso, n) { const a = iso.split('-').map(Number); return new Date(Date.UTC(a[0], a[1] - 1, a[2] + n, 12)).toISOString().slice(0, 10); }
+  function numeroCi(c) { return 'C-' + String(c.id).padStart(4, '0'); }
+  function cerradaCi(c) { return CERRADOS_CI.indexOf(c.estado) !== -1; }
+  function seBorraEl(c) { const d = new Date(c.cerrada_at); d.setMonth(d.getMonth() + MESES_CITAS); return d; }
+  function franjaCi(c) { return FRANJAS_CI[c.franja] || [c.franja, c.franja, 9]; }
+
+  function pintarPendCitas() {
+    const n = Array.isArray(st.citas) ? st.citas.filter(function (c) { return c.estado === 'pendiente'; }).length : 0;
+    $('ci-pend').textContent = String(n);
+    $('ci-pend').hidden = n === 0;
+  }
+
+  async function cargarCitas() {
+    const r = await sb.from('citas').select('*').order('fecha', { ascending: true }).limit(2000);
+    if (r.error) {
+      if (/does not exist|could not find|PGRST205|42P01/i.test((r.error.code || '') + ' ' + (r.error.message || ''))) { st.citas = 'falta'; pintarPendCitas(); if (!$('t-citas').hidden) pintarCitas(); return; }
+      falla('Citas', r.error);
+      return;
+    }
+    st.citas = r.data || [];
+    pintarPendCitas();
+    if (!$('t-citas').hidden) pintarCitas();
+    if (!limpiezaCitas) { limpiezaCitas = true; limpiarCitas(); }
+  }
+
+  // Respaldo del borrado nocturno de la base: cerradas hace mas de 3 meses y activas cuya fecha paso hace mas de 3 meses
+  async function limpiarCitas() {
+    try {
+      const lim = new Date(); lim.setMonth(lim.getMonth() - MESES_CITAS);
+      const limDia = new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(lim);
+      const a = await sb.from('citas').delete().lt('cerrada_at', lim.toISOString()).select('id');
+      const b = await sb.from('citas').delete().is('cerrada_at', null).lt('fecha', limDia).select('id');
+      const ids = [].concat(a.data || [], b.data || []).map(function (x) { return x.id; });
+      if (a.error || b.error) console.error('Limpieza de citas', a.error || b.error);
+      if (!ids.length) return;
+      st.citas = st.citas.filter(function (c) { return ids.indexOf(c.id) === -1; });
+      pintarPendCitas();
+      if (!$('t-citas').hidden) pintarCitas();
+      aviso(ids.length + (ids.length === 1 ? ' cita vieja borrada' : ' citas viejas borradas') + ' (más de 3 meses).');
+    } catch (e) { console.error('Limpieza de citas', e); }
+  }
+
+  function enlaceWaCi(c, texto) { return 'https://wa.me/57' + c.celular + '?text=' + encodeURIComponent(texto); }
+  function textoConfirmar(c) {
+    return 'Hola ' + c.nombre.split(' ')[0] + ', te confirmamos tu cita ' + numeroCi(c) + ' en DAVIERCELL para el ' + diaCi(c.fecha) + ', ' +
+      franjaCi(c)[1] + '. Te esperamos en ' + DIRECCION_TALLER + '. Si no puedes venir, avísanos por aquí.';
+  }
+
+  function tarjetaCi(c, hoy) {
+    const cerrada = cerradaCi(c);
+    const card = el('article', 'sv-card ci-card ' + c.estado + (cerrada ? ' ci-cerrada' : ''));
+    const cab = el('div', 'sv-cab');
+    cab.appendChild(el('strong', 'sv-num', numeroCi(c)));
+    const e = ESTADOS_CI[c.estado] || ['?', 'gris'];
+    cab.appendChild(el('span', 'ad-chip ' + e[1], e[0]));
+    if (!cerrada && c.fecha < hoy) cab.appendChild(el('span', 'ad-chip rojo', 'Ya pasó: ciérrala'));
+    cab.appendChild(el('span', 'ad-meta', 'Pedida el ' + fecha(c.created_at)));
+    card.appendChild(cab);
+
+    const f = franjaCi(c);
+    const cuando = el('p', 'ci-cuando');
+    cuando.appendChild(ico('far fa-calendar'));
+    cuando.appendChild(document.createTextNode(' ' + diaCi(c.fecha) + ' · ' + f[0] + ' ' + f[1].replace(/^[^(]*/, '')));
+    card.appendChild(cuando);
+
+    const dl = el('dl', 'sv-datos');
+    function dato(t, v) { if (!v) return; dl.appendChild(el('dt', '', t)); const dd = el('dd'); if (typeof v === 'string') dd.textContent = v; else dd.appendChild(v); dl.appendChild(dd); }
+    dato('Cliente', c.nombre);
+    const tel = el('a', 'ad-link', c.celular.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'));
+    tel.href = enlaceWaCi(c, 'Hola ' + c.nombre.split(' ')[0] + ', te escribimos de DAVIERCELL por tu cita ' + numeroCi(c) + '.');
+    tel.target = '_blank'; tel.rel = 'noopener';
+    dato('Celular', tel);
+    dato('Equipo', c.equipo + (c.modelo ? ' · ' + c.modelo : ''));
+    dato('Necesita', c.servicio);
+    dato('Detalle', c.detalle);
+    if (cerrada && c.cerrada_at) dato('Historial', 'Cerrada el ' + fecha(c.cerrada_at) + ' · se borra sola el ' + fmtFechaCorta.format(seBorraEl(c)));
+    card.appendChild(dl);
+
+    const nota = el('textarea', 'sv-nota');
+    nota.rows = 2; nota.maxLength = 500;
+    nota.placeholder = 'Nota interna (opcional): hora exacta acordada, qué trae, presupuesto...';
+    nota.value = c.nota || '';
+    nota.setAttribute('aria-label', 'Nota de ' + numeroCi(c));
+    card.appendChild(nota);
+
+    const acc = el('div', 'ad-acc');
+    async function cambiar(estado, texto) {
+      const x = await sb.from('citas').update({ estado: estado, nota: nota.value.trim() || null }).eq('id', c.id).select().single();
+      if (x.error) { falla('Cita', x.error); return; }
+      Object.assign(c, x.data);
+      pintarPendCitas();
+      pintarCitas();
+      aviso(numeroCi(c) + ' ' + texto);
+    }
+    function boton(texto, icono, cls, fn) {
+      const b = el('button', 'ad-btn ' + cls);
+      b.type = 'button';
+      b.appendChild(ico(icono));
+      b.appendChild(document.createTextNode(' ' + texto));
+      b.addEventListener('click', async function () { b.disabled = true; await fn(); b.disabled = false; });
+      acc.appendChild(b);
+    }
+    if (c.estado === 'pendiente') {
+      boton('Confirmar por WhatsApp', 'fab fa-whatsapp', 'sv-aceptar', function () {
+        window.open(enlaceWaCi(c, textoConfirmar(c)), '_blank', 'noopener');   // en el mismo toque, para que no la bloqueen
+        return cambiar('confirmada', 'confirmada.');
+      });
+      boton('Marcar confirmada', 'fas fa-check', 'sec', function () { return cambiar('confirmada', 'confirmada.'); });
+    }
+    if (c.estado === 'pendiente' || c.estado === 'confirmada') boton('Llegó al taller', 'fas fa-store', c.estado === 'confirmada' ? 'sv-aceptar' : 'sec', function () { return cambiar('en_taller', 'está en el taller.'); });
+    if (c.estado === 'en_taller') boton('Entregado', 'fas fa-circle-check', 'sv-aceptar', function () { return cambiar('entregado', 'entregada: pasó al historial.'); });
+    if (c.estado === 'pendiente' || c.estado === 'confirmada') boton('No asistió', 'fas fa-user-xmark', 'sec', function () { return cambiar('no_asistio', 'pasó al historial (no asistió).'); });
+    if (!cerrada) boton('Cancelar cita', 'fas fa-xmark', 'sec', function () { return cambiar('cancelada', 'cancelada: pasó al historial.'); });
+    if (cerrada) boton('Volver a activa', 'fas fa-rotate-left', 'sec', function () { return cambiar('confirmada', 'vuelve a las activas.'); });
+    boton('Guardar nota', 'fas fa-floppy-disk', 'sec', async function () {
+      const x = await sb.from('citas').update({ nota: nota.value.trim() || null }).eq('id', c.id).select().single();
+      if (x.error) { falla('Nota', x.error); return; }
+      Object.assign(c, x.data);
+      aviso('Nota guardada.');
+    });
+    acc.appendChild(botonBorrar('Borrar ahora', async function () {
+      const x = await sb.from('citas').delete().eq('id', c.id);
+      if (x.error) { falla('Borrando cita', x.error); return; }
+      st.citas = st.citas.filter(function (y) { return y.id !== c.id; });
+      pintarPendCitas();
+      pintarCitas();
+      aviso(numeroCi(c) + ' borrada con todos sus datos.');
+    }));
+    card.appendChild(acc);
+    return card;
+  }
+  const fmtFechaCorta = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, day: 'numeric', month: 'short', year: 'numeric' });
+
+  function pintarCitas() {
+    const cont = $('ci-lista');
+    cont.textContent = '';
+    $('ci-resumen').textContent = '';
+    if (st.citas === null) { cont.appendChild(el('p', 'ad-centro', 'Cargando…')); return; }
+    if (st.citas === 'falta') {
+      const p = el('div', 'ad-caja sv-falta');
+      p.appendChild(el('strong', '', 'Falta un paso en Supabase'));
+      p.appendChild(el('p', 'ad-sub', 'Para guardar las citas hay que correr el archivo 15_citas.sql en Supabase › SQL Editor. Mientras tanto, la página manda las citas por WhatsApp.'));
+      cont.appendChild(p);
+      return;
+    }
+    const hoy = hoyColombia();
+    const filtro = $('ci-filtro').value;
+    const q = norm($('ci-buscar').value).trim();
+    let lista = st.citas.filter(function (c) {
+      if (filtro === 'historial' ? !cerradaCi(c) : cerradaCi(c)) return false;
+      if (filtro === 'hoy' && c.fecha !== hoy) return false;
+      return !q || norm(c.nombre + ' ' + c.celular + ' ' + numeroCi(c) + ' ' + (c.modelo || '')).indexOf(q) !== -1;
+    });
+    if (filtro === 'historial') lista.sort(function (a, b) { return String(b.cerrada_at).localeCompare(String(a.cerrada_at)); });
+    else lista.sort(function (a, b) { return a.fecha < b.fecha ? -1 : a.fecha > b.fecha ? 1 : franjaCi(a)[2] - franjaCi(b)[2] || a.id - b.id; });
+
+    const activas = st.citas.filter(function (c) { return !cerradaCi(c); });
+    $('ci-resumen').textContent = activas.length + ' activas · ' + activas.filter(function (c) { return c.fecha === hoy; }).length + ' para hoy · ' +
+      activas.filter(function (c) { return c.estado === 'pendiente'; }).length + ' sin confirmar · ' + (st.citas.length - activas.length) + ' en el historial';
+    if (!lista.length) {
+      cont.appendChild(el('p', 'ad-centro', q ? 'Ninguna cita coincide con la búsqueda.' : filtro === 'historial' ? 'El historial está vacío.' : filtro === 'hoy' ? 'No hay citas para hoy.' : 'No hay citas activas.'));
+      return;
+    }
+    let dia = null;
+    const manana = sumarDias(hoy, 1);
+    lista.slice(0, 200).forEach(function (c) {
+      if (filtro !== 'historial' && c.fecha !== dia) {
+        dia = c.fecha;
+        const n = lista.filter(function (x) { return x.fecha === dia; }).length;
+        const pre = dia === hoy ? 'Hoy · ' : dia === manana ? 'Mañana · ' : dia < hoy ? 'Ya pasó · ' : '';
+        cont.appendChild(el('h3', 'ci-dia' + (dia === hoy ? ' hoy' : ''), pre + diaCi(dia) + ' (' + n + (n === 1 ? ' cita)' : ' citas)')));
+      }
+      cont.appendChild(tarjetaCi(c, hoy));
+    });
+  }
+  $('ci-filtro').addEventListener('change', pintarCitas);
+  let tBuscarCi;
+  $('ci-buscar').addEventListener('input', function () { clearTimeout(tBuscarCi); tBuscarCi = setTimeout(pintarCitas, 200); });
+  $('ci-recargar').addEventListener('click', async function () { const b = this; b.disabled = true; await cargarCitas(); b.disabled = false; });
+
+  // ---------------- asistente de la pagina (chat, SQL 16) ----------------
+  // - Preguntas sin responder: las que el chat no supo y el cliente dejo. Al guardar la respuesta, la base la marca
+  //   como respondida y el chat del cliente la muestra (con su codigo secreto; nadie mas la ve).
+  // - Lo que sabe: preguntas y respuestas con las que el chat contesta solo.
+  // - Probar el chat: el MISMO chat de la pagina (asistente.js en modo prueba), con botones para corregir o ensenar.
+  // - Las preguntas de clientes se borran a los 3 meses (la base cada noche y el panel al entrar).
+  const MESES_ASIS = 3;
+  const ENLACES_ASIS = {
+    '': 'Sin botón', '/servicios': 'Ver servicios', '/tienda': 'Ir a la tienda', '/tecnico': 'Conocer al técnico', '/condiciones': 'Ver condiciones',
+    '/pqrs': 'Ir a PQRS', '/vender': 'Vende con nosotros', '/app': 'Instalar la app', '/privacidad': 'Ver la política', '/calificaciones': 'Calificar'
+  };
+  const ACCIONES_ASIS = { '': 'Ninguno', cita: 'Agendar cita', whatsapp: 'Escribir por WhatsApp' };
+  st.consultas = null;   // null = cargando; 'falta' = no se ha corrido el SQL 16
+  st.saber = null;
+  let limpiezaAsis = false;
+  let relojAsis = null;
+  function numeroAs(c) { return 'A-' + String(c.id).padStart(4, '0'); }
+  function faltaSql16(e) { return /does not exist|could not find|PGRST205|42P01/i.test((e.code || '') + ' ' + (e.message || '')); }
+
+  function pintarPendAsis() {
+    const n = Array.isArray(st.consultas) ? st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length : 0;
+    $('as-pend').textContent = String(n);
+    $('as-pend').hidden = n === 0;
+  }
+  async function cargarAsistente() {
+    const r = await Promise.all([
+      sb.from('asistente_consultas').select('*').order('created_at', { ascending: false }).limit(1000),
+      sb.from('asistente_conocimiento').select('*').order('orden', { ascending: true }).order('id', { ascending: true }).limit(1000)
+    ]);
+    const err = r[0].error || r[1].error;
+    if (err) {
+      if (faltaSql16(err)) { st.consultas = 'falta'; st.saber = 'falta'; pintarPendAsis(); if (!$('t-asistente').hidden) pintarAsistente(); return; }
+      falla('Asistente', err);
+      return;
+    }
+    const antes = Array.isArray(st.consultas) ? st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length : null;
+    st.consultas = r[0].data || [];
+    st.saber = r[1].data || [];
+    pintarPendAsis();
+    const ahora = st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length;
+    if (antes !== null && ahora > antes) aviso('Llegó una pregunta nueva al asistente.');
+    if (!$('t-asistente').hidden && !document.activeElement.closest('#t-asistente .sv-card')) pintarAsistente();
+    if (!limpiezaAsis) { limpiezaAsis = true; limpiarAsistente(); }
+    // Mientras el panel este abierto, revisa cada minuto si llegaron preguntas nuevas
+    clearInterval(relojAsis);
+    relojAsis = setInterval(function () { if (document.visibilityState === 'visible') recargarConsultas(); }, 60000);
+  }
+  async function recargarConsultas() {
+    const r = await sb.from('asistente_consultas').select('*').order('created_at', { ascending: false }).limit(1000);
+    if (r.error) return;
+    const antes = Array.isArray(st.consultas) ? st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length : 0;
+    st.consultas = r.data || [];
+    pintarPendAsis();
+    const ahora = st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length;
+    if (ahora > antes) aviso(ahora - antes === 1 ? 'Llegó una pregunta nueva al asistente.' : 'Llegaron ' + (ahora - antes) + ' preguntas nuevas al asistente.');
+    // no repinta si estas escribiendo una respuesta
+    if (!$('t-asistente').hidden && $('as-vista').value !== 'saber' && $('as-vista').value !== 'probar' && !(document.activeElement && document.activeElement.closest && document.activeElement.closest('#as-lista'))) pintarAsistente();
+  }
+  async function limpiarAsistente() {
+    try {
+      const lim = new Date(); lim.setMonth(lim.getMonth() - MESES_ASIS);
+      const r = await sb.from('asistente_consultas').delete().lt('created_at', lim.toISOString()).select('id');
+      if (r.error) { console.error('Limpieza del asistente', r.error); return; }
+      const ids = (r.data || []).map(function (x) { return x.id; });
+      if (!ids.length) return;
+      st.consultas = st.consultas.filter(function (c) { return ids.indexOf(c.id) === -1; });
+      pintarPendAsis();
+      if (!$('t-asistente').hidden) pintarAsistente();
+      aviso(ids.length + (ids.length === 1 ? ' pregunta vieja borrada' : ' preguntas viejas borradas') + ' (más de 3 meses).');
+    } catch (e) { console.error('Limpieza del asistente', e); }
+  }
+
+  function botonAs(acc, texto, icono, cls, fn) {
+    const b = el('button', 'ad-btn ' + cls);
+    b.type = 'button';
+    b.appendChild(ico(icono));
+    b.appendChild(document.createTextNode(' ' + texto));
+    b.addEventListener('click', async function () { b.disabled = true; try { await fn(); } finally { b.disabled = false; } });
+    acc.appendChild(b);
+    return b;
+  }
+
+  function tarjetaConsulta(c) {
+    const card = el('article', 'sv-card as-card ' + c.estado);
+    const cab = el('div', 'sv-cab');
+    cab.appendChild(el('strong', 'sv-num', numeroAs(c)));
+    cab.appendChild(el('span', 'ad-chip ' + (c.estado === 'pendiente' ? 'azul' : c.estado === 'respondida' ? 'verde' : 'gris'), c.estado === 'pendiente' ? 'Sin responder' : c.estado === 'respondida' ? 'Respondida' : 'Cerrada'));
+    if (c.respuesta) cab.appendChild(el('span', 'ad-chip ' + (c.vista_at ? 'verde' : 'gris'), c.vista_at ? 'El cliente ya la vio' : 'El cliente aún no la ha visto'));
+    cab.appendChild(el('span', 'ad-meta', fecha(c.created_at)));
+    card.appendChild(cab);
+    card.appendChild(el('p', 'as-pregunta', c.pregunta));
+    const dl = el('dl', 'sv-datos');
+    function dato(t, v) { if (!v) return; dl.appendChild(el('dt', '', t)); const dd = el('dd'); if (typeof v === 'string') dd.textContent = v; else dd.appendChild(v); dl.appendChild(dd); }
+    dato('Nombre', c.nombre);
+    if (c.celular) {
+      const tel = el('a', 'ad-link', c.celular.replace(/(\d{3})(\d{3})(\d{4})/, '$1 $2 $3'));
+      tel.href = 'https://wa.me/57' + c.celular;
+      tel.target = '_blank'; tel.rel = 'noopener';
+      dato('Celular', tel);
+    }
+    if (dl.childNodes.length) card.appendChild(dl);
+    if (c.conversacion) {
+      const det = el('details', 'as-conv');
+      det.appendChild(el('summary', '', 'Ver lo que habló con el asistente'));
+      det.appendChild(el('pre', '', c.conversacion));
+      card.appendChild(det);
+    }
+    const resp = el('textarea', 'sv-nota');
+    resp.rows = 3; resp.maxLength = 1500;
+    resp.placeholder = 'Escribe la respuesta. Le aparece al cliente en su chat de la página.';
+    resp.value = c.respuesta || '';
+    resp.setAttribute('aria-label', 'Respuesta para ' + numeroAs(c));
+    card.appendChild(resp);
+    const guardarSaber = el('label', 'ad-check as-guardar');
+    const chk = el('input'); chk.type = 'checkbox';
+    guardarSaber.appendChild(chk);
+    guardarSaber.appendChild(document.createTextNode(' Guardar también en «Lo que sabe» para que la próxima vez conteste solo (escríbela sin saludar por el nombre)'));
+    card.appendChild(guardarSaber);
+
+    const acc = el('div', 'ad-acc');
+    async function responder(soloGuardar) {
+      const texto = resp.value.trim();
+      if (!texto) { aviso('Escribe la respuesta primero.', true); resp.focus(); return false; }
+      const x = await sb.from('asistente_consultas').update({ respuesta: texto }).eq('id', c.id).select().single();
+      if (x.error) { falla('Respuesta', x.error); return false; }
+      Object.assign(c, x.data);
+      if (chk.checked) {
+        const k = await sb.from('asistente_conocimiento').insert({ pregunta: c.pregunta.slice(0, 200), respuesta: texto, palabras: null }).select().single();
+        if (k.error) falla('Guardando en lo que sabe', k.error);
+        else st.saber.push(k.data);
+      }
+      pintarPendAsis();
+      if (!soloGuardar) pintarAsistente();
+      aviso(numeroAs(c) + ': respuesta enviada al chat del cliente' + (chk.checked ? ' y guardada en lo que sabe.' : '.'));
+      return true;
+    }
+    botonAs(acc, c.respuesta ? 'Corregir respuesta' : 'Enviar respuesta', 'fas fa-paper-plane', 'sv-aceptar', function () { return responder(false); });
+    if (c.celular) {
+      botonAs(acc, 'Responder por WhatsApp', 'fab fa-whatsapp', 'sec', async function () {
+        const texto = resp.value.trim();
+        if (!texto) { aviso('Escribe la respuesta primero.', true); resp.focus(); return; }
+        // la pestana se abre en el mismo toque (si no, el navegador la bloquea)
+        window.open('https://wa.me/57' + c.celular + '?text=' + encodeURIComponent('Hola' + (c.nombre ? ' ' + c.nombre.split(' ')[0] : '') + ', te respondemos de DAVIERCELL tu pregunta ' + numeroAs(c) + ':\n\n' + texto), '_blank', 'noopener');
+        await responder(false);
+      });
+    }
+    if (c.estado !== 'cerrada') botonAs(acc, 'Cerrar sin responder', 'fas fa-box-archive', 'sec', async function () {
+      const x = await sb.from('asistente_consultas').update({ estado: 'cerrada' }).eq('id', c.id).select().single();
+      if (x.error) { falla('Cerrando', x.error); return; }
+      Object.assign(c, x.data);
+      pintarPendAsis();
+      pintarAsistente();
+      aviso(numeroAs(c) + ' cerrada.');
+    });
+    acc.appendChild(botonBorrar('Borrar', async function () {
+      const x = await sb.from('asistente_consultas').delete().eq('id', c.id);
+      if (x.error) { falla('Borrando pregunta', x.error); return; }
+      st.consultas = st.consultas.filter(function (y) { return y.id !== c.id; });
+      pintarPendAsis();
+      pintarAsistente();
+      aviso(numeroAs(c) + ' borrada con todos sus datos.');
+    }));
+    card.appendChild(acc);
+    return card;
+  }
+
+  // Una respuesta de "Lo que sabe": se abre para editarla
+  function tarjetaSaber(k, nueva) {
+    const card = el('details', 'sv-card as-saber' + (k.activo === false ? ' inactiva' : '') + (nueva ? ' as-nueva-card' : ''));
+    if (nueva) card.open = true;
+    const sum = el('summary', 'as-saber-cab');
+    sum.appendChild(el('strong', '', nueva ? 'Respuesta nueva' : k.pregunta));
+    if (k.activo === false) sum.appendChild(el('span', 'ad-chip gris', 'Apagada'));
+    if (k.enlace) sum.appendChild(el('span', 'ad-chip azul', ENLACES_ASIS[k.enlace] || k.enlace));
+    if (k.accion) sum.appendChild(el('span', 'ad-chip verde', ACCIONES_ASIS[k.accion] || k.accion));
+    card.appendChild(sum);
+    const f = el('div', 'ad-form as-saber-form');
+    function campo(texto, nodo, ayuda) {
+      const l = el('label', '', texto);
+      l.appendChild(nodo);
+      if (ayuda) l.appendChild(el('span', 'ad-meta', ayuda));
+      f.appendChild(l);
+      return nodo;
+    }
+    const preg = campo('Pregunta', el('input'), 'Como la haría un cliente.');
+    preg.type = 'text'; preg.maxLength = 200; preg.value = k.pregunta || '';
+    const pal = campo('Otras formas de preguntar (separadas por coma)', el('textarea'), 'Palabras y frases que usa la gente: «cuánto vale, precio, cotizar». Mientras más pongas, mejor entiende.');
+    pal.rows = 2; pal.maxLength = 600; pal.value = k.palabras || '';
+    const resp = campo('Respuesta', el('textarea'), 'Solo datos reales. No pongas precios fijos de reparaciones.');
+    resp.rows = 5; resp.maxLength = 1500; resp.value = k.respuesta || '';
+    const fila = el('div', 'ad-grid');
+    f.appendChild(fila);
+    const lEnl = el('label', '', 'Botón a una sección');
+    const enl = el('select');
+    Object.keys(ENLACES_ASIS).forEach(function (v) { const o = el('option', '', ENLACES_ASIS[v]); o.value = v; enl.appendChild(o); });
+    enl.value = k.enlace || '';
+    lEnl.appendChild(enl);
+    fila.appendChild(lEnl);
+    const lAcc = el('label', '', 'Botón especial');
+    const acc2 = el('select');
+    Object.keys(ACCIONES_ASIS).forEach(function (v) { const o = el('option', '', ACCIONES_ASIS[v]); o.value = v; acc2.appendChild(o); });
+    acc2.value = k.accion || '';
+    lAcc.appendChild(acc2);
+    fila.appendChild(lAcc);
+    const lAct = el('label', 'ad-check');
+    const act = el('input'); act.type = 'checkbox'; act.checked = k.activo !== false;
+    lAct.appendChild(act);
+    lAct.appendChild(document.createTextNode(' El asistente la usa'));
+    fila.appendChild(lAct);
+
+    const acc = el('div', 'ad-acc');
+    botonAs(acc, nueva ? 'Guardar respuesta nueva' : 'Guardar cambios', 'fas fa-floppy-disk', 'sv-aceptar', async function () {
+      const datos = {
+        pregunta: preg.value.trim(), palabras: pal.value.replace(/\s+/g, ' ').trim() || null, respuesta: resp.value.trim(),
+        enlace: enl.value || null, enlace_texto: enl.value ? ENLACES_ASIS[enl.value] : null, accion: acc2.value || null, activo: act.checked
+      };
+      if (datos.pregunta.length < 2 || datos.respuesta.length < 2) { aviso('Escribe la pregunta y la respuesta.', true); return; }
+      const x = nueva
+        ? await sb.from('asistente_conocimiento').insert(datos).select().single()
+        : await sb.from('asistente_conocimiento').update(datos).eq('id', k.id).select().single();
+      if (x.error) { falla('Guardando', x.error); return; }
+      if (nueva) st.saber.push(x.data); else Object.assign(k, x.data);
+      ultimaNotaPrueba = $('as-vista').value !== 'probar' ? '' : nueva ? 'Listo: respuesta nueva guardada. Vuelve a escribir la pregunta en el chat para comprobarla.' : 'Listo: cambios guardados. Vuelve a escribir la pregunta en el chat para comprobarlo.';
+      pintarAsistente();
+      aviso(nueva ? 'Respuesta nueva guardada: el asistente ya la usa.' : 'Cambios guardados.');
+    });
+    if (nueva) botonAs(acc, 'Cancelar', 'fas fa-xmark', 'sec', function () { pintarAsistente(); });
+    else acc.appendChild(botonBorrar('Borrar', async function () {
+      const x = await sb.from('asistente_conocimiento').delete().eq('id', k.id);
+      if (x.error) { falla('Borrando', x.error); return; }
+      st.saber = st.saber.filter(function (y) { return y.id !== k.id; });
+      pintarAsistente();
+      aviso('Respuesta borrada.');
+    }));
+    f.appendChild(acc);
+    card.appendChild(f);
+    return card;
+  }
+
+  // ---- Probar el chat (como cliente) ----
+  // El chat de la izquierda es el mismo de la pagina; a la derecha se ensena o corrige una respuesta.
+  let chatMontado = false;
+  let ultimaNotaPrueba = '';
+  function montarChatPrueba() {
+    if (chatMontado || !window.DC_ASISTENTE_PRUEBA) return;
+    chatMontado = true;
+    window.DC_ASISTENTE_PRUEBA.montar($('as-chat'), {
+      conocimiento: function () { return Array.isArray(st.saber) ? st.saber : null; },
+      ensenar: ensenarPrueba,
+      editar: editarPrueba
+    });
+  }
+  function ladoInicial(nota) {
+    const lado = $('as-lado');
+    lado.textContent = '';
+    if (nota) lado.appendChild(el('p', 'as-lado-ok', nota));
+    lado.appendChild(el('h3', 'as-lado-tit', 'Cómo usar la prueba'));
+    const ol = el('ol', 'as-lado-pasos');
+    ['Escríbele al chat como lo haría un cliente: «mándame la dirección», «agéndame una cita», «cómo funciona la tienda»...',
+      'Debajo de cada respuesta te dice de dónde la sacó: de «Lo que sabe» o del texto de la página.',
+      'Si la respuesta no te gusta o no la sabe, toca «Enseñarle la respuesta» (o «Corregir esta respuesta») y escríbela aquí.',
+      'Al guardar, el chat la usa de inmediato, aquí y en la página. Vuelve a preguntar para comprobarlo.'
+    ].forEach(function (t) { ol.appendChild(el('li', '', t)); });
+    lado.appendChild(ol);
+    lado.appendChild(el('p', 'ad-meta', 'Nada de lo que escribas en esta prueba llega como pregunta de cliente ni se guarda en este navegador.'));
+  }
+  function mostrarEnLado(titulo, ayuda, card, enfocar) {
+    const lado = $('as-lado');
+    lado.textContent = '';
+    lado.appendChild(el('h3', 'as-lado-tit', titulo));
+    if (ayuda) lado.appendChild(el('p', 'ad-sub', ayuda));
+    lado.appendChild(card);
+    const campo = enfocar || card.querySelector('textarea, input');
+    if (campo) campo.focus({ preventScroll: true });
+    if (window.matchMedia('(max-width: 900px)').matches) lado.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  // Respuesta nueva con la pregunta del cliente ya escrita
+  function ensenarPrueba(pregunta) {
+    const card = tarjetaSaber({ activo: true, pregunta: pregunta.slice(0, 200), palabras: pregunta.slice(0, 600) }, true);
+    ultimaNotaPrueba = '';
+    mostrarEnLado('Enseñarle una respuesta', 'La pregunta ya está escrita tal como la hizo el cliente. Escribe la respuesta (solo datos reales, sin precios fijos de reparaciones) y, si quieres, más formas de preguntar.',
+      card, card.querySelectorAll('textarea')[1]);
+  }
+  // Corregir la respuesta guardada que uso; con un boton para que tambien entienda la forma en que pregunto el cliente
+  function editarPrueba(k, pregunta) {
+    const actual = Array.isArray(st.saber) ? st.saber.find(function (x) { return x.id === k.id; }) : null;
+    if (!actual) { ensenarPrueba(pregunta); return; }
+    const card = tarjetaSaber(actual, false);
+    card.open = true;
+    const pal = card.querySelector('textarea');
+    const ya = pal && (', ' + norm(pal.value) + ',').indexOf(', ' + norm(pregunta) + ',') !== -1;
+    if (pal && !ya) {
+      const b = el('button', 'ad-btn sec as-sumar', '+ Agregar «' + pregunta.slice(0, 60) + '» a otras formas de preguntar');
+      b.type = 'button';
+      b.addEventListener('click', function () {
+        pal.value = (pal.value.trim() ? pal.value.trim().replace(/,\s*$/, '') + ', ' : '') + pregunta;
+        b.remove();
+        pal.focus();
+      });
+      pal.parentNode.insertBefore(b, pal.nextSibling);
+    }
+    ultimaNotaPrueba = '';
+    mostrarEnLado('Corregir esta respuesta', 'Cambia lo que quieras y toca «Guardar cambios». Si la respuesta está bien pero no entendió la pregunta, agrégala a «Otras formas de preguntar».', card);
+  }
+
+  function pintarAsistente() {
+    const cont = $('as-lista');
+    const vista = $('as-vista').value;
+    cont.textContent = '';
+    $('as-resumen').textContent = '';
+    $('as-probar').hidden = vista !== 'probar' || !Array.isArray(st.saber);
+    $('as-nueva').hidden = vista !== 'saber' || !Array.isArray(st.saber);
+    $('as-buscar').parentNode.hidden = vista === 'probar';
+    if (st.consultas === null) { cont.appendChild(el('p', 'ad-centro', 'Cargando…')); return; }
+    if (st.consultas === 'falta') {
+      const p = el('div', 'ad-caja sv-falta');
+      p.appendChild(el('strong', '', 'Falta un paso en Supabase'));
+      p.appendChild(el('p', 'ad-sub', 'Para usar el asistente hay que correr el archivo 16_asistente.sql en Supabase › SQL Editor. Ese archivo también le carga lo que sabe de entrada (horario, garantía, envíos, citas...).'));
+      cont.appendChild(p);
+      return;
+    }
+    const q = norm($('as-buscar').value).trim();
+    const pend = st.consultas.filter(function (c) { return c.estado === 'pendiente'; }).length;
+    $('as-resumen').textContent = pend + ' sin responder · ' + (st.consultas.length - pend) + ' respondidas o cerradas · ' + st.saber.filter(function (k) { return k.activo !== false; }).length + ' respuestas en lo que sabe';
+    if (vista === 'probar') {
+      montarChatPrueba();
+      ladoInicial(ultimaNotaPrueba);
+      ultimaNotaPrueba = '';
+      return;
+    }
+    if (vista === 'saber') {
+      const lista = st.saber.filter(function (k) { return !q || norm(k.pregunta + ' ' + (k.palabras || '') + ' ' + k.respuesta).indexOf(q) !== -1; });
+      if (!lista.length) cont.appendChild(el('p', 'ad-centro', q ? 'Nada coincide con la búsqueda.' : 'Todavía no hay respuestas guardadas.'));
+      lista.forEach(function (k) { cont.appendChild(tarjetaSaber(k, false)); });
+      return;
+    }
+    const lista = st.consultas.filter(function (c) {
+      if (vista === 'pendientes' ? c.estado !== 'pendiente' : c.estado === 'pendiente') return false;
+      return !q || norm(numeroAs(c) + ' ' + c.pregunta + ' ' + (c.nombre || '') + ' ' + (c.celular || '') + ' ' + (c.respuesta || '')).indexOf(q) !== -1;
+    });
+    if (vista === 'pendientes') lista.reverse();   // la mas vieja primero: se responde en orden de llegada
+    if (!lista.length) { cont.appendChild(el('p', 'ad-centro', q ? 'Ninguna pregunta coincide con la búsqueda.' : vista === 'pendientes' ? 'No hay preguntas sin responder. ¡Al día!' : 'Todavía no hay preguntas respondidas.')); return; }
+    lista.slice(0, 200).forEach(function (c) { cont.appendChild(tarjetaConsulta(c)); });
+  }
+  $('as-vista').addEventListener('change', pintarAsistente);
+  let tBuscarAs;
+  $('as-buscar').addEventListener('input', function () { clearTimeout(tBuscarAs); tBuscarAs = setTimeout(pintarAsistente, 200); });
+  $('as-recargar').addEventListener('click', async function () { const b = this; b.disabled = true; await cargarAsistente(); b.disabled = false; });
+  $('as-nueva').addEventListener('click', function () {
+    const cont = $('as-lista');
+    const ya = cont.querySelector('.as-nueva-card');
+    if (ya) { ya.querySelector('input').focus(); return; }
+    const t = tarjetaSaber({ activo: true }, true);
+    cont.insertBefore(t, cont.firstChild);
+    t.querySelector('input').focus();
+  });
+
   // ---------------- pestanas ----------------
   $('ad-tabs').addEventListener('click', function (e) {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
     document.querySelectorAll('.ad-tab').forEach(function (x) { x.classList.toggle('activo', x === b); });
-    ['productos', 'categorias', 'resenas', 'ventas', 'videos'].forEach(function (t) { $('t-' + t).hidden = t !== b.dataset.tab; });
+    ['productos', 'categorias', 'resenas', 'opiniones', 'ventas', 'citas', 'asistente', 'videos'].forEach(function (t) { $('t-' + t).hidden = t !== b.dataset.tab; });
     if (b.dataset.tab === 'ventas') pintarVentas();
+    if (b.dataset.tab === 'citas') pintarCitas();
+    if (b.dataset.tab === 'asistente') pintarAsistente();
     if (b.dataset.tab === 'videos') cargarVideos();
   });
 

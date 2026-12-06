@@ -855,10 +855,16 @@ html.dc-liviano .boton-whatsapp-flotante::after { animation-iteration-count: 3; 
 .ap-preguntas p { margin: 0; padding: 0 18px 16px; color: var(--ap-texto); font-size: .92rem; line-height: 1.55; }
 .ap-preguntas p b { color: #fff; }
 
-/* Celular: primero como instalar; el dibujo del telefono sobra (ya esta en uno) y no se descarga */
+/* Celular: primero como instalar, luego el telefono (mas pequeno, 44 KB) y al final las preguntas.
+   .ap-instalar se "abre" (display: contents) para poder poner el telefono entre sus cajas y las preguntas. */
 @media (max-width: 760px) {
-  .ap-cuerpo { grid-template-columns: 1fr; }
-  .ap-telefono { display: none; }
+  .ap-cuerpo { grid-template-columns: 1fr; gap: 18px; }
+  .ap-instalar { display: contents; }
+  .ap-caja { order: 1; }
+  .ap-telefono { order: 2; justify-self: center; width: min(230px, 62vw); margin: 10px 0 8px; padding: 26px 8px 8px; border-radius: 34px; }
+  .ap-telefono::before { top: 9px; width: 48px; height: 8px; margin-left: -24px; }
+  .ap-telefono img { border-radius: 16px 16px 26px 26px; }
+  .ap-preguntas { order: 3; }
 }
 
 /* Tema claro */

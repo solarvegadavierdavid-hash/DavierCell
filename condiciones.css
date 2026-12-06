@@ -93,6 +93,27 @@ html[data-tema="claro"] #condiciones .cond-lema { box-shadow: 0 8px 20px rgba(60
 #condiciones .condicion-detalle h3 { margin: 0 0 14px; padding-bottom: 12px; border-bottom: 1px solid var(--c-borde); color: var(--c-titulo); font-size: clamp(1.25rem, 1.6vw, 1.55rem); font-weight: 700; }
 #condiciones .condicion-detalle p { max-width: 80ch; margin: 0 0 12px; color: var(--c-texto); font-size: 1rem; font-weight: 400; line-height: 1.7; }
 #condiciones .condicion-detalle p:last-child { margin-bottom: 0; }
+/* Iconos propios de los paneles (app.js > ICONOS_COND): cuadrito con dibujo de trazo y relleno suave */
+#condiciones .cd-punto { display: flex; align-items: flex-start; gap: 14px; max-width: 80ch; margin: 0 0 14px; }
+#condiciones .cd-punto:last-child { margin-bottom: 0; }
+#condiciones .cd-txt { flex: 1 1 auto; min-width: 0; }
+#condiciones .cd-punto p { margin: 0; }
+#condiciones .cd-punto strong { color: var(--c-titulo); font-weight: 600; }
+#condiciones .cd-ico { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; margin-top: 1px; border-radius: 10px; background: var(--c-tile); color: var(--c-icono); }
+#condiciones .cd-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+#condiciones .cd-ico .suave { fill: currentColor; fill-opacity: .18; }
+#condiciones .cd-ico .relleno { fill: currentColor; stroke: none; }
+#condiciones .cd-ico-ok { color: #2fbf71; }
+#condiciones .cd-ico-no { color: #ef5350; }
+#condiciones .cd-ico-aviso { color: #f0a020; }
+html[data-tema="claro"] #condiciones .cd-ico-ok { color: #16884a; }
+html[data-tema="claro"] #condiciones .cd-ico-no { color: #d03030; }
+html[data-tema="claro"] #condiciones .cd-ico-aviso { color: #b86e00; }
+#condiciones .cd-num { color: var(--c-acento); font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+#condiciones .cd-lista { display: grid; gap: 6px; margin: 8px 0 0; padding: 0; list-style: none; }
+#condiciones .cd-lista li { position: relative; padding-left: 18px; color: var(--c-texto); line-height: 1.6; }
+#condiciones .cd-lista li::before { content: ""; position: absolute; left: 3px; top: .68em; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; }
+@media (max-width: 600px) { #condiciones .cd-punto { gap: 11px; } #condiciones .cd-ico { width: 32px; height: 32px; } #condiciones .cd-ico svg { width: 19px; height: 19px; } }
 
 /* 2. Terminos completos */
 #condiciones .terminos-generales-bloque { position: relative; z-index: 2; max-width: none; margin: 18px 0 0; padding: 0; overflow: hidden;

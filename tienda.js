@@ -126,6 +126,16 @@
     if (!r.ok) throw new Error('HTTP ' + r.status);
     return r.json();
   }
+  // Funciones de la base (POST /rpc/nombre). Las usa "Buscar con foto" (SQL 13).
+  async function llamar(nombre, datos) {
+    const r = await fetch(API + 'rpc/' + nombre, {
+      method: 'POST',
+      headers: Object.assign({ 'Content-Type': 'application/json' }, HEADERS),
+      body: JSON.stringify(datos || {})
+    });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    return r.json();
+  }
 
   function pintarEstado(mensaje, reintento) {
     const grid = $('t-grid');
@@ -146,7 +156,8 @@
     estado.cargando = true;
     pintarEstado('Cargando productos...', false);
     try {
-      const res = await Promise.all([pedirCategorias(), pedir(Q_PRODUCTOS)]);
+      // El resumen de opiniones (SQL 14) llega junto con los productos; si falla, la tienda sigue sin estrellas
+      const res = await Promise.all([pedirCategorias(), pedir(Q_PRODUCTOS), cargarResumenOpiniones()]);
       procesar(res);
       estado.cargado = true;
       pintarTodo();
@@ -388,7 +399,7 @@
         actualizarLetrero();
         vitrina.cargar();
         videos.cargar(true);
-        fotoBusq.huellas = null;   // productos nuevos o cambiados: se vuelven a pedir sus huellas
+        fotoBusq.huellas = null;   // productos nuevos o cambiados: se revisa la version de la lista
       }
     } catch (e) { /* sin conexion: se queda lo que ya se veia */ }
     revisado = Date.now();
@@ -502,7 +513,8 @@
   }
 
   // Tarjeta estilo marketplace: foto grande, nombre, precio grande, % OFF y envio en verde.
-  // Solo se muestra lo que es verdad: nada de cuotas ni estrellas inventadas.
+  // Solo se muestra lo que es verdad: nada de cuotas ni estrellas inventadas (las estrellas salen de
+  // opiniones reales de clientes, aprobadas en /admin).
   function tarjeta(p) {
     const card = el('article', 't-card' + (p.disponible ? '' : ' agotado'));
     const foto = el('button', 't-foto');
@@ -523,6 +535,9 @@
     nom.addEventListener('click', function () { abrirDetalle(p); });
     h.appendChild(nom);
     info.appendChild(h);
+    // Estrellas siempre debajo del nombre: doradas con el promedio real, o grises "(0)" si aun no tiene
+    // opiniones aprobadas (nunca se inventan). Asi todas las tarjetas miden lo mismo y los precios alinean.
+    if (opiniones.activa) info.appendChild(lineaCalificacion(opiniones.mapa[p.id] || { total: 0, promedio: 0 }, 't-cal'));
 
     if (p.precio_oferta) info.appendChild(el('s', 't-antes', peso.format(p.precio)));
     const pr = el('div', 't-precio');
@@ -997,9 +1012,378 @@
     modal.appendChild(caja);
     fondo.addEventListener('click', cerrarDetalle);
     cerrar.addEventListener('click', cerrarDetalle);
-    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && modal && !modal.hidden) cerrarDetalle(); });
+    document.addEventListener('keydown', function (e) {
+      // Si encima esta abierta la ventana de la cuenta (iniciar sesion para calificar), Esc solo cierra esa
+      if (e.key !== 'Escape' || !modal || modal.hidden || e.defaultPrevented || document.querySelector('.ct-modal:not([hidden])')) return;
+      cerrarDetalle();
+    });
     document.body.appendChild(modal);
   }
+
+  // ---------- Opiniones de productos (SQL 14) ----------
+  // Independientes de las resenas del taller. Solo califican clientes con cuenta y todo pasa por
+  // revision en /admin antes de publicarse. Gasto minimo de la base:
+  //  - al cargar la tienda llega UN resumen pequeno (estrellas de las tarjetas);
+  //  - el detalle se pide solo al abrir un producto que SI tiene opiniones (y una vez por visita);
+  //  - la libreria de cuentas solo se carga si el visitante ya inicio sesion alguna vez o toca "Calificar".
+  // Si el SQL 14 aun no esta corrido, no se muestra nada de esto.
+  const opiniones = { activa: false, mapa: {}, detalle: {}, actual: null };
+  const TEXTO_ESTRELLAS = ['', 'Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'];
+  async function cargarResumenOpiniones() {
+    try {
+      const l = await llamar('opiniones_resumen');
+      const m = {};
+      (Array.isArray(l) ? l : []).forEach(function (x) {
+        if (Array.isArray(x) && Number(x[1]) > 0) m[x[0]] = { total: Number(x[1]), promedio: Number(x[2]) || 0 };
+      });
+      opiniones.mapa = m;
+      opiniones.activa = true;
+    } catch (e) { opiniones.activa = false; }
+  }
+  function coma(n) { return (Math.round(n * 10) / 10).toFixed(1).replace('.', ','); }
+  function cuantas(n) { return n + (n === 1 ? ' opinión' : ' opiniones'); }
+  // Cinco estrellas grises con las doradas encima, recortadas al promedio (4,5 = cuatro y media)
+  function estrellas(valor) {
+    const caja = el('span', 'op-est');
+    caja.setAttribute('aria-hidden', 'true');
+    caja.appendChild(el('span', 'op-est-fondo', '★★★★★'));
+    const lleno = el('span', 'op-est-lleno', '★★★★★');
+    lleno.style.width = (Math.max(0, Math.min(5, valor)) / 5 * 100) + '%';
+    caja.appendChild(lleno);
+    return caja;
+  }
+  function lineaCalificacion(o, clase, textoVacio) {
+    const d = el('p', clase + (o.total ? '' : ' sin-op'));
+    if (o.total) {
+      d.appendChild(el('span', 'op-num', coma(o.promedio)));
+      d.appendChild(estrellas(o.promedio));
+      d.appendChild(el('span', 'op-cuantas', '(' + o.total + ')'));
+      d.appendChild(el('span', 't-sr', ' de 5 estrellas, ' + cuantas(o.total)));
+    } else {
+      d.appendChild(estrellas(0));
+      d.appendChild(el('span', 'op-cuantas', textoVacio || '(0)'));
+      if (!textoVacio) d.appendChild(el('span', 't-sr', ' Sin opiniones todavía'));
+    }
+    return d;
+  }
+  function fechaOpinion(f) {
+    const m = /^(\d{4})-(\d\d)-(\d\d)$/.exec(f || '');
+    if (!m) return '';
+    return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString('es-CO', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  function bloqueOpiniones(p) {
+    if (!opiniones.activa) return null;
+    // div (no section): la pagina oculta y da margenes a todas las <section> al cambiar de pestana
+    const b = el('div', 'tm-op');
+    b.id = 'tm-op';
+    b.setAttribute('role', 'region');
+    b.setAttribute('aria-labelledby', 'tm-op-tit');
+    const h = el('h4', 'tm-op-titulo', 'Opiniones del producto');
+    h.id = 'tm-op-tit';
+    const resumen = el('div', 'tm-op-resumen');
+    const mia = el('div', 'tm-op-mia');
+    const lista = el('div', 'tm-op-lista');
+    b.appendChild(h);
+    b.appendChild(resumen);
+    b.appendChild(mia);
+    b.appendChild(lista);
+    opiniones.actual = { p: p, resumen: resumen, mia: mia, lista: lista };
+    const o = opiniones.mapa[p.id];
+    if (o) {
+      pintarResumenOp(resumen, o.total, o.promedio, null);
+      cargarDetalleOp(p, false);
+    } else {
+      pintarResumenOp(resumen, 0, 0, null);
+    }
+    pintarMiOpinion(p, mia);
+    return b;
+  }
+
+  function pintarResumenOp(caja, total, promedio, conteo) {
+    caja.textContent = '';
+    if (!total) {
+      caja.appendChild(el('p', 'tm-op-vacio', 'Este producto aún no tiene opiniones. Si ya lo tienes, cuéntales a otros clientes qué tal te pareció.'));
+      return;
+    }
+    const izq = el('div', 'tm-op-score');
+    izq.appendChild(el('strong', 'tm-op-num', coma(promedio)));
+    izq.appendChild(estrellas(promedio));
+    izq.appendChild(el('span', 'tm-op-total', cuantas(total)));
+    izq.appendChild(el('span', 't-sr', 'Calificación promedio ' + coma(promedio) + ' de 5'));
+    caja.appendChild(izq);
+    if (!conteo) return;
+    const ul = el('ul', 'tm-op-barras');
+    ul.setAttribute('aria-label', 'Opiniones por número de estrellas');
+    for (let n = 5; n >= 1; n--) {
+      const c = Number(conteo[n - 1]) || 0;
+      const li = el('li');
+      li.appendChild(el('span', 'tm-op-bn', n + ' ★'));
+      const pista = el('span', 'tm-op-pista');
+      const lleno = el('span', 'tm-op-lleno');
+      lleno.style.width = (total ? Math.round(c / total * 100) : 0) + '%';
+      pista.appendChild(lleno);
+      li.appendChild(pista);
+      li.appendChild(el('span', 'tm-op-bc', String(c)));
+      li.appendChild(el('span', 't-sr', n === 1 ? ' con 1 estrella' : ' con ' + n + ' estrellas'));
+      ul.appendChild(li);
+    }
+    caja.appendChild(ul);
+  }
+
+  function itemOpinion(x) {
+    const art = el('article', 'tm-op-item');
+    const cab = el('div', 'tm-op-cab');
+    cab.appendChild(estrellas(x.estrellas));
+    cab.appendChild(el('span', 't-sr', x.estrellas + ' de 5 estrellas. '));
+    cab.appendChild(el('strong', 'tm-op-txt-est', TEXTO_ESTRELLAS[x.estrellas] || ''));
+    art.appendChild(cab);
+    art.appendChild(el('p', 'tm-op-texto', x.comentario));
+    art.appendChild(el('span', 'tm-op-autor', x.nombre + ' · ' + fechaOpinion(x.fecha) + (x.editada ? ' · editada' : '')));
+    return art;
+  }
+
+  // Detalle de un producto: una sola vez por visita, salvo que el cliente acabe de cambiar la suya
+  async function cargarDetalleOp(p, forzar) {
+    let d = opiniones.detalle[p.id];
+    if (!d || forzar) {
+      try { d = await llamar('opiniones_de', { p_producto: p.id }); }
+      catch (e) { console.error('Error cargando opiniones:', e); return; }
+      opiniones.detalle[p.id] = d;
+      // El resumen de la tarjeta se pone al dia con lo que de verdad hay publicado
+      if (d && d.total > 0) opiniones.mapa[p.id] = { total: Number(d.total), promedio: Number(d.promedio) || 0 };
+      else delete opiniones.mapa[p.id];
+    }
+    const a = opiniones.actual;
+    if (!a || a.p !== p || !a.lista.isConnected) return;
+    pintarResumenOp(a.resumen, Number(d.total) || 0, Number(d.promedio) || 0, d.conteo);
+    pintarListaOp(a.lista, Array.isArray(d.lista) ? d.lista : []);
+  }
+  function pintarListaOp(caja, lista) {
+    caja.textContent = '';
+    let mostradas = 0;
+    const mas = el('button', 'tm-op-mas');
+    mas.type = 'button';
+    function siguientes(n) {
+      lista.slice(mostradas, mostradas + n).forEach(function (x) { caja.insertBefore(itemOpinion(x), mas); });
+      mostradas = Math.min(lista.length, mostradas + n);
+      const faltan = lista.length - mostradas;
+      mas.hidden = faltan <= 0;
+      mas.textContent = 'Ver más opiniones (' + faltan + ')';
+    }
+    mas.addEventListener('click', function () { siguientes(10); });
+    caja.appendChild(mas);
+    siguientes(3);
+  }
+
+  // Zona del cliente: "Calificar este producto", su opinion (en revision o publicada) o el formulario
+  async function pintarMiOpinion(p, caja) {
+    caja.textContent = '';
+    const C = window.DCCuenta;
+    if (!C || !C.activo() || !C.sesion) return;   // registro apagado: no se puede calificar
+    let s = null;
+    try { s = await C.sesion(); } catch (e) { s = null; }
+    if (!caja.isConnected) return;
+    if (!s) {
+      caja.textContent = '';
+      caja.appendChild(botonCalificar(function () { C.entrar('Inicia sesión o crea tu cuenta para calificar este producto.'); }));
+      return;
+    }
+    let r;
+    try {
+      r = await s.sb.from('opiniones_productos').select('id,estrellas,comentario,aprobada,editada')
+        .eq('producto_id', p.id).eq('cliente_id', s.user.id).maybeSingle();
+    } catch (e) { r = { error: e }; }
+    if (!caja.isConnected) return;
+    caja.textContent = '';
+    if (r && r.data) { mostrarMiOpinion(p, caja, s, r.data, ''); return; }
+    caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); }));
+  }
+  function botonCalificar(alClic) {
+    const b = el('button', 'tm-op-calificar');
+    b.type = 'button';
+    b.appendChild(el('span', 'tm-op-calificar-est', '★'));
+    b.appendChild(document.createTextNode(' Calificar este producto'));
+    b.addEventListener('click', alClic);
+    return b;
+  }
+
+  function mostrarMiOpinion(p, caja, s, o, mensaje) {
+    caja.textContent = '';
+    const card = el('div', 'tm-op-tuya' + (o.aprobada ? ' ok' : ''));
+    const cab = el('div', 'tm-op-cab');
+    cab.appendChild(el('strong', 'tm-op-tuya-tit', 'Tu opinión'));
+    cab.appendChild(el('span', 'tm-op-estado', o.aprobada ? 'Publicada' : 'En revisión'));
+    card.appendChild(cab);
+    if (mensaje) {
+      const m = el('p', 'tm-op-gracias', mensaje);
+      m.setAttribute('role', 'status');
+      card.appendChild(m);
+    } else if (!o.aprobada) {
+      card.appendChild(el('p', 'tm-op-nota', 'La publicamos apenas la revisemos. Solo tú la ves por ahora.'));
+    }
+    const est = el('div', 'tm-op-cab');
+    est.appendChild(estrellas(o.estrellas));
+    est.appendChild(el('span', 't-sr', o.estrellas + ' de 5 estrellas. '));
+    est.appendChild(el('strong', 'tm-op-txt-est', TEXTO_ESTRELLAS[o.estrellas] || ''));
+    card.appendChild(est);
+    card.appendChild(el('p', 'tm-op-texto', o.comentario));
+    const acc = el('div', 'tm-op-acc');
+    const editar = el('button', 'tm-op-btn', 'Editar');
+    editar.type = 'button';
+    editar.addEventListener('click', function () { formularioOpinion(p, caja, s, o); });
+    const borrar = el('button', 'tm-op-btn sec', 'Borrar');
+    borrar.type = 'button';
+    borrar.addEventListener('click', async function () {
+      if (!window.confirm('¿Borrar tu opinión de este producto?')) return;
+      borrar.disabled = true;
+      let r;
+      try { r = await s.sb.from('opiniones_productos').delete().eq('id', o.id); } catch (e) { r = { error: e }; }
+      if (r && r.error) { borrar.disabled = false; window.alert('No pudimos borrar tu opinión. Revisa tu conexión e intenta de nuevo.'); return; }
+      if (o.aprobada) cargarDetalleOp(p, true);
+      caja.textContent = '';
+      caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); }));
+      const ok = el('p', 'tm-op-gracias', 'Tu opinión se borró.');
+      ok.setAttribute('role', 'status');
+      caja.appendChild(ok);
+    });
+    acc.appendChild(editar);
+    acc.appendChild(borrar);
+    card.appendChild(acc);
+    caja.appendChild(card);
+  }
+
+  function formularioOpinion(p, caja, s, actual) {
+    caja.textContent = '';
+    const f = el('form', 'tm-op-form');
+    f.id = 'tm-op-form';
+    f.noValidate = true;
+    f.appendChild(el('p', 'tm-op-form-tit', actual ? 'Edita tu opinión' : '¿Qué te pareció este producto?'));
+
+    // Estrellas para elegir (grupo de opciones accesible: flechas del teclado tambien funcionan)
+    let valor = actual ? actual.estrellas : 0;
+    const fila = el('div', 'tm-op-fila');
+    const grupo = el('div', 'tm-op-elegir');
+    grupo.setAttribute('role', 'radiogroup');
+    grupo.setAttribute('aria-label', 'Tu calificación de 1 a 5 estrellas');
+    const leyenda = el('span', 'tm-op-elegir-txt');
+    const botones = [];
+    function pintar() {
+      botones.forEach(function (b, k) {
+        b.classList.toggle('on', k < valor);
+        b.setAttribute('aria-checked', String(k + 1 === valor));
+        b.tabIndex = k + 1 === (valor || 1) ? 0 : -1;
+      });
+      leyenda.textContent = valor ? TEXTO_ESTRELLAS[valor] : 'Toca las estrellas';
+    }
+    for (let i = 1; i <= 5; i++) {
+      const b = el('button', 'tm-op-estrella', '★');
+      b.type = 'button';
+      b.setAttribute('role', 'radio');
+      b.setAttribute('aria-label', i + (i === 1 ? ' estrella' : ' estrellas') + ': ' + TEXTO_ESTRELLAS[i]);
+      b.addEventListener('click', function () { valor = i; pintar(); });
+      b.addEventListener('keydown', function (e) {
+        const d = e.key === 'ArrowRight' || e.key === 'ArrowUp' ? 1 : e.key === 'ArrowLeft' || e.key === 'ArrowDown' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        valor = Math.max(1, Math.min(5, (valor || 0) + d));
+        pintar();
+        botones[valor - 1].focus();
+      });
+      botones.push(b);
+      grupo.appendChild(b);
+    }
+    fila.appendChild(grupo);
+    fila.appendChild(leyenda);
+    f.appendChild(fila);
+
+    const texto = document.createElement('textarea');
+    texto.className = 'tm-op-area';
+    texto.id = 'tm-op-comentario';
+    texto.maxLength = 400;
+    texto.rows = 4;
+    texto.placeholder = 'Cuéntales a otros clientes: calidad, si es como en la foto, cómo te ha funcionado...';
+    texto.setAttribute('aria-label', 'Tu opinión sobre el producto');
+    texto.value = actual ? actual.comentario : '';
+    const cuenta = el('span', 'tm-op-cuenta');
+    function contar() { cuenta.textContent = texto.value.length + '/400'; }
+    texto.addEventListener('input', contar);
+    f.appendChild(texto);
+    f.appendChild(cuenta);
+
+    const aut = el('label', 'tm-op-autoriza');
+    const chk = document.createElement('input');
+    chk.type = 'checkbox';
+    chk.id = 'tm-op-autoriza';
+    aut.appendChild(chk);
+    aut.appendChild(el('span', '', 'Autorizo la publicación de mi nombre (nombre e inicial del apellido) y de mi opinión, y el tratamiento de mis datos.'));
+    f.appendChild(aut);
+    f.appendChild(el('p', 'tm-op-nota', 'Tu opinión se publica después de revisarla.'));
+    const aviso = el('p', 'tm-op-aviso');
+    aviso.setAttribute('role', 'alert');
+    aviso.hidden = true;
+    f.appendChild(aviso);
+    const acc = el('div', 'tm-op-acc');
+    const enviar = el('button', 'tm-op-btn', actual ? 'Guardar cambios' : 'Enviar opinión');
+    enviar.type = 'submit';
+    const cancelar = el('button', 'tm-op-btn sec', 'Cancelar');
+    cancelar.type = 'button';
+    cancelar.addEventListener('click', function () {
+      if (actual) mostrarMiOpinion(p, caja, s, actual, '');
+      else { caja.textContent = ''; caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); })); }
+    });
+    acc.appendChild(enviar);
+    acc.appendChild(cancelar);
+    f.appendChild(acc);
+
+    function avisar(t) { aviso.textContent = t; aviso.hidden = !t; }
+    f.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      avisar('');
+      const comentario = texto.value.trim();
+      if (!valor) { avisar('Elige de 1 a 5 estrellas.'); botones[0].focus(); return; }
+      if (comentario.length < 5) { avisar('Escribe tu opinión (mínimo 5 letras).'); texto.focus(); return; }
+      if (!chk.checked) { avisar('Marca la casilla de autorización para poder publicar tu opinión.'); chk.focus(); return; }
+      enviar.disabled = true;
+      enviar.textContent = 'Enviando...';
+      const datos = { estrellas: valor, comentario: comentario };
+      const CAMPOS = 'id,estrellas,comentario,aprobada,editada';
+      let r;
+      try {
+        r = actual
+          ? await s.sb.from('opiniones_productos').update(datos).eq('id', actual.id).select(CAMPOS).single()
+          : await s.sb.from('opiniones_productos').insert(Object.assign({ producto_id: p.id }, datos)).select(CAMPOS).single();
+      } catch (x) { r = { error: x }; }
+      if (r && r.error) {
+        enviar.disabled = false;
+        enviar.textContent = actual ? 'Guardar cambios' : 'Enviar opinión';
+        avisar(mensajeErrorOpinion(r.error));
+        return;
+      }
+      document.dispatchEvent(new CustomEvent('daviercell:form-ok', { detail: { form: 'opinion_producto' } }));
+      // Si editó una que ya estaba publicada, vuelve a revision: se quita de la lista publica
+      if (actual && actual.aprobada) cargarDetalleOp(p, true);
+      mostrarMiOpinion(p, caja, s, r.data, '¡Gracias! Tu opinión se publicará apenas la revisemos.');
+    });
+    caja.appendChild(f);
+    pintar();
+    contar();
+    (botones[(valor || 1) - 1]).focus();
+  }
+  function mensajeErrorOpinion(err) {
+    const c = err && err.code, m = String((err && err.message) || '');
+    if (c === '23505') return 'Ya calificaste este producto. Cierra y vuelve a abrir el producto para ver o editar tu opinión.';
+    if (c === '54000') return /editar/.test(m) ? 'Espera un minuto antes de volver a editar tu opinión.' : 'Ya enviaste muchas opiniones por hoy. Intenta de nuevo mañana.';
+    if (c === '23503') return 'Este producto ya no está disponible para calificar.';
+    if (/administrador/.test(m)) return 'La cuenta del administrador de la tienda no puede calificar productos.';
+    if (c === '42501' || /JWT|sesion|session/i.test(m)) return 'Tu sesión se cerró. Vuelve a iniciar sesión para calificar.';
+    return 'No pudimos enviar tu opinión. Revisa tu conexión e intenta de nuevo.';
+  }
+  // Si el cliente entra o sale de su cuenta con la ficha abierta, su zona se actualiza sola
+  document.addEventListener('daviercell:sesion', function () {
+    const a = opiniones.actual;
+    if (a && a.mia.isConnected && modal && !modal.hidden) pintarMiOpinion(a.p, a.mia);
+  });
 
   async function cargarDescripcion(p, nodo) {
     try {
@@ -1085,6 +1469,23 @@
     h.id = 'tm-titulo';
     info.appendChild(h);
     info.appendChild(el('span', 'tm-codigo', 'C\u00f3digo: ' + p.codigo));
+    const opBloque = bloqueOpiniones(p);
+    if (opBloque) {
+      // Estrellas bajo el titulo (como en los marketplaces): al tocarlas baja a las opiniones.
+      // Sin opiniones: estrellas grises e invitacion a ser el primero.
+      const op = opiniones.mapa[p.id] || { total: 0, promedio: 0 };
+      const ir = el('button', 'tm-cal' + (op.total ? '' : ' sin-op'));
+      ir.type = 'button';
+      const linea = lineaCalificacion(op, 'tm-cal-linea', 'Sin opiniones · Sé el primero en calificar');
+      while (linea.firstChild) ir.appendChild(linea.firstChild);
+      ir.addEventListener('click', function () {
+        const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+        opBloque.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'start' });
+        const calificar = opBloque.querySelector('.tm-op-calificar');
+        if (!op.total && calificar) calificar.focus({ preventScroll: true });
+      });
+      info.appendChild(ir);
+    }
     const precio = el('div', 'tm-precio');
     precio.appendChild(el('strong', 'ahora', peso.format(precioFinal(p))));
     if (p.precio_oferta) {
@@ -1135,6 +1536,7 @@
 
     cuerpo.appendChild(galeria);
     cuerpo.appendChild(info);
+    if (opBloque) cuerpo.appendChild(opBloque);
     if (sim) cuerpo.appendChild(sim);
     modal.hidden = false;
     const cat = estado.categorias.find(function (c) { return c.id === p.categoria_id; });
@@ -1323,8 +1725,15 @@
   }
 
   // ---------- Vitrina del banner: los productos van pasando uno por uno ----------
-  // Cada 3 s entra un producto por la derecha y sale el de la izquierda. Pasan TODOS los productos
-  // con foto, en orden al azar (primero los destacados) y sin repetir hasta completar la vuelta.
+  // Cada 3 s entra un producto por la derecha y sale el de la izquierda.
+  // Ahorro de datos SIN perder variedad (pedido de Davier, 2026-12-05):
+  //  - La vitrina da vueltas con una "ronda" de 24 productos con foto: primero los destacados y el
+  //    resto al azar. En cada visita la ronda es distinta.
+  //  - Al terminar cada vuelta se cambian 8 de los 24 por productos que aun no salieron (los destacados
+  //    se quedan), pero SOLO si el cliente esta activo (toco, movio el mouse o bajo por la pagina en los
+  //    ultimos 2 min). Si dejo la pestana abierta y se fue, repite las fotos que ya tiene: no gasta nada.
+  //  - Tope: 72 productos distintos por visita (~2 MB de fotos como maximo). Antes recorria los 268 y una
+  //    tienda abierta un rato bajaba hasta ~8 MB de fotos de Supabase. El catalogo completo sigue abajo.
   // Se detiene con el mouse o el foco encima, cuando el banner no se ve y con la pestana oculta
   // (asi no gasta datos). Con las animaciones apagadas en el sistema, cambia una foto a la vez
   // con un desvanecido. Tocar una foto abre ese producto.
@@ -1334,8 +1743,18 @@
     const pista = caja && caja.querySelector('.tb-pista');
     if (!pista || typeof pista.animate !== 'function') return;
     const sinMovimiento = window.matchMedia ? matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+    const POR_RONDA = 24;          // productos en la ronda
+    const CAMBIO = 8;              // cuantos se cambian al terminar cada vuelta (si el cliente esta activo)
+    const TOPE_VISITA = 72;        // maximo de productos distintos por visita
+    const ACTIVO_MS = 2 * 60 * 1000;
     let cola = [];
-    let vistos = new Set();
+    let vistos = new Set();        // los que ya pasaron en esta vuelta
+    let ronda = null;              // codigos de la ronda actual (arranca con las 4 fotos del banner)
+    const usados = new Set();      // todos los que han estado en la ronda en esta visita
+    let ultimaActividad = Date.now();
+    ['pointerdown', 'pointermove', 'keydown', 'wheel', 'touchstart', 'scroll'].forEach(function (t) {
+      document.addEventListener(t, function () { ultimaActividad = Date.now(); }, { passive: true, capture: true });
+    });
     let pausa = false;
     let enPantalla = true;
     let moviendo = false;
@@ -1365,15 +1784,55 @@
         const p = estado.productos.find(function (x) { return x.codigo === b.dataset.codigo; });
         if (p) b.appendChild(el('span', 'tb-precio', peso.format(precioFinal(p))));
       });
+      if (!ronda) { ronda = enVitrina(); ronda.forEach(function (c) { usados.add(c); }); }
+      // Se quitan los que ya no sirven (si en /admin cambio algo) y se completa hasta 24
+      const porCodigo = mapaCodigos();
+      ronda = ronda.filter(function (c) { return sirve(porCodigo[c]); });
+      completar();
+      armarCola(false);
+    };
+    function sirve(p) { return !!(p && p.disponible !== false && p.imagenes && p.imagenes[0]); }
+    function mapaCodigos() {
+      const m = {};
+      estado.productos.forEach(function (p) { m[p.codigo] = p; });
+      return m;
+    }
+    // Completa la ronda con productos que aun no salieron en esta visita (primero los destacados)
+    function completar() {
+      const faltan = POR_RONDA - ronda.length;
+      if (faltan <= 0) return;
+      const enRonda = new Set(ronda);
+      let libres = estado.productos.filter(function (p) { return sirve(p) && !enRonda.has(p.codigo) && !usados.has(p.codigo); });
+      // (si ya salieron todos, se repiten de los que el telefono ya bajo)
+      if (!libres.length) libres = estado.productos.filter(function (p) { return sirve(p) && !enRonda.has(p.codigo); });
+      revolver(libres.filter(function (p) { return p.destacado; })).concat(revolver(libres.filter(function (p) { return !p.destacado; })))
+        .slice(0, faltan).forEach(function (p) { ronda.push(p.codigo); usados.add(p.codigo); });
+    }
+    // Al terminar una vuelta: cambia 8 (no destacados) por nuevos, si el cliente esta activo y queda cupo
+    function renovar() {
+      const cupo = TOPE_VISITA - usados.size;
+      if (!ronda || cupo <= 0 || Date.now() - ultimaActividad > ACTIVO_MS) return;
+      const porCodigo = mapaCodigos();
+      const enPista = new Set(enVitrina());
+      const salen = revolver(ronda.filter(function (c) { return !enPista.has(c) && !(porCodigo[c] && porCodigo[c].destacado); }))
+        .slice(0, Math.min(CAMBIO, cupo));
+      ronda = ronda.filter(function (c) { return salen.indexOf(c) === -1; });
+      completar();
+    }
+    // La cola de la vuelta: los de la ronda que no estan en pantalla ni salieron ya en esta vuelta
+    function armarCola(mezclar) {
+      const porCodigo = mapaCodigos();
       const fuera = new Set(enVitrina());
       vistos.forEach(function (c) { fuera.add(c); });
-      const todos = estado.productos.filter(function (p) { return p.disponible !== false && p.imagenes && p.imagenes[0] && !fuera.has(p.codigo); });
-      cola = revolver(todos.filter(function (p) { return p.destacado; })).concat(revolver(todos.filter(function (p) { return !p.destacado; })));
-    };
+      const lista = (ronda || []).filter(function (c) { return !fuera.has(c); })
+        .map(function (c) { return porCodigo[c]; }).filter(sirve);
+      cola = mezclar ? revolver(lista) : lista;
+    }
     function siguiente() {
-      if (!cola.length) {                       // vuelta completa: empieza otra
+      if (!cola.length) {                       // vuelta completa: se renueva una parte y empieza otra
         vistos = new Set();
-        vitrina.cargar();
+        renovar();
+        armarCola(true);
       }
       const p = cola.shift();
       if (p) vistos.add(p.codigo);
@@ -1775,33 +2234,82 @@
 
   // ---------- Buscar con foto (franja encima de los productos) ----------
   // El cliente elige o toma una foto; huella.js (que se carga SOLO en ese momento) la convierte en una
-  // huella en su telefono y se compara con las huellas de los productos (columna productos.huella, SQL 12,
-  // las calcula el admin). La foto nunca sale del telefono. La franja solo aparece si el navegador puede
-  // hacerlo y si ya hay productos con huella.
+  // huella en su telefono y se compara con las huellas de los productos (las calcula el admin). La foto
+  // nunca sale del telefono.
+  // Cuidar los datos de Supabase (SQL 13): las huellas estan en una tabla cerrada y solo llegan por la
+  // funcion foto_huellas(), que tiene un tope diario. La lista (~100 KB) se guarda en el telefono con su
+  // version: si no cambio, no se vuelve a descargar ni cuenta. Si el dia llego al tope, la franja queda
+  // "en pausa" y manda al cliente al buscador escrito y a WhatsApp (el resto de la tienda sigue igual).
   const UMBRAL_IGUAL = 0.80;     // desde aqui se dice "parece ser el mismo producto" (probado: el mismo suele dar 0.80-0.95)
   const UMBRAL_MINIMO = 0.25;    // por debajo no se parece a nada de la tienda
   const MAX_FOTO = 12;
   const HUELLAS_VIGENCIA = 10 * 60 * 1000;
+  const CAJA_FOTO = 'dc-foto-v1';                                 // la misma caja de huella.js (sw.js no la borra)
+  const COPIA_HUELLAS = 'https://daviercell.local/huellas-tienda';
   const fotoBusq = {
-    modulo: null, huellas: null, cuando: 0, turno: 0, previa: null, mostrando: false,
-    puede: function () { return typeof WebAssembly === 'object' && typeof createImageBitmap === 'function' && !!(window.crypto && crypto.subtle); },
-    // ¿Hay productos con huella? (consulta minima; si el SQL 12 no se ha corrido, la base responde error y la franja no sale)
+    modulo: null, huellas: null, cuando: 0, turno: 0, previa: null, mostrando: false, pausada: false,
+    puede: function () { return typeof WebAssembly === 'object' && typeof createImageBitmap === 'function' && !!(window.crypto && crypto.subtle) && 'caches' in window; },
+    // Al abrir la tienda: ¿se muestra la franja? ¿esta en pausa hoy? (respuesta de pocas letras)
     revisar: async function () {
       const caja = $('t-foto');
       if (!caja || !fotoBusq.puede()) return;
       try {
-        const r = await pedir('productos?select=codigo&huella=not.is.null&limit=1');
-        caja.hidden = !(Array.isArray(r) && r.length);
+        const r = await llamar('foto_estado');
+        if (!r || !r.activa || !r.hay) { caja.hidden = true; return; }
+        // En pausa, pero este telefono ya tiene la lista guardada: puede seguir buscando sin gastar nada
+        fotoBusq.ponerPausa(!!r.pausada && !(await fotoBusq.leerCopia()));
+        caja.hidden = false;
       } catch (e) { caja.hidden = true; }
     },
+    leerCopia: async function () {
+      try {
+        const r = await (await caches.open(CAJA_FOTO)).match(COPIA_HUELLAS);
+        const d = r ? await r.json() : null;
+        return d && typeof d.version === 'string' && Array.isArray(d.huellas) ? d : null;
+      } catch (e) { return null; }
+    },
+    guardarCopia: async function (d) {
+      try { await (await caches.open(CAJA_FOTO)).put(COPIA_HUELLAS, new Response(JSON.stringify(d), { headers: { 'Content-Type': 'application/json' } })); } catch (e) { /* sin espacio: se pide la proxima vez */ }
+    },
+    // Devuelve { codigo: huella }. Si no se puede (pausa, apagada, sin huellas) lanza un error con .pausa
     traerHuellas: async function (H) {
       if (fotoBusq.huellas && Date.now() - fotoBusq.cuando < HUELLAS_VIGENCIA) return fotoBusq.huellas;
-      const filas = await pedir('productos?select=codigo,huella&huella=not.is.null&limit=1000');
+      const copia = await fotoBusq.leerCopia();
+      const r = await llamar('foto_huellas', { p_version: copia ? copia.version : null });
+      let filas;
+      if (r && r.estado === 'ok' && Array.isArray(r.huellas)) {
+        filas = r.huellas;
+        fotoBusq.guardarCopia({ version: String(r.version || ''), huellas: filas });
+      } else if (r && (r.estado === 'igual' || r.estado === 'pausada') && copia) {
+        filas = copia.huellas;      // al dia, o un poco vieja pero sin gastar datos
+      } else {
+        const e = new Error('foto: ' + (r && r.estado));
+        e.pausa = (r && r.estado) || 'error';
+        throw e;
+      }
       const mapa = {};
-      filas.forEach(function (f) { const v = RE_COD.test(f.codigo) ? H.decodificar(f.huella) : null; if (v) mapa[f.codigo] = v; });
+      filas.forEach(function (f) { const v = Array.isArray(f) && RE_COD.test(f[0]) ? H.decodificar(f[1]) : null; if (v) mapa[f[0]] = v; });
       fotoBusq.huellas = mapa;
       fotoBusq.cuando = Date.now();
       return mapa;
+    },
+    // Franja en pausa: sin boton de foto; lleva al buscador escrito y a WhatsApp
+    ponerPausa: function (si) {
+      fotoBusq.pausada = si;
+      const caja = $('t-foto');
+      caja.classList.toggle('en-pausa', si);
+      $('tf-titulo').textContent = si ? 'La búsqueda por foto está en pausa por hoy' : '¿Tienes una foto del producto?';
+      $('tf-sub').textContent = si
+        ? 'Escribe en el buscador lo que necesitas, o envíanos la foto por WhatsApp y te decimos si lo tenemos.'
+        : 'Súbela y te mostramos el mismo producto o los más parecidos. Tu foto se analiza en tu teléfono y no se envía a ningún lado.';
+      $('tf-accion').hidden = si;
+      $('tf-pausa').hidden = !si;
+    },
+    alBuscador: function () {
+      const b = $('t-buscar');
+      if (!b) return;
+      b.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      b.focus({ preventScroll: true });
     },
     paso: function (texto, avance) {
       $('tf-estado').hidden = false;
@@ -1833,16 +2341,17 @@
       try {
         fotoBusq.paso('Preparando el buscador por foto...');
         const H = fotoBusq.modulo || (fotoBusq.modulo = await import('/huella.js'));
+        // Primero la lista de la tienda: si hoy esta en pausa, no se descarga el modelo (~28 MB)
+        const mapa = await fotoBusq.traerHuellas(H);
+        if (!vigente()) return;
         const ya = await H.yaDescargado();
         if (!vigente()) return;
         fotoBusq.paso(ya ? 'Preparando el buscador por foto...' : 'Preparando el buscador por foto (solo la primera vez, unos ' + H.DESCARGA_MB + ' MB)...', ya ? undefined : 0);
         await H.preparar(function (p) { if (vigente() && !ya) fotoBusq.paso('Preparando el buscador por foto (solo la primera vez, unos ' + H.DESCARGA_MB + ' MB)... ' + Math.round(p * 100) + '%', p); });
         if (!vigente()) return;
         fotoBusq.paso('Mirando tu foto...');
-        const res = await Promise.all([H.huellaDe(archivo), fotoBusq.traerHuellas(H)]);
+        const v = await H.huellaDe(archivo);
         if (!vigente()) return;
-        const v = res[0];
-        const mapa = res[1];
         const todos = estado.productos.filter(function (p) { return mapa[p.codigo]; })
           .map(function (p) { return { p: p, s: H.similitud(v, mapa[p.codigo]) }; })
           .sort(function (a, b) { return b.s - a.s; });
@@ -1856,6 +2365,7 @@
         document.dispatchEvent(new CustomEvent('daviercell:foto', { detail: { resultado: estado.foto.igual ? 'igual' : (estado.foto.lista.length ? 'parecido' : 'ninguno') } }));
       } catch (e) {
         if (!vigente()) return;
+        if (e && e.pausa) { fotoBusq.sinFoto(e.pausa); return; }
         console.error('Buscar con foto:', e);
         fotoBusq.paso(/HEIC|decode|source image|InvalidState/i.test(String(e && (e.name + e.message)))
           ? 'No pudimos abrir esa foto. Prueba con otra (JPG o PNG) o tómale una captura.'
@@ -1863,9 +2373,25 @@
       }
     }
   };
+  // La base no entrego la lista (tope del dia, apagada desde el panel o sin huellas): se quita la foto
+  // y el cliente sigue con el buscador escrito, sin perderlo
+  fotoBusq.sinFoto = function (motivo) {
+    fotoBusq.quitar();
+    if (motivo === 'pausada') {
+      fotoBusq.ponerPausa(true);
+      document.dispatchEvent(new CustomEvent('daviercell:foto', { detail: { resultado: 'pausa' } }));
+    } else if (motivo === 'apagada' || motivo === 'vacia') {
+      $('t-foto').hidden = true;
+    } else {
+      fotoBusq.paso('No pudimos preparar el buscador por foto. Revisa tu conexión e intenta de nuevo.');
+      return;
+    }
+    fotoBusq.alBuscador();
+  };
   function armarFoto() {
     const input = $('tf-archivo');
     if (!input) return;
+    $('tf-escribir').addEventListener('click', fotoBusq.alBuscador);
     input.addEventListener('change', function () {
       const f = input.files && input.files[0];
       input.value = '';           // asi se puede volver a elegir la misma foto
@@ -2009,6 +2535,36 @@
     document.addEventListener('keydown', escAviso);
     requestAnimationFrame(function () { requestAnimationFrame(function () { a.classList.add('visible'); }); });
   }
+
+  // ---------- Puerta para el asistente del chat (asistente.js) ----------
+  // Usa el MISMO buscador de la tienda (errores, plurales, categorias). Carga el catalogo si aun no estaba.
+  async function listaLista() {
+    if (!estado.cargado) {
+      cargar();
+      for (let i = 0; i < 60 && !estado.cargado; i++) await new Promise(function (r) { setTimeout(r, 250); });
+    }
+    return estado.cargado;
+  }
+  window.DC_TIENDA = {
+    buscar: async function (texto, cuantos) {
+      if (!(await listaLista())) return null;
+      const antes = estado.productos.map(function (p) { return p.pts; });   // no dañar el orden que este viendo en la tienda
+      const r = buscarEn(estado.productos, texto);
+      const lista = r.tipo === 'todo' ? [] : r.lista.slice().sort(function (a, b) {
+        return (b.disponible ? 1 : 0) - (a.disponible ? 1 : 0) || b.pts - a.pts;
+      }).slice(0, cuantos || 4).map(function (p) {
+        return { codigo: p.codigo, nombre: p.nombre, precio: precioFinal(p), antes: p.precio_oferta ? p.precio : null, disponible: !!p.disponible, imagen: urlSegura((p.imagenes || [])[0]) ? p.imagenes[0] : SIN_FOTO };
+      });
+      estado.productos.forEach(function (p, i) { p.pts = antes[i]; });
+      return { tipo: r.tipo, lista: lista };
+    },
+    abrir: async function (codigo) {
+      if (typeof window.mostrarSeccion === 'function') window.mostrarSeccion('tienda');
+      if (!(await listaLista())) return;
+      const p = estado.productos.find(function (x) { return x.codigo === codigo; });
+      if (p) abrirDetalle(p);
+    }
+  };
 
   const original = window.mostrarSeccion;
   if (typeof original === 'function') {

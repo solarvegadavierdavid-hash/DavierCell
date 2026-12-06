@@ -605,8 +605,8 @@
     if (numero) {
       texto.appendChild(el('strong', '', '¡Recibimos tu solicitud ' + numero + ' con ' + fotos.length + ' fotos!'));
       texto.appendChild(document.createTextNode(pestana && !pestana.closed
-        ? ' Te abrimos WhatsApp con el aviso: solo dale enviar. Te respondemos para acordar la revisión en el taller.'
-        : ' Último paso: avísanos por WhatsApp y te respondemos para acordar la revisión en el taller.'));
+        ? ' Te abrimos WhatsApp con el aviso: solo dale enviar. Te respondemos para agendar la revisión de tu equipo.'
+        : ' Último paso: avísanos por WhatsApp y te respondemos para agendar la revisión de tu equipo.'));
       boton.hidden = true;
       form.classList.add('vd-enviado');   // ya quedo guardada: las fotos no se pueden cambiar
       $('vd-otra').hidden = false;

@@ -190,3 +190,90 @@ html[data-tema="claro"] #pqrs .pq-pasos li:not(:last-child)::after { background:
 #pqrs .pq-pill { padding: 6px 30px 6px 6px; }
 #pqrs .pq-pill .it-pill-foto { width: 48px; height: 48px; }
 @media (max-width: 699px) { #pqrs .pq-pill .it-pill-foto { width: 40px; height: 40px; } }
+
+/* Respuesta de pregunta frecuente con puntos (ej. envio por mensajeria) */
+#pqrs .faq-lista { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 8px; }
+#pqrs .faq-lista li { position: relative; padding-left: 18px; color: var(--pq-texto); font-size: .88rem; font-weight: 400; line-height: 1.6; }
+#pqrs .faq-lista li::before { content: ""; position: absolute; left: 3px; top: .62em; width: 6px; height: 6px; border-radius: 50%; background: var(--pq-azul); }
+html[data-tema="claro"] #pqrs .faq-lista li { color: #3a5580; }
+
+/* =====================================================================
+   AGENDA TU CITA (citas.js): tarjeta en la columna derecha + ventana con el formulario
+   ===================================================================== */
+.ct-ico { flex: 0 0 auto; display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: rgba(77,155,255,.14); color: #6fb0ff; }
+.ct-ico svg { width: 21px; height: 21px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ct-ico .suave { fill: currentColor; fill-opacity: .18; }
+#pqrs .pq-cita .ct-abrir { gap: 10px; }
+
+/* Ventana */
+.ct-dialogo { width: min(640px, calc(100% - 24px)); max-width: none; max-height: calc(100dvh - 24px); margin: auto; padding: 0; border: 0; background: transparent; color: inherit; overflow: visible; }
+.ct-dialogo::backdrop { background: rgba(4,8,16,.72); }
+.ct-dialogo[open] { display: block; }
+#pqrs .ct-form { max-height: calc(100dvh - 24px); overflow-y: auto; overscroll-behavior: contain; gap: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.45); }
+.ct-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+#pqrs .ct-cab h3 { margin: 0; color: #fff; font-size: 1.3rem; font-weight: 700; }
+.ct-x { flex: 0 0 auto; width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; }
+.ct-x:hover { border-color: rgba(255,255,255,.35); }
+#pqrs .ct-intro { margin: -8px 0 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.ct-campos { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 560px) { .ct-campos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#pqrs .ct-form textarea { height: 76px; }
+#pqrs .ct-form select { height: 50px; margin: 0; padding: 0 14px; border: 1px solid rgba(255,255,255,.12); border-radius: 12px; background: var(--pq-campo); color: #fff; font-size: .95rem; }
+#pqrs .ct-form select:focus { outline: none; border-color: #6fb0ff; box-shadow: 0 0 0 3px rgba(60,140,255,.25); }
+
+/* Grupos: equipo, dia y franja */
+.ct-grupo { margin: 0; padding: 0; border: 0; min-width: 0; }
+.ct-grupo legend { padding: 0; margin-bottom: 10px; color: #eef4ff; font-size: .92rem; font-weight: 700; }
+.ct-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.ct-chip { position: relative; cursor: pointer; }
+.ct-chip input, .ct-franja input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
+.ct-chip span { display: inline-flex; align-items: center; height: 40px; padding: 0 16px; border: 1px solid rgba(255,255,255,.14); border-radius: 999px; color: var(--pq-texto); font-size: .9rem; transition: border-color .2s, background .2s; }
+.ct-chip:hover span { border-color: rgba(110,170,255,.7); }
+.ct-chip input:checked + span { border: 2px solid #6fb0ff; padding: 0 15px; background: rgba(40,100,210,.3); color: #fff; font-weight: 700; }
+.ct-chip input:focus-visible + span, .ct-franja input:focus-visible + span { outline: 3px solid #7fb4ff; outline-offset: 2px; }
+
+.ct-dias { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.ct-dia { flex: 0 0 64px; display: grid; justify-items: center; gap: 1px; padding: 8px 4px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; background: transparent;
+  color: var(--pq-texto); cursor: pointer; scroll-snap-align: start; transition: border-color .2s, background .2s; }
+.ct-dia small { font-size: .72rem; text-transform: capitalize; line-height: 1.3; }
+.ct-dia strong { font-size: 1.15rem; line-height: 1.2; color: #fff; }
+.ct-dia:hover:not([disabled]) { border-color: rgba(110,170,255,.7); }
+.ct-dia[aria-checked="true"] { border: 2px solid #6fb0ff; padding: 7px 3px; background: rgba(40,100,210,.3); }
+.ct-dia[disabled] { opacity: .38; cursor: not-allowed; text-decoration: line-through; }
+.ct-dia:focus-visible { outline: 3px solid #7fb4ff; outline-offset: 2px; }
+
+.ct-franjas { display: grid; gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ct-franja { position: relative; cursor: pointer; }
+.ct-franja span { display: grid; gap: 2px; justify-items: center; padding: 10px 6px; border: 1px solid rgba(255,255,255,.14); border-radius: 12px; text-align: center; transition: border-color .2s, background .2s; }
+.ct-franja strong { color: #fff; font-size: .92rem; }
+.ct-franja small { color: var(--pq-texto); font-size: .76rem; }
+.ct-franja:hover span { border-color: rgba(110,170,255,.7); }
+.ct-franja input:checked + span { border: 2px solid #6fb0ff; padding: 9px 5px; background: rgba(40,100,210,.3); }
+.ct-franja input:disabled + span { opacity: .4; cursor: not-allowed; }
+#pqrs .ct-ayuda { margin: 8px 0 0; color: var(--muted); font-size: .8rem; }
+#pqrs .ct-error { margin: 0; padding: 10px 14px; border-radius: 10px; background: rgba(239,83,80,.12); border: 1px solid rgba(239,83,80,.45); color: #ffb4b2; font-size: .88rem; }
+#pqrs .ct-form.ct-hecho .ct-grupo, #pqrs .ct-form.ct-hecho .ct-campos, #pqrs .ct-form.ct-hecho > .pq-campo, #pqrs .ct-form.ct-hecho .pqrs-legal { opacity: .55; pointer-events: none; }
+@media (max-width: 420px) { .ct-franja small { font-size: .7rem; } }
+
+/* Tema claro */
+html[data-tema="claro"] .ct-ico { background: #e8f1ff; color: #0a6cff; }
+html[data-tema="claro"] #pqrs .ct-cab h3, html[data-tema="claro"] .ct-grupo legend, html[data-tema="claro"] .ct-dia strong, html[data-tema="claro"] .ct-franja strong { color: #0b1d3f; }
+html[data-tema="claro"] .ct-dialogo::backdrop { background: rgba(30,30,30,.45); }
+html[data-tema="claro"] .ct-x { border-color: #d8d2c7; color: #0b1d3f; }
+html[data-tema="claro"] #pqrs .ct-form select { background: #fff; border-color: #d8d2c7; color: #0b1d3f; }
+html[data-tema="claro"] .ct-chip span, html[data-tema="claro"] .ct-dia, html[data-tema="claro"] .ct-franja span { border-color: #d8d2c7; background: #fff; color: #3a5580; }
+html[data-tema="claro"] .ct-franja small { color: #3a5580; }
+html[data-tema="claro"] .ct-chip input:checked + span, html[data-tema="claro"] .ct-dia[aria-checked="true"], html[data-tema="claro"] .ct-franja input:checked + span { border-color: #0a6cff; background: #e8f1ff; color: #0b1d3f; }
+html[data-tema="claro"] #pqrs .ct-error { background: #fdeceb; color: #a12622; }
+#pqrs .faq-cita { margin-top: 12px; padding: 9px 20px; border: 1px solid #6fb0ff; border-radius: 999px; background: transparent; color: #8cc0ff; font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
+#pqrs .faq-cita:hover { background: rgba(77,155,255,.12); }
+html[data-tema="claro"] #pqrs .faq-cita { border-color: #0a6cff; color: #0a5ad6; }
+/* La ventana de citas no lleva .pqrs-form (sus botones con degradado pisarian los dias y franjas): se copian solo los campos */
+#pqrs .ct-form input:not([type="checkbox"]):not([type="radio"]), #pqrs .ct-form select, #pqrs .ct-form textarea { width: 100%; font-family: inherit; box-sizing: border-box; }
+#pqrs .ct-form input::placeholder, #pqrs .ct-form textarea::placeholder { color: var(--muted); opacity: .85; }
+#pqrs .ct-form .check-autoriza input[type="checkbox"] { flex: 0 0 auto; width: 20px; height: 20px; min-width: 20px; margin: 1px 0 0; padding: 0; accent-color: #19c8ff; box-shadow: none; cursor: pointer; }
+#pqrs .ct-form .pqrs-legal .nota-datos { font-size: .78rem; }
+#pqrs .ct-form button.ct-enviar { background: linear-gradient(90deg, var(--blue, #1a8cff), var(--cyan, #19e0ff)); color: #04122b; border: 0; font-weight: 700; cursor: pointer; }
+html[data-tema="claro"] #pqrs .ct-form button.ct-enviar { background: linear-gradient(90deg, #0a5cff, #19a8ff); color: #fff; }
+#pqrs .ct-form > * { flex-shrink: 0; }   /* con scroll interno, el flex encogia el boton y los grupos */
+#pqrs .ct-form button { font-family: inherit; }

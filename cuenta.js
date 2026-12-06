@@ -101,9 +101,10 @@
   async function alCambiarSesion(ev, ses) {
     user = ses && ses.user ? ses.user : null;
     if (ev === 'PASSWORD_RECOVERY') { abrir('newpass'); return; }
-    if (ev === 'SIGNED_OUT' || !user) { perfil = null; actualizarEnlace(); return; }
+    if (ev === 'SIGNED_OUT' || !user) { perfil = null; actualizarEnlace(); avisarSesion(); return; }
     await cargarPerfil();
     actualizarEnlace();
+    if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') avisarSesion();
     if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') {
       if (ev === 'SIGNED_IN') tocarActividad();
       if (leerPendiente()) {
@@ -111,6 +112,36 @@
         else abrir('perfil', 'Completa tus datos para terminar tu registro.');
       }
     }
+  }
+
+  // Otras partes de la pagina (opiniones de productos en tienda.js) se enteran de que el cliente entro o salio
+  function avisarSesion() {
+    document.dispatchEvent(new CustomEvent('daviercell:sesion', { detail: { conectado: !!user } }));
+  }
+
+  // Para calificar productos (tienda.js): la sesion actual SIN cargar la libreria de Supabase si el
+  // visitante nunca ha iniciado sesion en este navegador (asi no se baja nada de mas).
+  async function sesion() {
+    if (!sb && !haySesionGuardada()) return null;
+    await iniciarCliente();
+    const s = await sb.auth.getSession();
+    user = s.data && s.data.session ? s.data.session.user : null;
+    return user ? { sb: sb, user: user } : null;
+  }
+  // Abre "Inicia sesion" para algo que no es el carrito: al entrar no se exigen los datos de entrega
+  let soloEntrar = false;
+  async function entrar(nota) {
+    try {
+      await iniciarCliente();
+      soloEntrar = true;
+      abrir('login', nota || '');
+    } catch (e) { abrir('fallo'); }
+  }
+  function haySesionGuardada() {
+    try {
+      for (let i = 0; i < localStorage.length; i++) { if (/^sb-.+-auth-token$/.test(localStorage.key(i))) return true; }
+    } catch (e) { /* sin almacenamiento */ }
+    return false;
   }
 
   function tocarActividad() {
@@ -121,6 +152,7 @@
 
   // ---------- entrada desde el carrito ----------
   async function pedirRegistro(producto) {
+    soloEntrar = false;
     if (producto) guardarPendiente(producto);
     try {
       await iniciarCliente();
@@ -186,7 +218,8 @@
     document.body.appendChild(modal);
     document.addEventListener('keydown', function (e) {
       if (!modal || modal.hidden) return;
-      if (e.key === 'Escape') { e.stopPropagation(); cerrar(); return; }
+      // preventDefault: la ficha del producto (tienda.js), que queda debajo, no se cierra con la misma tecla
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); return; }
       if (e.key !== 'Tab') return;
       const foc = caja.querySelectorAll('button:not([disabled]), a[href], input:not([disabled])');
       if (!foc.length) return;
@@ -425,14 +458,17 @@
         // la sesion aparte: al volver a la app hay que ingresar con correo y contrasena.
         abrir('exito', document.documentElement.classList.contains('dc-app')
           ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a la app y toca Ingresa con tu correo y contraseña.'
-          : '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.');
+          : soloEntrar
+            ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a la tienda, abre el producto y toca Calificar este producto.'
+            : '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.');
       } else if (modo === 'login') {
         const r = await sb.auth.signInWithPassword({ email: email, password: form.elements.password.value, options: cap });
         if (r.error) { mostrarAviso(mensajeError(r.error, modo), true); return; }
         user = r.data.user;
         await cargarPerfil();
         actualizarEnlace();
-        if (listo()) { if (!cumplirPendiente()) cerrar(); } else abrir('perfil', 'Completa tus datos para continuar.');
+        // Si entro para calificar un producto, no se le piden los datos de entrega
+        if (listo()) { if (!cumplirPendiente()) cerrar(); } else if (soloEntrar && !leerPendiente()) cerrar(); else abrir('perfil', 'Completa tus datos para continuar.');
       } else if (modo === 'reset') {
         await sb.auth.resetPasswordForEmail(email, Object.assign({ redirectTo: location.origin + '/' }, cap));
         abrir('exito', 'Si ese correo tiene cuenta, te enviamos un enlace para cambiar la contraseña.');
@@ -530,6 +566,7 @@
   function alClicEnlace(modoSinSesion) {
     return async function (e) {
       e.preventDefault();
+      soloEntrar = false;
       try {
         await iniciarCliente();
         const s = await sb.auth.getSession();
@@ -548,10 +585,7 @@
     if (entrar) entrar.addEventListener('click', alClicEnlace('login'));
     actualizarEnlace();
     // Si ya hay una sesion guardada, o el cliente vuelve desde un correo de Supabase, se restaura al cargar la pagina
-    let sesionGuardada = false;
-    try {
-      for (let i = 0; i < localStorage.length; i++) { if (/^sb-.+-auth-token$/.test(localStorage.key(i))) { sesionGuardada = true; break; } }
-    } catch (e) { /* sin almacenamiento */ }
+    const sesionGuardada = haySesionGuardada();
     const vuelveDeCorreo = /(access_token|refresh_token|type=recovery|type=signup|error_description)/.test(location.hash + location.search);
     if (sesionGuardada || vuelveDeCorreo) iniciarCliente().catch(function (e) { console.error(e); });
     // Al enviar un pedido por WhatsApp se renueva la fecha de actividad (evita que la limpieza de 90 dias borre al cliente)
@@ -563,7 +597,9 @@
     listo: listo,
     pedirRegistro: pedirRegistro,
     datosPedido: function () { return listo() ? { nombre: perfil.nombre, telefono: perfil.telefono, ciudad: perfil.ciudad, direccion: perfil.direccion } : null; },
-    abrir: abrir
+    abrir: abrir,
+    sesion: sesion,
+    entrar: entrar
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);

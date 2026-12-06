@@ -23,32 +23,22 @@ async function enviarASupabase(datos) {
 }
 
 // =============================================
-// CONTENIDO
+// CONTENIDO: condiciones y faqs estan en contenido.js (se carga antes que este archivo)
 // =============================================
-
-const condiciones = {
-  'revision-presupuesto': { titulo: "Revisión y Presupuesto", texto: "En nuestro centro de reparación, te ofrecemos un servicio eficiente y confiable. Las fallas comunes, como cambios de pantalla o batería, se resuelven en un plazo de 1 a 2 días hábiles. Para problemas más complejos, como dispositivos apagados, manipulados o mojados, el tiempo de reparación varía entre 4 y 7 días. Si tu dispositivo está en buen estado y no ha sido manipulado previamente, te damos prioridad para una reparación más rápida. Todos nuestros servicios incluyen un costo que varía según el modelo, y contamos con promociones especiales." },
-  'pago-reparacion': { titulo: "Pago de Reparación", texto: "En nuestra empresa, no tienes que pagar nada por adelantado: la revisión y el diagnóstico inicial son 100% gratuitos. Solo pagas una vez que la reparación esté terminada y a tu total satisfacción.<br><br>Para tu comodidad, contamos con múltiples medios de pago:<br><br>📱 Pagos electrónicos: Nequi y Bancolombia.<br>💵 Efectivo." },
-  'equipos-abandonados': { titulo: "Equipos Abandonados", texto: "En nuestra empresa nos tomamos muy en serio el cuidado de tus dispositivos. Sin embargo, por razones de espacio en el taller y para evitar riesgos de seguridad con las baterías, manejamos los siguientes plazos de retiro:<br><br>📅 Plazo máximo: Una vez que te notifiquemos que tu equipo está listo (o el diagnóstico terminado), tendrás un plazo máximo de dos (2) meses para recogerlo.<br><br>⚠️ Proceso de abandono: Si en este tiempo el equipo no es retirado por falta de presupuesto o desinterés, se considerará en estado de abandono.<br><br>♻️ Disposición final: Pasados los dos (2) meses, el dispositivo será enviado a un centro especializado de reciclaje tecnológico y no podremos hacernos responsables por el mismo." },
-  'reparacion': { titulo: "Reparación", texto: "Nuestro proceso es transparente de principio a fin para que dejes tu equipo en las mejores manos:<br><br>1️⃣ Diagnóstico e ingreso: Evaluamos tu dispositivo y te entregamos un presupuesto claro con el tiempo estimado de entrega.<br><br>2️⃣ Garantía de confianza: Todas nuestras reparaciones cuentan con una garantía de hasta cuatro (4) meses (sujeta al estado inicial del equipo).<br><br>⚠️ Notas importantes sobre el servicio técnico<br>Al reparar tecnología existen riesgos inevitables debido a los daños previos del dispositivo. Al dejar tu equipo, aceptas las siguientes condiciones:<br><br>📱 Pantallas rotas: Si la pantalla llega fisurada o muy partida, puede deteriorarse más o dañarse por completo al intentar desmontarla. El cliente asume este riesgo técnico.<br><br>🔌 Equipos con fallas intermitentes: Si un dispositivo ingresa encendido pero con daños graves, los componentes pueden fallar definitivamente durante el proceso técnico y el equipo podría quedarse apagado. Esto es un riesgo propio del daño inicial y no responsabilidad de nuestra empresa.<br><br>🛠️ Nuestro compromiso: Haremos todo lo técnicamente posible por salvar tu equipo, pero si el daño de fábrica o del golpe es irreversible, la responsabilidad no recaerá sobre nuestro laboratorio." },
-  'garantia': { titulo: "Garantía", texto: "Para tu tranquilidad, respaldamos la calidad de nuestro trabajo técnico bajo las siguientes condiciones claras:<br><br>✅ Equipos sin manipulación previa (Garantía Completa): Si tu dispositivo no ha sido abierto ni revisado por otro servicio técnico antes de ingresar a nuestro taller, cuentas con una garantía de cuatro (4) meses.<br><br>🔄 Equipos manipulados previamente (Garantía Reducida): Si el equipo ya fue revisado, abierto o trabajado en otro taller antes de traérnoslo, la garantía será de tres (3) meses debido al riesgo de daños preexistentes.<br><br>🔧 ¿Qué cubre la garantía?: La cobertura aplica únicamente sobre la pieza o componente que fue reparado o cambiado. Por ejemplo: si cambiamos la pantalla y luego te falla la batería, esa falla externa no estará cubierta.<br><br>🚫 ¿Qué anula por completo la garantía?<br>Para mantener vigente la garantía de tu reparación, es fundamental cumplir con lo siguiente:<br><br>❌ No llevarlo a otros talleres: Si durante el periodo de garantía el equipo es abierto, revisado o manipulado por otro técnico o por ti mismo, la garantía se anulará de inmediato.<br><br>📞 Reportar directamente con nosotros: Ante cualquier fallo o novedad con la reparación, debes ponerte en contacto directamente con nuestro equipo para darte soporte." },
-  'desbloqueo': { titulo: "Desbloqueo", texto: "En nuestra empresa nos esforzamos por brindar un servicio profesional, honesto y totalmente transparente. Por esta razón, recordamos a toda nuestra clientela en Cartagena y sus alrededores nuestras políticas estrictas de seguridad:<br><br>🚫 No realizamos desbloqueos: En nuestro centro de servicios NO quitamos cuentas de iCloud, ni de iOS, ni bloqueos de operador.<br><br>⚖️ Cero manipulación ilegal: No alteramos software ni recibimos equipos que se encuentren reportados. Nuestro enfoque es 100% técnico y legal (reparación de hardware, pantallas, placas, etc.).<br><br>💰 No pedimos dinero por adelantado: Nosotros no solicitamos pagos anticipados por estos servicios a través de redes sociales o WhatsApp.<br><br>Si alguien te contacta a nombre de nuestra empresa ofreciéndote desbloqueos o pidiéndote dinero por adelantado para ello, es falso y se trata de una estafa.<br><br>Nuestra única sede y canales oficiales atienden directamente para brindarte soporte técnico real, seguro y garantizado. ¡No te dejes engañar!" },
-  'revision-calidad': { titulo: "Revisión de Calidad", texto: "Para tu total tranquilidad, ningún dispositivo sale de nuestro taller sin pasar por un control estricto. Al concluir cada reparación, realizamos un test riguroso de calidad para asegurarnos de que todo funcione a la perfección:<br><br>📱 En Celulares: Revisamos minuciosamente las cámaras, los sensores, la señal y conectividad de la tarjeta SIM, el táctil y la batería.<br><br>💻 En Computadores: Chequeamos pantallas, cámaras de video, teclados, puertos de conexión y rendimiento general del sistema.<br><br>🎥 Transparencia total en tus manos<br>Antes de entregarte el equipo, realizamos un chequeo final completo y te enviamos un video detallado mostrando el dispositivo en perfecto estado y con todas sus funciones operativas.<br><br>Así tienes la certeza y la seguridad del estado óptimo en el que recibes tu equipo, garantizando un servicio totalmente honesto y sin sorpresas." }
-};
-
-const faqs = [
-  { pregunta: "¿Las reparaciones tienen garantía?", respuesta: "Sí, ofrecemos garantía en nuestras reparaciones, la cual varía según el tipo de servicio realizado." },
-  { pregunta: "¿Cuánto tiempo tarda una reparación?", respuesta: "Dependiendo del daño, muchas reparaciones pueden hacerse el mismo día; otras más complejas pueden requerir más tiempo." },
-  { pregunta: "¿Puedo enviar mi equipo por mensajería para reparación?", respuesta: "Sí, contamos con un servicio de recepción y entrega de equipos a distancia en algunos países." },
-  { pregunta: "¿Ofrecen facturación?", respuesta: "Sí, emitimos factura o comprobante de pago según la legislación de cada país." },
-  { pregunta: "¿Qué métodos de pago aceptan?", respuesta: "Aceptamos pagos en efectivo, tarjetas de crédito/débito y Nequi." },
-  { pregunta: "¿Atienden sin cita previa?", respuesta: "Sí, aunque recomendamos agendar para evitar esperas, especialmente en reparaciones complejas." }
-];
+const condiciones = (window.DC_CONTENIDO && window.DC_CONTENIDO.condiciones) || {};
+const faqs = (window.DC_CONTENIDO && window.DC_CONTENIDO.faqs) || [];
 
 // =============================================
 // RENDER DE LISTAS
 // =============================================
 
+// Respuesta con puntos ("<br>• ...") = parrafo + lista
+function respuestaFaq(r) {
+  const [texto, ...puntos] = r.split('<br><br>• ');
+  if (!puntos.length) return '<p>' + r + '</p>';
+  const items = puntos.join('<br>• ').split('<br>• ').map(l => '<li>' + l + '</li>').join('');
+  return '<p>' + texto + '</p><ul class="faq-lista">' + items + '</ul>';
+}
 const listaFaq = document.getElementById("lista-faq");
 if (listaFaq) {
   faqs.forEach((faq, index) => {
@@ -59,7 +49,7 @@ if (listaFaq) {
           <span class="faq-mas">+</span>
         </div>
         <div class="faq-respuesta oculto" id="faq-${index}">
-          <p>${faq.respuesta}</p>
+          ${respuestaFaq(faq.respuesta)}
         </div>
       </div>
     `;
@@ -73,8 +63,8 @@ if (listaFaq) {
 // Cada seccion tiene su propia direccion (Netlify la sirve con index.htm, ver _redirects).
 // Titulo y descripcion propios: es lo que Google muestra en cada acceso directo.
 const RUTAS = {
-  inicio: { ruta: '/', titulo: 'DAVIERCELL | Reparación de Celulares y Software en Cartagena',
-    descripcion: 'Servicio técnico profesional de celulares en Cartagena. Expertos en microelectrónica, reparación de pantallas, baterías y soluciones de software.' },
+  inicio: { ruta: '/', titulo: 'DAVIERCELL | Reparación de Celulares y Tienda en Cartagena',
+    descripcion: 'Servicio técnico de celulares en Cartagena: microelectrónica, pantallas, baterías y software. Tienda en línea 24/7 de accesorios y tecnología con envíos.' },
   servicios: { ruta: '/servicios', titulo: 'Servicios de reparación de celulares en Cartagena | DAVIERCELL',
     descripcion: 'Pantallas, baterías, puertos de carga, daños por humedad, software y microsoldadura. Diagnóstico y garantía en Cartagena de Indias.' },
   tienda: { ruta: '/tienda', titulo: 'Tienda de accesorios para celular | DAVIERCELL',
@@ -88,7 +78,7 @@ const RUTAS = {
   privacidad: { ruta: '/privacidad', titulo: 'Política de privacidad y tratamiento de datos | DAVIERCELL',
     descripcion: 'Cómo DAVIERCELL recoge, usa y protege tus datos personales, conforme a la Ley 1581 de 2012.' },
   vender: { ruta: '/vender', titulo: 'Vende tu celular o accesorio en consignación | DAVIERCELL',
-    descripcion: 'Trae al taller el celular, la tablet o el accesorio que ya no usas: lo revisamos, lo publicamos en nuestra tienda y te pagamos cuando se venda. Cartagena.' },
+    descripcion: 'Trae a DAVIERCELL el celular, la tablet o el accesorio que ya no usas: lo revisamos, lo publicamos en nuestra tienda y te pagamos cuando se venda. Cartagena.' },
   app: { ruta: '/app', titulo: 'Instala la app de DAVIERCELL | Tienda en tu celular',
     descripcion: 'Instala gratis la app de DAVIERCELL en Android o iPhone: abre directo en la tienda, carga más rápido y casi no ocupa espacio.' },
   calificaciones: { ruta: '/calificaciones', canonica: '/', titulo: 'Calificaciones de clientes | DAVIERCELL',
@@ -169,6 +159,66 @@ function toggleFaq(index) {
 // CONDICIONES
 // =============================================
 
+// Iconos propios (dibujados, no emojis) para los paneles de Condiciones: el texto sigue escrito con
+// emojis en "condiciones" y aqui se cambian por un dibujo de trazo con relleno suave, en un cuadrito.
+// Tono: ok (verde) = lo que si se hace, no (rojo) = lo que no, aviso (ambar) = atencion; sin tono = azul.
+const ICONOS_COND = {
+  '⭐': ['', '<path class="suave" d="m12 3.2 2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.5l-5.2 2.8 1-5.8-4.3-4.1 5.9-.8z"/>'],
+  '🔁': ['', '<path d="M4 11a7 7 0 0 1 12.2-4.6L18 8"/><path d="M18 4v4h-4"/><path d="M20 13a7 7 0 0 1-12.2 4.6L6 16"/><path d="M6 20v-4h4"/>'],
+  '🔄': ['aviso', '<path d="M4 11a7 7 0 0 1 12.2-4.6L18 8"/><path d="M18 4v4h-4"/><path d="M20 13a7 7 0 0 1-12.2 4.6L6 16"/><path d="M6 20v-4h4"/>'],
+  '📱': ['', '<rect class="suave" x="6.5" y="2.5" width="11" height="19" rx="2.4"/><path d="M10.5 18.5h3"/>'],
+  '💻': ['', '<rect class="suave" x="4" y="5" width="16" height="10.5" rx="1.6"/><path d="M2.5 19h19"/>'],
+  '💵': ['ok', '<rect class="suave" x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/>'],
+  '📅': ['', '<rect class="suave" x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8 14h2M14 14h2M8 17h2"/>'],
+  '⚠️': ['aviso', '<path class="suave" d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2"/><circle class="relleno" cx="12" cy="16.8" r="1"/>'],
+  '💰': ['aviso', '<path class="suave" d="M10.3 4.2 2.8 17.5A2 2 0 0 0 4.5 20.5h15a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4.2"/><circle class="relleno" cx="12" cy="16.8" r="1"/>'],
+  '♻️': ['ok', '<path class="suave" d="M5 19c0-8 5-13 14-14-1 9-6 14-14 14z"/><path d="M5 19c3-4 6-7 10-9.5"/>'],
+  '🔌': ['', '<path d="M9 3v4M15 3v4"/><path class="suave" d="M6.5 7h11v3.5a5.5 5.5 0 0 1-11 0z"/><path d="M12 16v5"/>'],
+  '🛠️': ['', '<path class="suave" d="M14.7 6.3a4 4 0 0 0-5.3 5.3l-6 6a1.6 1.6 0 0 0 2.3 2.3l6-6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.4-.4-2.3z"/>'],
+  '🔧': ['', '<path class="suave" d="M14.7 6.3a4 4 0 0 0-5.3 5.3l-6 6a1.6 1.6 0 0 0 2.3 2.3l6-6a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.3-.4-.4-2.3z"/>'],
+  '✅': ['ok', '<circle class="suave" cx="12" cy="12" r="9"/><path d="m8 12.3 2.7 2.7L16 9.7"/>'],
+  '🚫': ['no', '<circle class="suave" cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>'],
+  '❌': ['no', '<circle class="suave" cx="12" cy="12" r="9"/><path d="m9 9 6 6M15 9l-6 6"/>'],
+  '📞': ['', '<path class="suave" d="M4 5.5A1.5 1.5 0 0 1 5.5 4h13A1.5 1.5 0 0 1 20 5.5v9a1.5 1.5 0 0 1-1.5 1.5H10l-4.5 4v-4h0A1.5 1.5 0 0 1 4 14.5z"/><path d="M8.5 9h7M8.5 12h4.5"/>'],
+  '🪪': ['', '<rect class="suave" x="2.5" y="5" width="19" height="14" rx="2"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.6-1.6 1.7-2.3 3-2.3s2.4.7 3 2.3M14 10h4.5M14 13.5h3"/>'],
+  '🎥': ['', '<rect class="suave" x="2.5" y="6.5" width="13" height="11" rx="2"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>']
+};
+function iconoCond(e) {
+  const d = ICONOS_COND[e];
+  if (!d) return '';
+  return '<span class="cd-ico' + (d[0] ? ' cd-ico-' + d[0] : '') + '"><svg viewBox="0 0 24 24" aria-hidden="true">' + d[1] + '</svg></span>';
+}
+// Un parrafo del texto -> HTML: icono al inicio, el titulo del punto en negrita ("Titulo: texto" o
+// primera linea sola) y las lineas que empiezan con "• " como lista.
+function parrafoCond(p) {
+  // Varias lineas seguidas que empiezan con icono (ej. medios de pago) = un punto por linea
+  const partes = p.split('<br>');
+  const conIcono = (l) => Object.keys(ICONOS_COND).some(k => l.startsWith(k));
+  if (partes.length > 1 && partes.filter(conIcono).length > 1 && partes.every(conIcono)) return partes.map(parrafoCond).join('');
+  let icono = '';
+  const num = p.match(/^([0-9])\uFE0F?\u20E3\s*/);
+  if (num) { icono = '<span class="cd-ico cd-num">' + num[1] + '</span>'; p = p.slice(num[0].length); }
+  else {
+    const clave = Object.keys(ICONOS_COND).find(k => p.startsWith(k));
+    if (clave) { icono = iconoCond(clave); p = p.slice(clave.length).replace(/^[\uFE0F\s]+/, ''); }
+  }
+  const lineas = p.split('<br>');
+  const vinetas = lineas.filter(l => l.startsWith('• ')).map(l => '<li>' + l.slice(2) + '</li>');
+  let cabeza = lineas.filter(l => !l.startsWith('• '));
+  let html;
+  if (icono && vinetas.length && cabeza.length === 1) {
+    html = '<strong>' + cabeza[0] + '</strong>';
+  } else if (icono && cabeza.length > 1) {
+    html = '<strong>' + cabeza[0] + '</strong><br>' + cabeza.slice(1).join('<br>');
+  } else {
+    html = cabeza.join('<br>');
+    const dos = html.indexOf(': ');
+    if (icono && dos > 0 && dos < 70) html = '<strong>' + html.slice(0, dos + 1) + '</strong>' + html.slice(dos + 1);
+  }
+  const lista = vinetas.length ? '<ul class="cd-lista">' + vinetas.join('') + '</ul>' : '';
+  return icono ? '<div class="cd-punto">' + icono + '<div class="cd-txt"><p>' + html + '</p>' + lista + '</div></div>' : '<p>' + html + '</p>' + lista;
+}
+
 function mostrarCondicion(id, sinMover) {
   // Lista de temas a la izquierda y detalle al lado: la lista ya no se oculta, se marca el tema activo
   const condicion = condiciones[id];
@@ -179,7 +229,7 @@ function mostrarCondicion(id, sinMover) {
     b.classList.toggle('activo', activo);
     b.setAttribute('aria-pressed', activo ? 'true' : 'false');
   });
-  const parrafos = condicion.texto.split('<br><br>').map(p => `<p>${p}</p>`).join('');
+  const parrafos = condicion.texto.split('<br><br>').map(parrafoCond).join('');
   detalle.innerHTML = `
     <div class="condicion-detalle">
       <h3>${condicion.titulo}</h3>

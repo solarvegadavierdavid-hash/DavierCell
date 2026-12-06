@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="fonts/fuentes.css">
   <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
   <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="asistente.css">
 </head>
 <body>
   <header class="ad-top">
@@ -17,7 +18,10 @@
       <button type="button" class="ad-tab activo" data-tab="productos"><i class="fas fa-box" aria-hidden="true"></i> Productos</button>
       <button type="button" class="ad-tab" data-tab="categorias"><i class="fas fa-sitemap" aria-hidden="true"></i> Categorías</button>
       <button type="button" class="ad-tab" data-tab="resenas"><i class="fas fa-star" aria-hidden="true"></i> Reseñas <b id="ad-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="opiniones"><i class="fas fa-comments" aria-hidden="true"></i> Opiniones tienda <b id="op-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="ventas"><i class="fas fa-handshake" aria-hidden="true"></i> Ventas <b id="sv-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="citas"><i class="fas fa-calendar-check" aria-hidden="true"></i> Citas <b id="ci-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="asistente"><i class="fas fa-comment-dots" aria-hidden="true"></i> Asistente <b id="as-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="videos"><i class="fas fa-film" aria-hidden="true"></i> Videos</button>
     </nav>
     <div class="ad-usuario">
@@ -83,15 +87,26 @@
           <button type="button" id="p-nuevo" class="ad-btn"><i class="fas fa-plus" aria-hidden="true"></i> Nuevo producto</button>
           <button type="button" id="p-exportar" class="ad-btn sec"><i class="fas fa-file-export" aria-hidden="true"></i> Exportar CSV</button>
         </div>
-        <!-- Busqueda por foto: huellas de las fotos de los productos (admin.js > huellas; SQL 12) -->
-        <div id="p-foto" class="ad-foto" hidden>
-          <i class="fas fa-camera" aria-hidden="true"></i>
-          <div class="ad-foto-txt">
-            <strong>B&uacute;squeda por foto</strong>
-            <span id="p-foto-estado" role="status" aria-live="polite"></span>
-            <div class="ad-foto-barra" id="p-foto-barra" hidden><span id="p-foto-avance"></span></div>
+        <!-- Busqueda por foto: huellas de las fotos de los productos y tope diario (admin.js > huellas; SQL 13).
+             Clase propia .ad-huellas: .ad-foto ya es la miniatura de las fotos del editor -->
+        <div id="p-foto" class="ad-huellas" hidden>
+          <div class="ad-huellas-fila">
+            <i class="fas fa-camera" aria-hidden="true"></i>
+            <div class="ad-huellas-txt">
+              <strong>B&uacute;squeda por foto</strong>
+              <span id="p-foto-estado" role="status" aria-live="polite"></span>
+              <div class="ad-huellas-barra" id="p-foto-barra" hidden><span id="p-foto-avance"></span></div>
+            </div>
+            <button type="button" id="p-foto-calc" class="ad-btn" hidden><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> <span id="p-foto-calc-txt">Calcular huellas</span></button>
           </div>
-          <button type="button" id="p-foto-calc" class="ad-btn" hidden><i class="fas fa-wand-magic-sparkles" aria-hidden="true"></i> <span id="p-foto-calc-txt">Calcular huellas</span></button>
+          <div class="ad-huellas-uso" id="p-foto-control" hidden>
+            <span id="p-foto-uso"></span>
+            <div class="ad-huellas-ajustes">
+              <label class="ad-huellas-chk"><input type="checkbox" id="p-foto-activa"> Mostrar en la tienda</label>
+              <label class="ad-huellas-tope">Tope por d&iacute;a <input type="number" id="p-foto-tope" min="0" max="5000" step="10" inputmode="numeric"></label>
+              <button type="button" id="p-foto-guardar" class="ad-btn sec">Guardar</button>
+            </div>
+          </div>
         </div>
         <p id="p-resumen" class="ad-resumen"></p>
         <div id="p-lista" class="ad-lista"></div>
@@ -123,6 +138,19 @@
         <div id="r-lista" class="ad-resenas"></div>
       </div>
 
+      <!-- OPINIONES DE PRODUCTOS DE LA TIENDA (SQL 14). Distintas de las resenas del taller. -->
+      <div id="t-opiniones" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Lo que los clientes con cuenta opinan de los productos. Nada sale en la tienda hasta que lo apruebes. Si el cliente edita su opinión, vuelve aquí para revisarla. Tú no puedes cambiar lo que escribió: solo publicarla, ocultarla o borrarla.</p>
+          <select id="op-filtro" aria-label="Filtrar opiniones">
+            <option value="pendientes">Pendientes de aprobar</option>
+            <option value="aprobadas">Publicadas</option>
+            <option value="todas">Todas</option>
+          </select>
+        </div>
+        <div id="op-lista" class="ad-resenas"></div>
+      </div>
+
       <!-- SOLICITUDES DE VENTA (Vende con nosotros) -->
       <div id="t-ventas" class="ad-tabpanel" hidden>
         <div class="ad-barra">
@@ -136,6 +164,45 @@
           <button type="button" id="sv-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
         </div>
         <div id="sv-lista" class="sv-lista"></div>
+      </div>
+
+      <!-- CITAS DEL TALLER ("Agenda tu cita" en /pqrs, SQL 15) -->
+      <div id="t-citas" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Las citas que piden los clientes en PQRS. Confírmalas por WhatsApp. Cuando marques <strong>Entregado</strong>, <strong>No asistió</strong> o <strong>Cancelada</strong>, la cita sale de las activas y pasa al historial. El historial se borra solo a los 3 meses (así lo dice el aviso de datos que acepta el cliente).</p>
+          <select id="ci-filtro" aria-label="Filtrar citas">
+            <option value="activas">Activas</option>
+            <option value="hoy">Hoy</option>
+            <option value="historial">Historial</option>
+          </select>
+          <div class="ad-buscar"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="ci-buscar" placeholder="Buscar por nombre, celular o número (C-0012)" maxlength="40" aria-label="Buscar citas"></div>
+          <button type="button" id="ci-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <p id="ci-resumen" class="ad-resumen"></p>
+        <div id="ci-lista" class="ci-lista"></div>
+      </div>
+
+      <!-- ASISTENTE DE LA PAGINA (chat; SQL 16) -->
+      <div id="t-asistente" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">El chat de la página (el robotcito abajo a la derecha) contesta con <strong>Lo que sabe el asistente</strong> y, si ahí no está, con el texto de toda la página. Cuando no sabe algo, el cliente te deja la pregunta aquí: escribe la respuesta y le aparece en su chat. Si dejó celular, también puedes responderle por WhatsApp. Las preguntas se borran solas a los 3 meses. En <strong>Probar el chat</strong> le escribes como si fueras un cliente y le enseñas lo que no sepa.</p>
+          <select id="as-vista" aria-label="Qué ver">
+            <option value="pendientes">Preguntas sin responder</option>
+            <option value="probar">Probar el chat (como cliente)</option>
+            <option value="respondidas">Respondidas y cerradas</option>
+            <option value="saber">Lo que sabe el asistente</option>
+          </select>
+          <div class="ad-buscar"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="as-buscar" placeholder="Buscar por palabra, nombre o número (A-0012)" maxlength="40" aria-label="Buscar en el asistente"></div>
+          <button type="button" id="as-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+          <button type="button" id="as-nueva" class="ad-btn" hidden><i class="fas fa-plus" aria-hidden="true"></i> Agregar respuesta nueva</button>
+        </div>
+        <!-- Chat de prueba: el mismo de la pagina (asistente.js en modo prueba); no guarda ni envia nada -->
+        <div id="as-probar" class="as-probar" hidden>
+          <div id="as-chat" class="as-probar-chat"></div>
+          <div id="as-lado" class="as-probar-lado" aria-live="polite"></div>
+        </div>
+        <p id="as-resumen" class="ad-resumen"></p>
+        <div id="as-lista" class="sv-lista"></div>
       </div>
 
       <!-- VIDEOS DE LA TIENDA ("Productos en video", al inicio de la tienda) -->
@@ -224,6 +291,9 @@
   <script src="supabase-config.js"></script>
   <script src="config.js"></script>
   <script src="vendor/supabase/supabase.js"></script>
+  <script src="asistente-motor.js"></script>
+  <script src="contenido.js"></script>
+  <script src="asistente.js" data-modo="prueba"></script>
   <script src="admin.js"></script>
 </body>
 </html>

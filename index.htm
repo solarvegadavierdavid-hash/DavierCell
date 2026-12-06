@@ -4,17 +4,17 @@
   <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>DAVIERCELL | Reparación de Celulares y Software en Cartagena</title>
-  <meta name="description" content="Servicio técnico profesional de celulares en Cartagena. Expertos en microelectrónica, reparación de pantallas, baterías y soluciones de software.">
+  <title>DAVIERCELL | Reparación de Celulares y Tienda en Cartagena</title>
+  <meta name="description" content="Servicio técnico de celulares en Cartagena: microelectrónica, pantallas, baterías y software. Tienda en línea 24/7 de accesorios y tecnología con envíos.">
   <meta name="keywords" content="reparacion de celulares cartagena, servicio tecnico celulares, daviercell, arreglar pantalla, servicio tecnico de software, cartagena">
   <meta name="google-site-verification" content="rbn782NRVuhDGCR73SELagaFGEyfCMA60TeW3m0no14" />
   <meta name="robots" content="index, follow">
   <meta name="author" content="Davier David Solar Vega">
   <meta name="geo.region" content="CO-BOL">
   <meta name="geo.placename" content="Cartagena de Indias">
-  <meta property="og:title" content="DAVIERCELL | Reparación de Celulares en Cartagena">
+  <meta property="og:title" content="DAVIERCELL | Reparación de Celulares y Tienda en Cartagena">
  
-  <meta property="og:description" content="Servicio técnico especializado en reparación de celulares, microelectrónica y software en Cartagena de Indias.">
+  <meta property="og:description" content="Servicio técnico de celulares en Cartagena: microelectrónica, pantallas, baterías y software. Tienda en línea 24/7 de accesorios y tecnología con envíos.">
   <meta property="og:url" content="https://daviercell.com/">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="es_CO">
@@ -25,8 +25,8 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="DAVIERCELL: reparación de celulares y software en Cartagena">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="DAVIERCELL | Reparación de Celulares en Cartagena">
-  <meta name="twitter:description" content="Servicio técnico especializado en reparación de celulares, microelectrónica y software en Cartagena de Indias.">
+  <meta name="twitter:title" content="DAVIERCELL | Reparación de Celulares y Tienda en Cartagena">
+  <meta name="twitter:description" content="Servicio técnico de celulares en Cartagena: microelectrónica, pantallas, baterías y software. Tienda en línea 24/7 de accesorios y tecnología con envíos.">
   <meta name="twitter:image" content="https://daviercell.com/img/og-daviercell.jpg">
   <meta name="theme-color" content="#050d1f">
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"DAVIERCELL","alternateName":"Daviercell","url":"https://daviercell.com/"},{"@type":"MobilePhoneRepairShop","name":"DAVIERCELL","url":"https://daviercell.com/","image":"https://daviercell.com/img/og-daviercell.jpg","telephone":"+57 320 597 2997","email":"solarvegadavierdavid@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Cra. 60 #3-18, 20 de Julio","addressLocality":"Cartagena de Indias","addressRegion":"Bolívar","addressCountry":"CO"},"sameAs":["https://www.facebook.com/profile.php?id=61589917534078","https://www.instagram.com/daviercell/","https://www.youtube.com/channel/UCeSBLBEZMYw1h6n8QNp6Reg"]}]}</script>
@@ -56,6 +56,7 @@
   <link rel="stylesheet" href="/pqrs.css">
   <link rel="stylesheet" href="/vender.css">
   <link rel="stylesheet" href="/privacidad.css">
+  <link rel="stylesheet" href="/asistente.css">
   <link rel="stylesheet" href="/vendor/fontawesome/css/iconos.min.css">
   <script src="/tema.js"></script>
 </head>
@@ -105,7 +106,7 @@
       <div class="hero-stats">
         <div class="hero-stat"><i class="fas fa-calendar-days" aria-hidden="true"></i><span>5+ años de experiencia</span></div>
         <div class="hero-stat"><i class="fas fa-location-dot" aria-hidden="true"></i><span>Atención en Cartagena de Indias</span></div>
-        <div class="hero-stat"><i class="fas fa-users" aria-hidden="true"></i><span>+3.000 clientes satisfechos</span></div>
+        <a class="hero-stat" href="/condiciones" data-seccion="condiciones"><i class="fas fa-shield-halved" aria-hidden="true"></i><span>Garantía de hasta 4 meses</span></a>
       </div>
       <ul class="marcas-fila" aria-label="Marcas que reparamos">
         <li class="m-samsung">SAMSUNG</li>
@@ -390,17 +391,22 @@
         <div class="t-segura"><i class="fas fa-shield-halved"></i><span><strong>Compra segura</strong>Confirmas todo por WhatsApp antes de pagar</span></div>
       </aside>
       <div class="t-principal">
-        <!-- Buscar con foto (tienda.js > armarFoto, huella.js). Sale solo cuando hay productos con huella (SQL 12 + admin) -->
+        <!-- Buscar con foto (tienda.js > fotoBusq, huella.js). Sale solo cuando hay productos con huella (SQL 13 + admin).
+             Si el dia llega al tope (SQL 13), queda "en pausa": sin boton de foto, lleva al buscador escrito y a WhatsApp -->
         <div class="tf-franja" id="t-foto" role="region" aria-labelledby="tf-titulo" hidden>
           <div class="tf-fila">
             <span class="tf-ico" aria-hidden="true"><i class="fas fa-camera"></i></span>
             <div class="tf-txt">
               <strong id="tf-titulo">&iquest;Tienes una foto del producto?</strong>
-              <span>S&uacute;bela y te mostramos el mismo producto o los m&aacute;s parecidos. Tu foto se analiza en tu tel&eacute;fono y no se env&iacute;a a ning&uacute;n lado.</span>
+              <span id="tf-sub">S&uacute;bela y te mostramos el mismo producto o los m&aacute;s parecidos. Tu foto se analiza en tu tel&eacute;fono y no se env&iacute;a a ning&uacute;n lado.</span>
             </div>
-            <div class="tf-accion">
+            <div class="tf-accion" id="tf-accion">
               <input type="file" id="tf-archivo" class="tf-input" accept="image/*">
               <label class="tf-boton" for="tf-archivo"><i class="fas fa-camera" aria-hidden="true"></i> Buscar con foto</label>
+            </div>
+            <div class="tf-pausa" id="tf-pausa" hidden>
+              <button type="button" class="tf-boton" id="tf-escribir"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Buscar escribiendo</button>
+              <a class="tf-wa" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20tengo%20la%20foto%20de%20un%20producto%20que%20estoy%20buscando.%20Se%20la%20env%C3%ADo%20por%20aqu%C3%AD." target="_blank" rel="noopener"><i class="fab fa-whatsapp" aria-hidden="true"></i> Enviar la foto por WhatsApp</a>
             </div>
           </div>
           <div class="tf-estado" id="tf-estado" hidden>
@@ -436,7 +442,7 @@
         </nav>
         <div class="ml-vende">
           <span class="ml-vende-ico"><img src="/img/vd-v-pago.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
-          <div class="ml-vende-txt"><strong>¿Tienes un equipo que ya no usas?</strong><span>Tráelo al taller y lo vendemos por ti en esta tienda.</span></div>
+          <div class="ml-vende-txt"><strong>¿Tienes un equipo que ya no usas?</strong><span>Tráelo a DAVIERCELL y lo vendemos por ti en esta tienda.</span></div>
           <a class="ml-vende-btn" href="/vender" data-seccion="vender">Vende con nosotros <i class="fas fa-arrow-right" aria-hidden="true"></i></a>
         </div>
       </div>
@@ -446,13 +452,14 @@
 
 <!-- VENDE CON NOSOTROS (consignacion: el cliente trae el producto, se revisa en el taller y se vende en la tienda) -->
 <section id="vender" class="oculto">
+  <div class="vd-barra"><a class="vd-volver" href="/tienda" data-seccion="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver a la tienda</a></div>
   <div class="pq-cabecera">
     <span class="tc-pill vd-pill"><span class="it-pill-foto"><img src="/img/pq-repuestos.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Vende con nosotros</span>
     <h2>Vende tu equipo <span>sin complicarte</span></h2>
-    <p>¿Tienes un celular, una tablet o un accesorio que ya no usas? Tráelo al taller: lo revisamos, lo publicamos en nuestra tienda y te pagamos cuando se venda. Tú no atiendes compradores ni haces envíos.</p>
+    <p>¿Tienes un celular, una tablet o un accesorio que ya no usas? Tráelo a DAVIERCELL: nuestro equipo técnico lo revisa, lo publicamos en nuestra tienda y te pagamos cuando se venda. Tú no atiendes compradores ni haces envíos.</p>
     <ul class="vd-ventajas">
       <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-tienda.webp" width="96" height="96" alt="" decoding="async"></span>Lo publicamos por ti</li>
-      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-taller.webp" width="96" height="96" alt="" decoding="async"></span>Venta segura desde el taller</li>
+      <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-taller.webp" width="96" height="96" alt="" decoding="async"></span>Venta segura y respaldada</li>
       <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-pago.webp" width="96" height="96" alt="" decoding="async"></span>Te pagamos al venderse</li>
     </ul>
   </div>
@@ -557,7 +564,7 @@
         <h3 class="pq-caja-titulo">¿Cómo funciona?</h3>
         <ol class="pq-pasos">
           <li><strong>Envías tu solicitud</strong><span>Con los datos y las fotos del producto; nos avisas por WhatsApp.</span></li>
-          <li><strong>Lo revisamos en el taller</strong><span>Probamos que funcione, verificamos el IMEI y acordamos contigo el precio y nuestra comisión. Firmas un acuerdo de consignación con tu cédula.</span></li>
+          <li><strong>Lo revisamos en DAVIERCELL</strong><span>Probamos que funcione, verificamos el IMEI y acordamos contigo el precio y nuestra comisión. Firmas un acuerdo de consignación con tu cédula.</span></li>
           <li><strong>Lo publicamos en la tienda</strong><span>Con fotos y descripción. Nosotros atendemos a los compradores.</span></li>
           <li><strong>Se vende y te pagamos</strong><span>Recibes el precio acordado menos la comisión de DAVIERCELL.</span></li>
         </ol>
@@ -745,7 +752,7 @@
         <h2>Todo lo que necesitas <span class="cond-saber">saber</span></h2>
         <p>Antes de dejarnos tu equipo, aquí tienes claro cómo trabajamos: tiempos, pagos, garantía y lo que no hacemos. Sin letra pequeña.</p>
         <ul class="cd-claves">
-          <li><strong>Diagnóstico gratis</strong><span>Pagas solo al terminar</span></li>
+          <li><strong>Revisión gratis</strong><span>si eres cliente nuevo</span></li>
           <li><strong>Hasta 4 meses</strong><span>de garantía</span></li>
           <li><strong>2 meses</strong><span>para retirar tu equipo</span></li>
           <li><strong>Ley 1480 de 2011</strong><span>Estatuto del Consumidor</span></li>
@@ -770,7 +777,7 @@
       <button type="button" class="cond-item" aria-pressed="false" data-condicion="pago-reparacion"><b class="cond-icono cond-foto"><img src="/img/cd-tema-pago.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Pago de reparación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
       <button type="button" class="cond-item" aria-pressed="false" data-condicion="garantia"><b class="cond-icono cond-foto"><img src="/img/cd-tema-garantia.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Garantía</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
       <button type="button" class="cond-item" aria-pressed="false" data-condicion="equipos-abandonados"><b class="cond-icono cond-foto"><img src="/img/cd-tema-abandonados.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Equipos abandonados</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
-      <button type="button" class="cond-item" aria-pressed="false" data-condicion="desbloqueo"><b class="cond-icono cond-foto"><img src="/img/cd-tema-desbloqueo.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Desbloqueo</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="desbloqueo"><b class="cond-icono cond-foto"><img src="/img/cd-tema-desbloqueo.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Software y desbloqueos</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
       <button type="button" class="cond-item" aria-pressed="false" data-condicion="revision-calidad"><b class="cond-icono cond-foto"><img src="/img/cd-tema-calidad.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></b><strong class="cond-nombre">Revisión de calidad</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
         </div>
         <div id="detalle-condicion" class="cd-detalle" aria-live="polite"></div>
@@ -809,7 +816,7 @@
           <p>Nuestros trabajos de reparación de hardware cuentan con un respaldo limitado bajo los siguientes plazos y condiciones:</p>
           <ul>
             <li><strong>Equipos sin intervención previa (4 meses):</strong> Si el dispositivo llega con sus sellos de fábrica y nunca ha sido abierto en otro taller, otorgamos 4 meses de garantía.</li>
-            <li><strong>Equipos previamente manipulados (3 meses):</strong> Si el equipo ya fue destapado, revisado o trabajado por terceros antes de ingresar a nuestra sede, la garantía se reduce a 3 meses por los riesgos técnicos que esto implica.</li>
+            <li><strong>Equipos previamente manipulados (1 mes):</strong> Si el equipo ya fue destapado, revisado o trabajado por terceros antes de ingresar a nuestra sede, la garantía se reduce a 1 mes por los riesgos técnicos que esto implica.</li>
             <li><strong>Alcance de la cobertura:</strong> La garantía cubre única y exclusivamente el componente o la parte específica que fue reparada o reemplazada, no fallas nuevas en otras áreas del equipo.</li>
             <li><strong>Pérdida de garantía:</strong> Se anulará de inmediato si el equipo presenta rastros de golpes, humedad, variaciones de voltaje, si se rompen nuestros sellos de seguridad o si es destapado por el cliente u otro servicio técnico.</li>
           </ul>
@@ -978,8 +985,15 @@
           <li><i class="fas fa-location-dot" aria-hidden="true"></i><span translate="no">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bolívar</span></li>
           <li><i class="fas fa-phone" aria-hidden="true"></i><a href="tel:+573205972997">+57 320 597 2997</a></li>
           <li><i class="far fa-envelope" aria-hidden="true"></i><a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></li>
-          <li><i class="far fa-clock" aria-hidden="true"></i><span>Lunes a viernes y domingos, 9:00 a.m. - 7:00 p.m. (sábados descanso)</span></li>
+          <li><i class="far fa-clock" aria-hidden="true"></i><span>Taller: lunes a viernes y domingos, 9:00 a.m. - 7:00 p.m. (sábados y festivos descanso)</span></li>
+          <li><i class="fas fa-bag-shopping" aria-hidden="true"></i><span>Tienda en línea: abierta 24/7</span></li>
         </ul>
+      </div>
+      <!-- Agenda tu cita (citas.js; se guarda con agendar_cita, SQL 15) -->
+      <div class="pq-caja pq-cita" id="agendar">
+        <h3 class="pq-caja-titulo"><span class="ct-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><rect class="suave" x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M8.5 14.5l2.2 2.2 4.6-4.6"/></svg></span>Agenda tu cita</h3>
+        <p>Escoge el día y la franja que te sirven y te atendemos sin esperas. Te confirmamos por WhatsApp.</p>
+        <button type="button" class="tc-boton pq-boton ct-abrir" data-accion="agendar-cita"><span>Agendar cita</span></button>
       </div>
     </aside>
   </div>
@@ -990,6 +1004,72 @@
     <p class="pq-faq-intro">Antes de escribirnos, revisa si tu duda ya tiene respuesta.</p>
     <div id="lista-faq" class="pq-faq-lista"></div>
   </div>
+
+  <dialog class="ct-dialogo" id="ct-dialogo" aria-labelledby="ct-titulo">
+    <form id="ct-form" class="pq-form ct-form" novalidate>
+      <div class="ct-cab">
+        <h3 id="ct-titulo">Agenda tu cita</h3>
+        <button type="button" class="ct-x" id="ct-cerrar" aria-label="Cerrar">×</button>
+      </div>
+      <p class="ct-intro">Taller: lunes a viernes y domingos, 9:00 a.&nbsp;m. a 7:00 p.&nbsp;m. Los sábados y festivos descansamos.</p>
+
+      <div class="ct-campos">
+        <label class="pq-campo"><span>Nombre</span><input type="text" name="ct_nombre" autocomplete="name" minlength="2" maxlength="60" required></label>
+        <label class="pq-campo"><span>Celular (WhatsApp)</span><input type="tel" name="ct_celular" autocomplete="tel" inputmode="numeric" maxlength="16" placeholder="300 123 4567" required></label>
+      </div>
+
+      <fieldset class="ct-grupo">
+        <legend>Tu equipo</legend>
+        <div class="ct-chips">
+          <label class="ct-chip"><input type="radio" name="ct_equipo" value="Android" required><span>Android</span></label>
+          <label class="ct-chip"><input type="radio" name="ct_equipo" value="iPhone"><span>iPhone</span></label>
+          <label class="ct-chip"><input type="radio" name="ct_equipo" value="Tablet"><span>Tablet</span></label>
+          <label class="ct-chip"><input type="radio" name="ct_equipo" value="Computador"><span>Computador</span></label>
+          <label class="ct-chip"><input type="radio" name="ct_equipo" value="Otro"><span>Otro</span></label>
+        </div>
+      </fieldset>
+
+      <div class="ct-campos">
+        <label class="pq-campo"><span>Modelo <small>(opcional)</small></span><input type="text" name="ct_modelo" maxlength="60" placeholder="Ej.: Redmi Note 12"></label>
+        <label class="pq-campo"><span>¿Qué necesitas?</span>
+          <select name="ct_servicio" required>
+            <option value="">Elige una opción</option>
+            <option>Pantalla</option>
+            <option>Batería</option>
+            <option>Carga</option>
+            <option>Software</option>
+            <option>Mojado</option>
+            <option>Revisión general</option>
+            <option>Otro</option>
+          </select>
+        </label>
+      </div>
+      <label class="pq-campo"><span>Cuéntanos qué le pasa <small>(opcional)</small></span><textarea name="ct_detalle" rows="2" maxlength="300"></textarea></label>
+
+      <fieldset class="ct-grupo">
+        <legend>Día</legend>
+        <div class="ct-dias" id="ct-dias" role="radiogroup" aria-label="Día de la cita"></div>
+      </fieldset>
+      <fieldset class="ct-grupo">
+        <legend>Franja</legend>
+        <div class="ct-franjas" id="ct-franjas"></div>
+        <p class="ct-ayuda">La hora exacta te la confirmamos por WhatsApp.</p>
+      </fieldset>
+
+      <div class="pqrs-legal">
+        <p class="nota-datos">Usamos tu nombre y celular solo para agendar y atender tu cita. La guardamos hasta 3 meses después de atenderte y luego se borra sola. Responsable: Davier David Solar Vega (DAVIERCELL). Puedes conocer, corregir o pedir que borremos tus datos escribiendo a solarvegadavierdavid@gmail.com (<a href="/privacidad" data-seccion="privacidad">privacidad&nbsp;›</a>).</p>
+        <label class="check-autoriza"><input type="checkbox" name="ct_autoriza" required><span>Autorizo el tratamiento de mis datos personales para agendar mi cita.</span></label>
+      </div>
+
+      <p class="ct-error" id="ct-error" role="alert" hidden></p>
+      <button type="submit" class="pq-enviar ct-enviar" id="ct-enviar">Agendar cita</button>
+
+      <div class="pq-exito ct-exito" id="ct-exito" hidden>
+        <p><i class="fas fa-circle-check" aria-hidden="true"></i><span id="ct-exito-txt"></span></p>
+        <a class="tc-boton pq-boton" id="ct-exito-wa" href="https://wa.me/573205972997" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i><span>Avisar por WhatsApp</span></a>
+      </div>
+    </form>
+  </dialog>
 </section>
 
 
@@ -1003,20 +1083,20 @@
         <p>La presente Política de Privacidad establece las condiciones bajo las cuales Daviercell recopila, almacena, utiliza y protege la información personal suministrada a través de este sitio web, sus formularios y demás canales de atención. El tratamiento se realiza de conformidad con la Ley 1581 de 2012, sus normas reglamentarias y las disposiciones colombianas aplicables.</p>
         <p class="pv-esencial-tit">Lo esencial</p>
         <ul class="pv-esencial">
-          <li><i class="fas fa-handshake" aria-hidden="true"></i><span>No venderemos, cederemos ni distribuiremos su información personal sin su consentimiento, salvo orden judicial o de autoridad competente.</span></li>
-          <li><i class="fas fa-cookie-bite" aria-hidden="true"></i><span>No usamos cookies publicitarias ni de seguimiento entre sitios.</span></li>
-          <li><i class="fas fa-filter" aria-hidden="true"></i><span>No solicitamos información personal que no sea necesaria para las finalidades aquí descritas.</span></li>
+          <li><span class="pv-ic"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="suave" d="M3.8 12.4V5.2c0-.8.6-1.4 1.4-1.4h7.2l7.8 7.8-8.6 8.6z"/><circle cx="8.3" cy="8.3" r="1.4"/><path d="M3 21 21 3"/></svg></span><span>No venderemos, cederemos ni distribuiremos su información personal sin su consentimiento, salvo orden judicial o de autoridad competente.</span></li>
+          <li><span class="pv-ic"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="suave" d="M20.6 12.6a8.6 8.6 0 1 1-9.2-9.2 3 3 0 0 0 3.4 3.4 3 3 0 0 0 3.6 3.6 2.6 2.6 0 0 0 2.2 2.2z"/><circle class="relleno" cx="8.6" cy="10" r="1.1"/><circle class="relleno" cx="10.8" cy="15.6" r="1.1"/><circle class="relleno" cx="15.6" cy="15" r="1.1"/></svg></span><span>No usamos cookies publicitarias ni de seguimiento entre sitios.</span></li>
+          <li><span class="pv-ic"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="suave" d="M4 5h16l-6.2 7.6V18l-3.6 1.8v-7.2z"/></svg></span><span>No solicitamos información personal que no sea necesaria para las finalidades aquí descritas.</span></li>
         </ul>
       </div>
       <aside class="pv-ficha" aria-label="Datos de la política">
-        <p class="pv-ficha-tit"><i class="fas fa-file-shield" aria-hidden="true"></i>Ficha de la política</p>
+        <p class="pv-ficha-tit"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v2.6"/><path d="M14 3v5h5"/><path d="M8.5 12.5h4M8.5 16h2.5"/><path class="suave" d="m17.5 13-3.3 1.3v2.5c0 2 1.4 3.3 3.3 4.1 1.9-.8 3.3-2.1 3.3-4.1v-2.5z"/></svg>Ficha de la política</p>
         <dl>
           <div><dt>Responsable del tratamiento</dt><dd><strong>Davier David Solar Vega</strong> (nombre comercial Daviercell)</dd></div>
           <div><dt>Solicitudes de privacidad</dt><dd><a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></dd></div>
           <div><dt>Última actualización</dt><dd>9 de noviembre de 2026</dd></div>
           <div><dt>Marco legal</dt><dd>Ley 1581 de 2012 (Colombia)</dd></div>
         </dl>
-        <a class="pv-boton" href="mailto:solarvegadavierdavid@gmail.com?subject=Solicitud%20de%20privacidad"><i class="fas fa-envelope" aria-hidden="true"></i>Escribir sobre mis datos</a>
+        <a class="pv-boton" href="mailto:solarvegadavierdavid@gmail.com?subject=Solicitud%20de%20privacidad"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="2.2"/><path d="m3.8 7.2 8.2 6 8.2-6"/></svg>Escribir sobre mis datos</a>
       </aside>
     </div>
 
@@ -1147,7 +1227,7 @@
         </article>
 
         <div class="pv-pie">
-          <div class="pv-aviso"><i class="fas fa-shield-halved"></i><span>Puede retirar su autorización para comunicaciones comerciales en cualquier momento.</span></div>
+          <div class="pv-aviso"><span class="pv-aviso-ico"><svg class="pv-svg" viewBox="0 0 24 24" aria-hidden="true"><path class="suave" d="M12 2.6 4.6 5.4v6c0 4.9 3.2 8.4 7.4 10 4.2-1.6 7.4-5.1 7.4-10v-6z"/><circle cx="12" cy="9.4" r="2.3"/><path d="M8.5 16.1c.8-1.9 2-2.9 3.5-2.9s2.7 1 3.5 2.9"/></svg></span><span>Puede retirar su autorización para comunicaciones comerciales en cualquier momento.</span></div>
           <div class="pv-marca"><strong>DAVIERCELL</strong><span>Tu informaci&oacute;n, <em>nuestra prioridad</em></span></div>
         </div>
       </div>
@@ -1185,7 +1265,8 @@
       <p><i class="fas fa-map-marker-alt"></i> <a translate="no" href="https://www.google.com/maps/place/DAVIERCELL/@10.3730437,-75.5001781,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef625ff89223067:0xc71d326e6ec5488f!8m2!3d10.3730384!4d-75.4976032!16s%2Fg%2F11njp815mk" target="_blank" rel="noopener">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bol&#237;var</a></p>
       <p><i class="fas fa-phone-alt"></i> <a href="tel:+573205972997">+57 320 597 2997</a></p>
       <p><i class="far fa-envelope"></i> <a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></p>
-      <p><i class="far fa-clock"></i> Atención de lunes a viernes y domingos<br>(sábados descanso)<br>9:00 a.m. - 7:00 p.m.</p>
+      <p><i class="far fa-clock" aria-hidden="true"></i> <span><strong>Taller (reparaciones):</strong> lunes a viernes y domingos<br>9:00 a.m. - 7:00 p.m. (sábados y festivos descanso)</span></p>
+      <p><i class="fas fa-bag-shopping" aria-hidden="true"></i> <span><strong>Tienda en línea:</strong> abierta 24/7<br>Haz tu pedido cuando quieras</span></p>
     </div>
   </div>
   <div class="foot-pagos">
@@ -1194,11 +1275,9 @@
       <p class="fp-nota">Coordinamos el pago contigo por WhatsApp.</p>
     </div>
     <ul aria-label="Medios de pago">
-      <li><span class="fp-pse">pse</span></li>
-      <li><i class="fab fa-bitcoin fp-btc" aria-hidden="true"></i><span>bitcoin</span></li>
-      <li><span class="fp-visa">VISA</span></li>
-      <li><span class="fp-mc" aria-hidden="true"><b></b><b></b></span><span class="fp-mc-txt">mastercard</span></li>
-      <li><span class="fp-wompi">wompi</span></li>
+      <li><span class="fp-nequi" aria-hidden="true"></span><span>Nequi</span></li>
+      <li><span class="fp-bcol" aria-hidden="true"></span><span>Bancolombia</span></li>
+      <li><svg class="fp-efectivo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Efectivo</span></li>
     </ul>
   </div>
   <div class="footer-bottom">
@@ -1217,6 +1296,7 @@
 
 <script src="/supabase-config.js"></script>
 <script src="/config.js"></script>
+<script src="/contenido.js"></script>
 <script src="/app.js"></script>
 <script src="/pqrs-archivos.js"></script>
 <script src="/resenas.js"></script>
@@ -1226,6 +1306,9 @@
 <script src="/categorias.js"></script>
 <script src="/tienda.js"></script>
 <script src="/vender.js"></script>
+<script src="/citas.js"></script>
+<script src="/asistente-motor.js"></script>
+<script src="/asistente.js"></script>
 <script src="/pwa.js"></script>
 <script src="/analitica.js"></script>
 

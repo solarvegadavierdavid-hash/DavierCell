@@ -29,6 +29,18 @@
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=3600
 
+# Ahorro de creditos de Netlify: las fotos del sitio y las letras casi nunca cambian. Sin esto, Netlify
+# manda "max-age=0" y el navegador vuelve a preguntar por cada una en cada visita (cada pregunta cobra).
+# Fotos: 1 dia sin preguntar, y luego hasta 7 dias muestra la copia mientras la renueva por detras.
+# Letras e iconos (archivos de fuente): 7 dias. Si se cambia una foto, mejor subirla con un nombre nuevo.
+# (sw.js hace lo mismo dentro de la app instalada y del navegador que ya la tiene)
+/img/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/fonts/*
+  Cache-Control: public, max-age=604800
+/vendor/fontawesome/webfonts/*
+  Cache-Control: public, max-age=604800
+
 # Busqueda por foto: el motor (modulo .mjs y .wasm) con su tipo correcto; los archivos no cambian (version fija)
 /vendor/ort/*.mjs
   Content-Type: text/javascript; charset=utf-8

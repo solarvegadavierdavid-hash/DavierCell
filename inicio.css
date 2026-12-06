@@ -78,6 +78,10 @@ nav#nav-menu a.btn-contactar:hover { background: #19c8ff; color: #04122b !import
 .hero-stat { justify-content: center; gap: 18px; padding: 14px 18px; }
 .hero-stat i { width: auto; height: auto; background: none; border-radius: 0; font-size: 1.85rem; color: #19c8ff; }
 .hero-stat span { font-size: clamp(.95rem, 1.15vw, 1.15rem); color: var(--txt); }
+/* El dato de garantia lleva a las Condiciones, donde esta escrita (es un dato comprobable) */
+a.hero-stat { text-decoration: none; color: inherit; transition: background .2s; }
+a.hero-stat:hover span { text-decoration: underline; text-underline-offset: 3px; }
+a.hero-stat:focus-visible { outline: 3px solid #19c8ff; outline-offset: -3px; border-radius: 12px; }
 
 /* Marcas */
 .marcas-fila { grid-column: 1 / -1; list-style: none; margin: 4px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px 0;

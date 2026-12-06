@@ -12,7 +12,7 @@
   if (!/^G-[A-Z0-9]{6,}$/.test(GA_ID)) return;
 
   const CLAVE = 'dc-analitica';
-  const FORMULARIOS = { 'form-aceptacion': 'aceptacion', 'form-pqrs': 'pqrs', 'form-calificacion': 'calificacion', 'form-vender': 'vender' };
+  const FORMULARIOS = { 'form-aceptacion': 'aceptacion', 'form-pqrs': 'pqrs', 'form-calificacion': 'calificacion', 'form-vender': 'vender', 'tm-op-form': 'opinion_producto', 'ct-form': 'cita', 'as-form': 'asistente' };
 
   let activo = false;
   let seccion = null;
