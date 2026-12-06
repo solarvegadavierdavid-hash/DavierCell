@@ -3,7 +3,8 @@
 // - Registra el motor de la app (sw.js).
 // - Pagina /app: muestra a cada quien como instalarla segun su equipo:
 //     Android (Chrome, Samsung, Edge): boton "Instalar app" con la ventana oficial del telefono.
-//     iPhone: Apple no permite un boton; se muestran 3 pasos (Compartir > Agregar a inicio).
+//     iPhone: Apple no permite un boton; guia de 3 pasos deslizable (Atras / Siguiente) con dibujos que
+//       cambian segun el navegador: Safari de iOS 26, Safari anterior, iPad/Chrome u otro.
 //     Computador: el codigo QR para el celular y, si el navegador lo permite, boton para instalar.
 //     Ya instalada: "Ya tienes la app".
 // - Cuenta instalaciones y aperturas de la app en la analitica (evento daviercell:app).
@@ -91,9 +92,86 @@
   }
   function mostrarEnlace() { const e = $('ap-enlace'); if (e) { e.hidden = false; } }
 
+  // ---- Guia de iPhone ----
+  // Que dibujo y que texto mostrar en el paso 1:
+  //   v26: Safari de iOS 26 en adelante (barra compacta: Compartir esta dentro de "...").
+  //        Ojo: Safari 26 congela "OS 18_6" en el user agent; la version real esta en "Version/26".
+  //   clasico: Safari anterior en iPhone (Compartir en la barra de abajo).
+  //   arriba: iPad y Chrome en iPhone (Compartir arriba a la derecha).
+  //   otro: Firefox, Edge u otro navegador de iPhone.
+  function varianteIos() {
+    const ipad = /iPad/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const otroNav = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|GSA\//.test(ua);
+    if (!otroNav) {
+      if (ipad) return 'arriba';
+      const v = /Version\/(\d+)/.exec(ua);
+      return v && Number(v[1]) >= 26 ? 'v26' : 'clasico';
+    }
+    return /CriOS/.test(ua) ? 'arriba' : 'otro';
+  }
+  // Antes de iOS 16.4 solo Safari podia agregar paginas a la pantalla de inicio
+  function soloSafari() {
+    if (!/CriOS|FxiOS|EdgiOS|OPiOS|GSA\//.test(ua)) return false;
+    const os = /OS (\d+)_(\d+)/.exec(ua);
+    return !!os && (Number(os[1]) < 16 || (Number(os[1]) === 16 && Number(os[2]) < 4));
+  }
+
+  function iniciarGuia() {
+    const guia = $('ap-guia'), lista = $('ap-diapos'), nav = $('ap-guia-nav');
+    if (!guia || !lista || !nav) return; // pagina vieja guardada: los pasos se ven igual
+    if (ios) guia.dataset.var = varianteIos();
+    if (ios && soloSafari()) ver('ap-ios-aviso', true);
+    const diapos = Array.prototype.slice.call(lista.children);
+    const total = diapos.length;
+    const atras = $('ap-atras'), sig = $('ap-sig'), puntos = $('ap-puntos'), txt = $('ap-paso-txt');
+    let actual = 0;
+    const botones = diapos.map(function (d, i) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Ir al paso ' + (i + 1));
+      b.addEventListener('click', function () { ir(i); });
+      puntos.appendChild(b);
+      d.setAttribute('aria-label', 'Paso ' + (i + 1) + ' de ' + total);
+      return b;
+    });
+    function marcar(i, anunciar) {
+      actual = i;
+      botones.forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      atras.disabled = i === 0;
+      sig.textContent = i === total - 1 ? 'Repetir' : 'Siguiente ›';
+      if (anunciar && txt) txt.textContent = 'Paso ' + (i + 1) + ' de ' + total;
+    }
+    function ir(i) {
+      i = Math.max(0, Math.min(total - 1, i));
+      lista.scrollTo({ left: i * lista.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+      marcar(i, true);
+    }
+    atras.addEventListener('click', function () { ir(actual - 1); });
+    sig.addEventListener('click', function () { ir(actual === total - 1 ? 0 : actual + 1); });
+    lista.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); ir(actual + 1); }
+      else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(actual - 1); }
+    });
+    // Deslizar con el dedo: al soltar, se actualizan los puntos y los botones
+    let espera = 0;
+    lista.addEventListener('scroll', function () {
+      cancelAnimationFrame(espera);
+      espera = requestAnimationFrame(function () {
+        const w = lista.clientWidth || 1;
+        const i = Math.round(lista.scrollLeft / w);
+        if (i !== actual && i >= 0 && i < total) marcar(i, true);
+      });
+    }, { passive: true });
+    // Si cambia el ancho (girar el telefono), quedarse en el mismo paso
+    window.addEventListener('resize', function () { lista.scrollLeft = actual * lista.clientWidth; });
+    nav.hidden = false;
+    marcar(0, false);
+  }
+
   function iniciar() {
     ['ap-boton', 'ap-pc-instalar'].forEach(function (id) { const b = $(id); if (b) b.addEventListener('click', instalar); });
     const c = $('ap-copiar'); if (c) c.addEventListener('click', copiarEnlace);
+    iniciarGuia();
     pintar();
     // Android: si la app ya esta instalada en este telefono, decirlo en vez de pedir instalarla otra vez
     if (!enApp && navigator.getInstalledRelatedApps) {

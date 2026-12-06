@@ -641,14 +641,104 @@
 
       <div class="ap-caja" id="ap-iphone" hidden>
         <h3>En iPhone son 3 pasos</h3>
-        <ol class="ap-pasos">
-          <li>Toca <b>Compartir</b>
-            <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></svg>
-            en la barra de Safari.</li>
-          <li>Desliza y elige <b>Agregar a inicio</b>
-            <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.</li>
-          <li>Deja activo <b>Abrir como app web</b> y toca <b>Agregar</b>.</li>
-        </ol>
+        <!-- Guia deslizable: pwa.js elige el dibujo y el texto del paso 1 segun el navegador (Safari de iOS 26, Safari anterior,
+             iPad o Chrome) y activa Atras / Siguiente. Sin JavaScript igual se desliza con el dedo. -->
+        <p class="ap-nota ap-ios-aviso" id="ap-ios-aviso" hidden>En este iPhone la app solo se puede agregar desde <b>Safari</b>. Copia el enlace y ábrelo en Safari: <b class="ap-enlace">daviercell.com/app</b></p>
+        <div class="ap-guia" id="ap-guia" data-var="v26">
+          <ol class="ap-diapos" id="ap-diapos" tabindex="0" aria-label="Pasos para instalar la app en iPhone">
+            <li class="ap-diapo">
+              <svg class="ap-dibujo ap-solo-v26 ap-solo-otro" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
+                <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
+                <rect class="g-lin" x="18" y="16" width="110" height="7" rx="3.5"/><rect class="g-lin" x="18" y="30" width="80" height="7" rx="3.5"/>
+                <rect class="g-menu" x="132" y="12" width="136" height="88" rx="12"/>
+                <rect class="g-marca" x="138" y="18" width="124" height="24" rx="8"/>
+                <text class="g-txt g-fuerte" x="148" y="34">Compartir</text>
+                <g class="g-ico" transform="translate(238 19) scale(.9)"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></g>
+                <text class="g-txt" x="148" y="63">Agregar a favoritos</text>
+                <text class="g-txt" x="148" y="88">Buscar en la página</text>
+                <rect class="g-barra" x="10" y="110" width="260" height="32" rx="16"/>
+                <path class="g-trazo" d="M28 120l-6 6 6 6"/>
+                <rect class="g-url" x="44" y="116" width="182" height="20" rx="10"/><text class="g-txt g-peq" x="135" y="130" text-anchor="middle">daviercell.com</text>
+                <circle class="g-marca" cx="250" cy="126" r="13"/>
+                <circle class="g-punto" cx="244" cy="126" r="2"/><circle class="g-punto" cx="250" cy="126" r="2"/><circle class="g-punto" cx="256" cy="126" r="2"/>
+                <circle class="g-num" cx="266" cy="108" r="8"/><text class="g-num-t" x="266" y="111.5" text-anchor="middle">1</text>
+                <circle class="g-num" cx="128" cy="16" r="8"/><text class="g-num-t" x="128" y="19.5" text-anchor="middle">2</text>
+              </svg>
+              <svg class="ap-dibujo ap-solo-clasico" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
+                <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
+                <rect class="g-lin" x="18" y="16" width="150" height="7" rx="3.5"/><rect class="g-lin" x="18" y="30" width="110" height="7" rx="3.5"/><rect class="g-lin" x="18" y="44" width="130" height="7" rx="3.5"/>
+                <rect class="g-barra" x="0" y="74" width="280" height="76" rx="0"/>
+                <rect class="g-url" x="14" y="82" width="252" height="22" rx="11"/><text class="g-txt g-peq" x="140" y="97" text-anchor="middle">daviercell.com</text>
+                <path class="g-trazo" d="M34 118l-6 6 6 6M80 118l6 6-6 6"/>
+                <circle class="g-marca" cx="140" cy="124" r="15"/>
+                <g class="g-ico" transform="translate(129 112) scale(.92)"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></g>
+                <path class="g-trazo" d="M188 117h7a4 4 0 0 1 4 4v10h-7a4 4 0 0 0-4 4zM210 117h-7a4 4 0 0 0-4 4"/>
+                <rect class="g-trazo" x="238" y="119" width="12" height="12" rx="2"/><rect class="g-trazo" x="242" y="115" width="12" height="12" rx="2"/>
+              </svg>
+              <svg class="ap-dibujo ap-solo-arriba" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
+                <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
+                <rect class="g-barra" x="0" y="0" width="280" height="44" rx="14"/>
+                <rect class="g-url" x="14" y="11" width="206" height="22" rx="11"/><text class="g-txt g-peq" x="117" y="26" text-anchor="middle">daviercell.com</text>
+                <circle class="g-marca" cx="250" cy="22" r="15"/>
+                <g class="g-ico" transform="translate(239 10) scale(.92)"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"/></g>
+                <rect class="g-lin" x="18" y="62" width="150" height="7" rx="3.5"/><rect class="g-lin" x="18" y="76" width="110" height="7" rx="3.5"/><rect class="g-lin" x="18" y="90" width="130" height="7" rx="3.5"/>
+                <rect class="g-lin" x="18" y="104" width="90" height="7" rx="3.5"/>
+              </svg>
+              <p class="ap-d-txt"><span class="ap-d-num" aria-hidden="true">1</span>
+                <span class="ap-solo-v26">Toca <b>⋯</b> abajo a la derecha y luego <b>Compartir</b>. Si ves el botón Compartir directamente en la barra, tócalo.</span>
+                <span class="ap-solo-clasico">Toca <b>Compartir</b> (el cuadrito con la flecha hacia arriba) en la barra de abajo de Safari.</span>
+                <span class="ap-solo-arriba">Toca <b>Compartir</b> (el cuadrito con la flecha) arriba a la derecha, junto a la dirección. Si no lo ves, búscalo dentro de <b>⋯</b>.</span>
+                <span class="ap-solo-otro">Abre el menú de tu navegador (<b>⋯</b> o <b>☰</b>) y toca <b>Compartir</b>.</span>
+              </p>
+            </li>
+            <li class="ap-diapo">
+              <svg class="ap-dibujo" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
+                <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
+                <rect class="g-menu" x="8" y="14" width="264" height="136" rx="14"/>
+                <rect class="g-lin" x="122" y="20" width="36" height="5" rx="2.5"/>
+                <text class="g-txt" x="54" y="50">Copiar</text>
+                <rect class="g-trazo" x="236" y="38" width="12" height="14" rx="2"/>
+                <text class="g-txt" x="54" y="82">Agregar a favoritos</text>
+                <path class="g-trazo" d="M242 70l3 6 6.5 1-4.7 4.5 1.1 6.5-5.9-3.1-5.9 3.1 1.1-6.5-4.7-4.5 6.5-1z"/>
+                <rect class="g-marca" x="40" y="96" width="222" height="30" rx="9"/>
+                <text class="g-txt g-fuerte" x="54" y="116">Agregar a inicio</text>
+                <g class="g-ico" transform="translate(231 99)"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></g>
+                <path class="g-trazo g-azul" d="M22 132V60M15 70l7-10 7 10"/>
+              </svg>
+              <p class="ap-d-txt"><span class="ap-d-num" aria-hidden="true">2</span>
+                <span>Desliza la lista hacia arriba y toca <b>Agregar a inicio</b>
+                  <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.
+                  En algunos iPhone dice «Añadir a pantalla de inicio».</span>
+              </p>
+            </li>
+            <li class="ap-diapo">
+              <svg class="ap-dibujo" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
+                <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
+                <rect class="g-barra" x="0" y="0" width="280" height="36" rx="14"/>
+                <text class="g-txt g-azul-t g-peq" x="14" y="23">Cancelar</text>
+                <text class="g-txt g-fuerte g-peq" x="140" y="23" text-anchor="middle">Agregar a inicio</text>
+                <rect class="g-marca" x="212" y="7" width="60" height="22" rx="8"/>
+                <text class="g-txt g-azul-t g-fuerte g-peq" x="242" y="23" text-anchor="middle">Agregar</text>
+                <image href="/img/app-icono-192.png" x="16" y="48" width="44" height="44"/>
+                <rect class="g-url" x="72" y="52" width="192" height="20" rx="6"/><text class="g-txt g-fuerte g-peq" x="80" y="66">DAVIERCELL</text>
+                <text class="g-txt g-peq" x="80" y="88">daviercell.com</text>
+                <g class="ap-solo26-g">
+                  <text class="g-txt g-peq" x="16" y="128">Abrir como app web</text>
+                  <rect class="g-switch" x="222" y="114" width="42" height="24" rx="12"/><circle class="g-switch-b" cx="252" cy="126" r="10"/>
+                </g>
+              </svg>
+              <p class="ap-d-txt"><span class="ap-d-num" aria-hidden="true">3</span>
+                <span><span class="ap-solo-v26">Deja activo <b>Abrir como app web</b> y toca </span><span class="ap-solo-clasico">Toca </span><span class="ap-solo-arriba ap-solo-otro">Si aparece <b>Abrir como app web</b>, déjalo activo. Toca </span><b>Agregar</b> arriba a la derecha. ¡Listo! El ícono de DAVIERCELL queda en tu pantalla de inicio.</span>
+              </p>
+            </li>
+          </ol>
+          <div class="ap-guia-nav" id="ap-guia-nav" hidden>
+            <button type="button" class="ap-nav" id="ap-atras">‹ Atrás</button>
+            <span class="ap-puntos" id="ap-puntos"></span>
+            <button type="button" class="ap-nav ap-nav-sig" id="ap-sig">Siguiente ›</button>
+          </div>
+          <p class="ap-sr" id="ap-paso-txt" aria-live="polite"></p>
+        </div>
         <p class="ap-nota">Apple no permite instalar con un botón; por eso se hace desde Compartir. También funciona desde Chrome en iPhone.</p>
       </div>
 

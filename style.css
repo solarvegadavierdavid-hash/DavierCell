@@ -513,8 +513,9 @@ html.dc-liviano header { backdrop-filter: none; -webkit-backdrop-filter: none; b
 html.dc-liviano .it-marca { backdrop-filter: none; -webkit-backdrop-filter: none; }
 html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -webkit-backdrop-filter: none; }
 html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(closest-side, rgba(40, 120, 255, 0.3), rgba(40, 120, 255, 0)); }
-html.dc-liviano .boton-whatsapp-flotante::after { animation-iteration-count: 3; }
-@media (prefers-reduced-motion: reduce) { .boton-whatsapp-flotante::after { animation: none; } }
+/* La burbuja de WhatsApp sigue latiendo tambien en modo liviano: solo mueve transform y opacity (no cuesta).
+   Con 'menos animaciones' queda quieta como un halo verde alrededor del boton. */
+@media (prefers-reduced-motion: reduce) { .boton-whatsapp-flotante::after { animation: none; opacity: .35; transform: scale(1.35); } }
 
 /* =============================================
    TÉCNICO (base = celular)
@@ -814,7 +815,7 @@ html.dc-liviano .boton-whatsapp-flotante::after { animation-iteration-count: 3; 
 .ap-telefono img { display: block; width: 100%; height: auto; border-radius: 20px 20px 32px 32px; }
 
 .ap-instalar { display: grid; gap: 18px; align-content: start; min-width: 0; }
-.ap-caja { padding: clamp(20px, 2.4vw, 30px); border-radius: 16px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
+.ap-caja { min-width: 0; padding: clamp(20px, 2.4vw, 30px); border-radius: 16px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
 .ap-caja h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 16px; color: #fff; font-size: clamp(1.2rem, 1.6vw, 1.45rem); font-weight: 700; }
 .ap-lista h3 i { color: #3ccf7e; }
 .ap-nota { margin: 12px 0 0; color: var(--ap-texto); font-size: .9rem; line-height: 1.5; }
@@ -840,6 +841,69 @@ html.dc-liviano .boton-whatsapp-flotante::after { animation-iteration-count: 3; 
 .ap-pasos b { color: #fff; }
 .ap-ios { display: inline-block; width: 22px; height: 22px; margin: 0 2px; vertical-align: -5px; fill: none; stroke: #4d9bff; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
+
+/* Guia de iPhone: diapositivas que se deslizan con el dedo o con Atras / Siguiente (pwa.js) */
+.ap-guia { --g-pant: #0f141b; --g-barra: #232a34; --g-menu: #262e3a; --g-url: #313a47; --g-lin: #2c3541; --g-txt: #c3cede; --g-fuerte: #fff; --g-azul: #4d9bff; }
+.ap-diapos { display: flex; width: 100%; min-width: 0; margin: 0; padding: 0; list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth;
+  overscroll-behavior-x: contain; scrollbar-width: none; -webkit-overflow-scrolling: touch; border-radius: 14px; }
+.ap-diapos::-webkit-scrollbar { display: none; }
+.ap-diapos:focus-visible { outline: 2px solid #19c8ff; outline-offset: 3px; }
+.ap-diapo { flex: 0 0 100%; min-width: 0; scroll-snap-align: start; scroll-snap-stop: always; }
+.ap-dibujo { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--ap-linea); }
+.ap-d-txt { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; color: var(--ap-texto); line-height: 1.5; }
+.ap-d-txt b { color: #fff; }
+.ap-d-num { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(25, 200, 255, .12); color: #19c8ff; font-weight: 700; }
+/* Que dibujo y que texto ve cada quien (pwa.js pone data-var) */
+.ap-guia .ap-solo-v26, .ap-guia .ap-solo-clasico, .ap-guia .ap-solo-arriba, .ap-guia .ap-solo-otro { display: none; }
+.ap-guia[data-var="v26"] .ap-solo-v26, .ap-guia[data-var="clasico"] .ap-solo-clasico,
+.ap-guia[data-var="arriba"] .ap-solo-arriba, .ap-guia[data-var="otro"] .ap-solo-otro { display: inline; }
+.ap-guia[data-var="v26"] svg.ap-solo-v26, .ap-guia[data-var="clasico"] svg.ap-solo-clasico,
+.ap-guia[data-var="arriba"] svg.ap-solo-arriba, .ap-guia[data-var="otro"] svg.ap-solo-otro { display: block; }
+.ap-guia[data-var="clasico"] .ap-solo26-g { display: none; }
+/* Piezas del dibujo */
+.ap-dibujo .g-pant { fill: var(--g-pant); }
+.ap-dibujo .g-barra { fill: var(--g-barra); }
+.ap-dibujo .g-menu { fill: var(--g-menu); }
+.ap-dibujo .g-url { fill: var(--g-url); }
+.ap-dibujo .g-lin { fill: var(--g-lin); }
+.ap-dibujo .g-txt { fill: var(--g-txt); font: 500 12px/1 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.ap-dibujo .g-peq { font-size: 10.5px; }
+.ap-dibujo .g-fuerte { fill: var(--g-fuerte); font-weight: 700; }
+.ap-dibujo .g-azul-t { fill: var(--g-azul); }
+.ap-dibujo .g-ico, .ap-dibujo .g-trazo { fill: none; stroke: var(--g-azul); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ap-dibujo .g-trazo { stroke: var(--g-txt); }
+.ap-dibujo .g-trazo.g-azul { stroke: var(--g-azul); stroke-dasharray: 4 5; }
+.ap-dibujo .g-punto { fill: var(--g-fuerte); }
+.ap-dibujo .g-marca { fill: rgba(25, 200, 255, .16); stroke: #19c8ff; stroke-width: 2; animation: ap-marca 1.6s ease-in-out infinite; }
+.ap-dibujo .g-num { fill: #19c8ff; }
+.ap-dibujo .g-num-t { fill: #04122b; font: 700 10px/1 system-ui, -apple-system, sans-serif; }
+.ap-dibujo .g-switch { fill: #34c759; }
+.ap-dibujo .g-switch-b { fill: #fff; }
+@keyframes ap-marca { 50% { stroke-opacity: .35; fill-opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .ap-dibujo .g-marca { animation: none; } .ap-diapos { scroll-behavior: auto; } }
+html.dc-liviano .ap-dibujo .g-marca { animation: none; }
+/* Atras / Siguiente y puntos */
+.ap-guia-nav { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; }
+.ap-guia-nav[hidden] { display: none; }
+.ap-nav { min-width: 0; min-height: 44px; padding: 10px 16px; white-space: nowrap; border: 1px solid rgba(25, 200, 255, .5); border-radius: 12px; background: transparent;
+  color: #e8f1ff; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.ap-nav-sig { border: 0; background: linear-gradient(90deg, #0a84ff, #19c8ff); color: #04122b; }
+.ap-nav:disabled { opacity: .35; cursor: default; }
+.ap-nav { flex: 0 0 auto; }
+/* Celular angosto: los puntos arriba y los dos botones debajo, mitad y mitad */
+@media (max-width: 400px) {
+  .ap-guia-nav { flex-wrap: wrap; gap: 8px; }
+  .ap-puntos { order: -1; flex: 1 0 100%; justify-content: center; }
+  .ap-nav { flex: 1 1 0; }
+}
+.ap-nav:focus-visible { outline: 3px solid #19c8ff; outline-offset: 2px; }
+.ap-puntos { display: flex; gap: 4px; }
+.ap-puntos button { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
+.ap-puntos button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(195, 206, 222, .35); transition: width .2s, background-color .2s; }
+.ap-puntos button[aria-current="step"]::before { width: 22px; border-radius: 5px; background: #19c8ff; }
+.ap-puntos button:focus-visible { outline: 2px solid #19c8ff; border-radius: 6px; }
+.ap-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.ap-ios-aviso { margin: 0 0 14px; padding: 10px 12px; border-radius: 10px; background: rgba(255, 196, 0, .1); border: 1px solid rgba(255, 196, 0, .35); }
 
 .ap-qr { display: block; width: 190px; height: 190px; margin: 16px auto 4px; padding: 10px; border-radius: 12px; background: #fff; }
 #ap-pc-boton { margin-top: 10px; text-align: center; }
@@ -875,6 +939,13 @@ html[data-tema="claro"] .ap-preguntas summary, html[data-tema="claro"] .ap-pregu
 html[data-tema="claro"] .ap-btn-sec { color: #0a6cff; border-color: rgba(10, 108, 255, .4); }
 html[data-tema="claro"] .ap-pasos li::before { background: #e8f1ff; color: #0a6cff; }
 html[data-tema="claro"] .ap-ios { stroke: #0a6cff; }
+html[data-tema="claro"] .ap-guia { --g-pant: #ffffff; --g-barra: #eef1f5; --g-menu: #f2f4f8; --g-url: #e1e6ee; --g-lin: #e6e9ef; --g-txt: #3a5580; --g-fuerte: #0b1d3f; --g-azul: #0a6cff; }
+html[data-tema="claro"] .ap-d-txt b { color: #0b1d3f; }
+html[data-tema="claro"] .ap-d-num { background: #e8f1ff; color: #0a6cff; }
+html[data-tema="claro"] .ap-nav { color: #0a6cff; border-color: rgba(10, 108, 255, .4); }
+html[data-tema="claro"] .ap-nav-sig { color: #04122b; }
+html[data-tema="claro"] .ap-puntos button::before { background: #c9d3e2; }
+html[data-tema="claro"] .ap-puntos button[aria-current="step"]::before { background: #0a6cff; }
 html[data-tema="claro"] .ap-qr { box-shadow: 0 0 0 1px #e2ddd3; }
 html[data-tema="claro"] .ap-telefono { box-shadow: 0 0 0 2px #cfc8bb, 0 30px 60px rgba(60, 50, 30, .25); }
 html[data-tema="claro"] .ap-caja, html[data-tema="claro"] .ap-preguntas details { box-shadow: 0 1px 2px rgba(60, 50, 30, .05); }
