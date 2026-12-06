@@ -1,0 +1,140 @@
+/* =============================================
+   DAVIERCELL - vista app en el celular (app-movil.js)
+   Solo con <html class="dc-vista-app"> (app instalada o ?vista=app) y en pantallas de celular.
+   En computador y tablet todo sigue igual: estos bloques ni se muestran.
+============================================= */
+.am-barra, .am-pestanas, .am-inicio, .am-hoja { display: none; }
+
+@media (max-width: 760px) {
+  html.dc-vista-app { --am-barra: 62px; --am-azul: #0a6cff; --am-tinta: #0b1d3f; --am-gris: #5f6b7e; --am-linea: #e8ebf0; }
+
+  /* ---------- Lo que en la app sobra (la web lo sigue mostrando) ---------- */
+  html.dc-vista-app body { padding-bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px)); }
+  /* Con html y body ambos en overflow-x:hidden, body queda como caja de desplazamiento propia y el buscador
+     no se puede quedar pegado arriba. En la app solo html recorta los lados (igual no hay desplazamiento lateral). */
+  html.dc-vista-app body { overflow-x: visible; }
+  html.dc-vista-app.am-hoja-abierta, html.dc-vista-app.am-hoja-abierta body { overflow: hidden; }
+  html.dc-vista-app footer { display: none; }
+  /* Cabecera de la web: en la tienda no va (manda el buscador); en las demas secciones queda solo el logo */
+  html.dc-vista-app body[data-vista="tienda"] > header,
+  html.dc-vista-app[data-ruta="tienda"] body > header { display: none; }
+  html.dc-vista-app header .menu-hamburguesa, html.dc-vista-app header #nav-menu, html.dc-vista-app header .btn-tema { display: none; }
+  html.dc-vista-app header { justify-content: center; }
+
+  /* ---------- Buscador fijo arriba + pestanas de categorias ---------- */
+  html.dc-vista-app #tienda .ml-barra { position: sticky; top: 0; z-index: 60; padding-top: env(safe-area-inset-top, 0px); }
+  html.dc-vista-app #tienda .ml-barra-in { padding: 10px 12px 8px; gap: 10px; }
+  html.dc-vista-app #tienda .ml-marca, html.dc-vista-app #tienda .ml-promo, html.dc-vista-app #tienda .ml-vender { display: none; }
+  html.dc-vista-app #tienda .ml-buscar { height: 42px; border-radius: 21px; }
+  html.dc-vista-app #tienda .ml-buscar button { border-left: 0; border-radius: 0 21px 21px 0; }
+  html.dc-vista-app #tienda .ml-guia, html.dc-vista-app #tienda .ml-buscar input { padding-left: 18px; }
+
+  html.dc-vista-app .am-pestanas { display: flex; gap: 20px; padding: 0 14px; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  html.dc-vista-app .am-pestanas[hidden] { display: none; }
+  html.dc-vista-app .am-pestanas::-webkit-scrollbar { display: none; }
+  .am-pest { position: relative; flex: 0 0 auto; padding: 6px 0 11px; border: 0; background: none; color: #06244d; font: inherit; font-size: .95rem;
+    font-weight: 500; white-space: nowrap; cursor: pointer; touch-action: manipulation; }
+  .am-pest.activa { color: #031230; font-weight: 700; }
+  .am-pest.activa::after { content: ""; position: absolute; left: 0; right: 0; bottom: 3px; height: 3px; border-radius: 3px; background: #031230; }
+  .am-pest:focus-visible { outline: 2px solid #031230; outline-offset: -2px; border-radius: 6px; }
+
+  /* ---------- Inicio de la tienda: accesos + franja de envios ---------- */
+  html.dc-vista-app #tienda .t-minimo, html.dc-vista-app #tienda .t-banner, html.dc-vista-app #tienda .t-beneficios,
+  html.dc-vista-app #tienda .t-lateral .ml-filtro:first-child, html.dc-vista-app #tienda .t-segura { display: none; }
+  html.dc-vista-app #tienda .t-wrap { padding-top: 0; }
+  html.dc-vista-app .am-inicio { display: block; margin: 0 -12px 12px; padding: 14px 12px 4px;
+    background: linear-gradient(180deg, #19c8ff 0, rgba(25, 200, 255, .35) 70px, rgba(25, 200, 255, 0) 150px); }
+  .am-accesos { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; padding: 2px 2px 6px; -webkit-overflow-scrolling: touch; }
+  .am-accesos::-webkit-scrollbar { display: none; }
+  .am-acceso { flex: 0 0 74px; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 0; border: 0; background: none;
+    color: var(--am-tinta); font: inherit; font-size: .72rem; font-weight: 600; line-height: 1.2; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+  .am-acceso[hidden] { display: none; }
+  .am-acceso-ico { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 18px; background: #fff; font-size: 1.45rem;
+    box-shadow: 0 2px 6px rgba(3, 18, 48, .12); }
+  .am-acceso-ico.c1 { color: #0a6cff; } .am-acceso-ico.c2 { color: #7c3aed; } .am-acceso-ico.c3 { color: #00a650; }
+  .am-acceso-ico.c4 { color: #e5484d; } .am-acceso-ico.c5 { color: #f43f5e; } .am-acceso-ico.c6 { color: #1fae55; }
+  .am-acceso:active .am-acceso-ico { transform: scale(.94); }
+  .am-acceso:focus-visible { outline: 2px solid var(--am-azul); outline-offset: 2px; border-radius: 12px; }
+  .am-franja { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 42px; margin: 10px 0 4px; padding: 8px 14px; border: 0; border-radius: 10px;
+    background: #00a650; color: #fff; font: inherit; font-size: .88rem; text-align: left; cursor: pointer; touch-action: manipulation; }
+  .am-franja-txt { flex: 1; }
+  .am-franja-txt strong { font-weight: 700; }
+  .am-franja i { font-size: 1rem; }
+  .am-franja:focus-visible { outline: 3px solid var(--am-azul); outline-offset: 2px; }
+
+  /* Filtro de precio: una fila de botones, sin caja */
+  html.dc-vista-app #tienda .t-lateral { margin: 0 0 8px; padding: 0; background: none; box-shadow: none; border: 0; }
+  html.dc-vista-app #tienda .t-lateral .ml-filtro { margin: 0; padding: 0; background: none; box-shadow: none; border: 0; }
+  html.dc-vista-app #tienda .t-lateral .ml-filtro h3 { display: none; }
+
+  /* Titulo de la lista: una sola linea compacta (categoria + conteo a la izquierda, ordenar a la derecha) */
+  html.dc-vista-app #tienda .ml-cabeza { flex-wrap: nowrap; align-items: center; gap: 10px; margin-bottom: 10px; }
+  html.dc-vista-app #tienda .ml-cabeza-txt { min-width: 0; }
+  html.dc-vista-app #tienda .ml-ruta { display: none; }
+  html.dc-vista-app #tienda .ml-cabeza h2 { font-size: 1.08rem; font-weight: 700; }
+  html.dc-vista-app #tienda .t-conteo { margin: 2px 0 0; font-size: .78rem; }
+  html.dc-vista-app #tienda .ml-orden { flex: 0 0 auto; }
+  html.dc-vista-app #tienda .ml-orden span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  html.dc-vista-app #tienda .ml-orden select { height: 36px; max-width: 150px; border-radius: 18px; font-size: .82rem; }
+
+  /* ---------- Barra de abajo ---------- */
+  html.dc-vista-app .am-barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 990; display: flex;
+    padding-bottom: env(safe-area-inset-bottom, 0px); background: #fff; border-top: 1px solid var(--am-linea); box-shadow: 0 -2px 12px rgba(3, 18, 48, .08); }
+  .am-tab { flex: 1 1 0; min-width: 0; height: var(--am-barra); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
+    padding: 0; border: 0; background: none; color: var(--am-gris); font: inherit; font-size: .7rem; font-weight: 600; cursor: pointer; touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent; }
+  .am-tab-ico { position: relative; font-size: 1.32rem; line-height: 1; }
+  .am-tab.activa { color: var(--am-azul); }
+  .am-tab:focus-visible { outline: 2px solid var(--am-azul); outline-offset: -4px; border-radius: 10px; }
+  .am-tab-num { position: absolute; top: -8px; left: 60%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--am-azul);
+    color: #fff; font-size: .66rem; font-weight: 700; line-height: 18px; text-align: center; box-shadow: 0 0 0 2px #fff; }
+  .am-tab-num[hidden] { display: none; }
+  html.dc-vista-app.as-abierto .am-barra { display: none; }
+
+  /* Botones flotantes y avisos: por encima de la barra */
+  html.dc-vista-app .boton-whatsapp-flotante { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 78px); right: 14px; width: 48px; height: 48px; font-size: 1.5rem; }
+  html.dc-vista-app .as-burbuja { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 14px); right: 12px; width: 54px; height: 54px; }
+  html.dc-vista-app .as-panel { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 12px); }
+  html.dc-vista-app .cx-fab { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 140px); right: 14px; }
+  html.dc-vista-app .dc-compra, html.dc-vista-app .dc-consent { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 10px); }
+  html.dc-vista-app.am-hoja-abierta .boton-whatsapp-flotante, html.dc-vista-app.am-hoja-abierta .as-burbuja, html.dc-vista-app.am-hoja-abierta .cx-fab { visibility: hidden; }
+
+  /* ---------- Paneles que suben desde abajo (Categorias, Mas, Envios) ---------- */
+  html.dc-vista-app .am-hoja { display: block; }
+  html.dc-vista-app .am-hoja[hidden] { display: none; }
+  .am-hoja-fondo { position: fixed; left: 0; right: 0; top: 0; bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px)); z-index: 985;
+    background: rgba(3, 12, 30, .5); opacity: 0; transition: opacity .2s ease; }
+  .am-hoja-panel { position: fixed; left: 0; right: 0; bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px)); z-index: 986;
+    display: flex; flex-direction: column; max-height: min(78vh, 640px); border-radius: 20px 20px 0 0; background: #fff; color: var(--am-tinta);
+    box-shadow: 0 -10px 30px rgba(3, 18, 48, .18); transform: translateY(105%); transition: transform .22s ease; }
+  .am-hoja.visible .am-hoja-fondo { opacity: 1; }
+  .am-hoja.visible .am-hoja-panel { transform: none; }
+  .am-hoja-asa { align-self: center; width: 40px; height: 5px; margin-top: 8px; border-radius: 3px; background: #d5dae2; }
+  .am-hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 10px 8px 18px; border-bottom: 1px solid var(--am-linea); }
+  .am-hoja-tit { margin: 0; padding: 0; color: var(--am-tinta); font-size: 1.15rem; font-weight: 700; text-align: left; }
+  .am-hoja-tit::after { content: none; }
+  .am-hoja-x { display: grid; place-items: center; width: 42px; height: 42px; padding: 0; border: 0; border-radius: 50%; background: #f1f4f8; color: var(--am-tinta);
+    font-size: 1.1rem; cursor: pointer; }
+  .am-hoja-x:focus-visible { outline: 2px solid var(--am-azul); outline-offset: 2px; }
+  .am-hoja-cuerpo { overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; padding-bottom: 10px; }
+  .am-grupo { margin: 0; padding: 14px 18px 6px; color: var(--am-gris); font-size: .72rem; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; }
+  .am-lista { display: flex; flex-direction: column; }
+  .am-fila { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 10px 18px; border: 0; border-bottom: 1px solid var(--am-linea);
+    background: none; color: var(--am-tinta); font: inherit; text-align: left; text-decoration: none; cursor: pointer; touch-action: manipulation; }
+  .am-lista .am-fila:last-child { border-bottom: 0; }
+  .am-fila:active { background: #f4f7fb; }
+  .am-fila:focus-visible { outline: 2px solid var(--am-azul); outline-offset: -2px; }
+  .am-fila-ico { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: #eaf2ff; color: var(--am-azul); font-size: 1rem; }
+  .am-fila-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .am-fila-txt strong { font-size: .95rem; font-weight: 600; color: var(--am-tinta); }
+  .am-fila-txt span { color: var(--am-gris); font-size: .8rem; line-height: 1.35; }
+  .am-fila-flecha { flex: 0 0 auto; color: #9aa4b5; font-size: .85rem; }
+  .am-cat.activa strong, .am-cat.activa .am-fila-flecha { color: var(--am-azul); }
+  .am-info { cursor: default; }
+  .am-info:active { background: none; }
+  .am-vacio { margin: 0; padding: 24px 18px; color: var(--am-gris); text-align: center; }
+}
+
+@media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  .am-hoja-fondo, .am-hoja-panel { transition: none; }
+}

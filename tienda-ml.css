@@ -149,7 +149,8 @@
 #tienda .t-conteo { margin: 4px 0 0; color: var(--ml-gris); font-size: .85rem; }
 #tienda .ml-orden { display: flex; align-items: center; gap: 8px; color: var(--ml-texto); font-size: .9rem; font-weight: 600; white-space: nowrap; }
 #tienda .ml-orden select { height: 38px; padding: 0 12px; border: 1px solid #d6d6d6; border-radius: 6px; background: var(--ml-blanco);
-  color: var(--ml-texto); font: inherit; font-weight: 400; font-size: .9rem; cursor: pointer; }
+  color: var(--ml-texto); font: inherit; font-weight: 400; font-size: .9rem; cursor: pointer;
+  color-scheme: light; /* la tienda siempre es clara: sin esto Safari pinta la lista oscura y sin texto en modo oscuro */ }
 
 /* Subcategorias en pildoras, debajo del titulo (vacias no ocupan espacio en computador) */
 #tienda .t-chips { margin: 0 0 14px; gap: 8px; }

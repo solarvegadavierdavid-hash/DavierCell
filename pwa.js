@@ -18,9 +18,12 @@
   const ios = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
   const android = /Android/.test(ua);
   const plataforma = ios ? 'iphone' : (android ? 'android' : 'computador');
-  // Navegador interno de otra app (Instagram, Facebook, TikTok, Messenger, Snapchat...): no deja
-  // instalar apps. Hay que abrir la pagina en Chrome o Safari.
-  const interno = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|Line\/|; wv\)/.test(ua);
+  // Navegador interno de otra app (Instagram, Facebook, TikTok, Messenger, Snapchat, app de Google, LinkedIn...):
+  // no deja instalar apps. Hay que abrir la pagina en Chrome o Safari.
+  // Ojo: la ventana de Safari que abren Gmail, Telegram o un lector QR en iPhone (SFSafariViewController) tiene el
+  // MISMO user agent que Safari y tampoco trae "Agregar a inicio": no se puede detectar, por eso el paso 2 de la
+  // guia explica que hacer si no aparece.
+  const interno = /FBAN|FBAV|FB_IAB|Instagram|TikTok|musical_ly|Bytedance|Snapchat|Pinterest|Line\/|LinkedInApp|GSA\/|; wv\)/.test(ua);
   let pedido = null; // la invitacion a instalar que entrega el navegador (Chrome, Edge, Samsung)
   let yaInstalada = false; // Android: la app ya esta en este telefono (se abre desde el navegador)
 
@@ -83,20 +86,24 @@
   }
 
   // Copiar el enlace para pegarlo en Chrome o Safari (desde Instagram, Facebook, TikTok...)
-  function copiarEnlace() {
-    const b = $('ap-copiar');
-    const listo = function () { if (b) { b.textContent = 'Enlace copiado: pégalo en tu navegador'; } };
+  // Cualquier boton con data-copiar copia el enlace; si el telefono no deja copiar, se muestra el enlace escrito
+  function copiarEnlace(e) {
+    const b = e && e.currentTarget;
+    const listo = function () { if (b) { b.textContent = 'Enlace copiado: pégalo en Safari'; } };
     const enlace = 'https://daviercell.com/app';
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enlace).then(listo, function () { mostrarEnlace(); });
-    else mostrarEnlace();
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(enlace).then(listo, function () { mostrarEnlace(b); });
+    else mostrarEnlace(b);
   }
-  function mostrarEnlace() { const e = $('ap-enlace'); if (e) { e.hidden = false; } }
+  function mostrarEnlace(b) {
+    const id = b && b.getAttribute('data-copiar');
+    const e = $(id || 'ap-enlace'); if (e) { e.hidden = false; }
+  }
 
   // ---- Guia de iPhone ----
   // Que dibujo y que texto mostrar en el paso 1:
-  //   v26: Safari de iOS 26 en adelante (barra compacta: Compartir esta dentro de "...").
+  //   v26: Safari de iOS 26 en adelante, iPhone 11 o mas nuevo (barra compacta por defecto: Compartir esta dentro de "...").
   //        Ojo: Safari 26 congela "OS 18_6" en el user agent; la version real esta en "Version/26".
-  //   clasico: Safari anterior en iPhone (Compartir en la barra de abajo).
+  //   clasico: Safari anterior en iPhone (iOS 12 a 18: XR/XS se quedan en 18; Compartir en la barra de abajo).
   //   arriba: iPad y Chrome en iPhone (Compartir arriba a la derecha).
   //   otro: Firefox, Edge u otro navegador de iPhone.
   function varianteIos() {
@@ -117,14 +124,18 @@
   }
 
   function iniciarGuia() {
-    const guia = $('ap-guia'), lista = $('ap-diapos'), nav = $('ap-guia-nav');
-    if (!guia || !lista || !nav) return; // pagina vieja guardada: los pasos se ven igual
+    const guia = $('ap-guia'), ventana = $('ap-ventana'), lista = $('ap-diapos'), nav = $('ap-guia-nav');
+    if (!guia || !ventana || !lista || !nav) return; // pagina vieja guardada: los pasos se ven uno debajo del otro
     if (ios) guia.dataset.var = varianteIos();
     if (ios && soloSafari()) ver('ap-ios-aviso', true);
     const diapos = Array.prototype.slice.call(lista.children);
     const total = diapos.length;
-    const atras = $('ap-atras'), sig = $('ap-sig'), puntos = $('ap-puntos'), txt = $('ap-paso-txt');
+    const atras = $('ap-atras'), sig = $('ap-sig'), puntos = $('ap-puntos'), txt = $('ap-paso-txt'), num = $('ap-paso-num');
     let actual = 0;
+    // Desde aqui la guia es de diapositivas (CSS .ap-js). Se mueve con transform: funciona igual en todo iPhone.
+    guia.classList.add('ap-js');
+    ventana.tabIndex = 0;
+    ventana.setAttribute('aria-roledescription', 'carrusel');
     const botones = diapos.map(function (d, i) {
       const b = document.createElement('button');
       b.type = 'button';
@@ -134,43 +145,70 @@
       d.setAttribute('aria-label', 'Paso ' + (i + 1) + ' de ' + total);
       return b;
     });
-    function marcar(i, anunciar) {
-      actual = i;
-      botones.forEach(function (b, j) { if (j === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
-      atras.disabled = i === 0;
-      sig.textContent = i === total - 1 ? 'Repetir' : 'Siguiente ›';
-      if (anunciar && txt) txt.textContent = 'Paso ' + (i + 1) + ' de ' + total;
+    function poner(px) {
+      // px: arrastre del dedo en pixeles (0 = quieto en la diapositiva actual)
+      lista.style.transform = px ? 'translate3d(' + (px - actual * ventana.clientWidth) + 'px,0,0)' : 'translate3d(' + (-100 * actual) + '%,0,0)';
     }
-    function ir(i) {
-      i = Math.max(0, Math.min(total - 1, i));
-      lista.scrollTo({ left: i * lista.clientWidth, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
-      marcar(i, true);
+    function ir(i, anunciar) {
+      actual = Math.max(0, Math.min(total - 1, i));
+      lista.classList.remove('ap-arrastre');
+      poner(0);
+      botones.forEach(function (b, j) { if (j === actual) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); });
+      diapos.forEach(function (d, j) { d.setAttribute('aria-hidden', j === actual ? 'false' : 'true'); });
+      atras.disabled = actual === 0;
+      sig.textContent = actual === total - 1 ? 'Repetir' : 'Siguiente ›';
+      if (num) num.textContent = 'Paso ' + (actual + 1) + ' de ' + total;
+      if (anunciar !== false && txt) txt.textContent = 'Paso ' + (actual + 1) + ' de ' + total;
     }
     atras.addEventListener('click', function () { ir(actual - 1); });
     sig.addEventListener('click', function () { ir(actual === total - 1 ? 0 : actual + 1); });
-    lista.addEventListener('keydown', function (e) {
+    ventana.addEventListener('keydown', function (e) {
       if (e.key === 'ArrowRight') { e.preventDefault(); ir(actual + 1); }
       else if (e.key === 'ArrowLeft') { e.preventDefault(); ir(actual - 1); }
     });
-    // Deslizar con el dedo: al soltar, se actualizan los puntos y los botones
-    let espera = 0;
-    lista.addEventListener('scroll', function () {
-      cancelAnimationFrame(espera);
-      espera = requestAnimationFrame(function () {
-        const w = lista.clientWidth || 1;
-        const i = Math.round(lista.scrollLeft / w);
-        if (i !== actual && i >= 0 && i < total) marcar(i, true);
-      });
+    // Deslizar con el dedo: lo maneja la pagina. Si el dedo va mas de lado que hacia abajo, mueve la guia;
+    // si va hacia abajo, la pagina sube y baja normal.
+    let x0 = 0, y0 = 0, dx = 0, deLado = null;
+    ventana.addEventListener('touchstart', function (e) {
+      if (e.touches.length !== 1) { deLado = false; return; }
+      x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; dx = 0; deLado = null;
     }, { passive: true });
-    // Si cambia el ancho (girar el telefono), quedarse en el mismo paso
-    window.addEventListener('resize', function () { lista.scrollLeft = actual * lista.clientWidth; });
+    ventana.addEventListener('touchmove', function (e) {
+      if (deLado === false || e.touches.length !== 1) return;
+      const mx = e.touches[0].clientX - x0, my = e.touches[0].clientY - y0;
+      if (deLado === null) {
+        if (Math.abs(mx) < 8 && Math.abs(my) < 8) return;
+        deLado = Math.abs(mx) > Math.abs(my);
+        if (!deLado) return;
+      }
+      if (e.cancelable) e.preventDefault();
+      dx = mx;
+      if ((actual === 0 && dx > 0) || (actual === total - 1 && dx < 0)) dx = dx / 3; // en los extremos se resiste
+      lista.classList.add('ap-arrastre');
+      poner(dx || 0.01);
+    }, { passive: false });
+    function soltar() {
+      if (!deLado) { deLado = null; return; }
+      deLado = null;
+      const umbral = Math.min(60, ventana.clientWidth * 0.18);
+      if (dx < -umbral) ir(actual + 1); else if (dx > umbral) ir(actual - 1); else ir(actual, false);
+    }
+    ventana.addEventListener('touchend', soltar);
+    ventana.addEventListener('touchcancel', soltar);
+    // Los botones flotantes (WhatsApp, robot, carrito) quedaban ENCIMA de "Siguiente" en el celular y el dedo
+    // tocaba WhatsApp: mientras Atras / Siguiente esten en pantalla, se apartan; al seguir bajando vuelven.
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (es) {
+        raiz.classList.toggle('ap-guia-visible', es[es.length - 1].isIntersecting);
+      }).observe(nav);
+    }
     nav.hidden = false;
-    marcar(0, false);
+    ir(0, false);
   }
 
   function iniciar() {
     ['ap-boton', 'ap-pc-instalar'].forEach(function (id) { const b = $(id); if (b) b.addEventListener('click', instalar); });
-    const c = $('ap-copiar'); if (c) c.addEventListener('click', copiarEnlace);
+    Array.prototype.forEach.call(document.querySelectorAll('[data-copiar]'), function (c) { c.addEventListener('click', copiarEnlace); });
     iniciarGuia();
     pintar();
     // Android: si la app ya esta instalada en este telefono, decirlo en vez de pedir instalarla otra vez

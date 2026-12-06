@@ -22,7 +22,7 @@ html.as-abierto .as-burbuja::before { animation: none; }
 html.as-abierto .as-burbuja { transform: scale(.92); }
 
 .as-panel { position: fixed; right: 16px; bottom: 90px; z-index: 1001; display: flex; flex-direction: column;
-  width: min(390px, calc(100vw - 32px)); height: min(600px, calc(100dvh - 120px));
+  width: min(390px, calc(100vw - 32px)); height: min(600px, calc(100vh - 120px)); height: min(600px, calc(100dvh - 120px));
   border: 1px solid rgba(80,150,255,.38); border-radius: 18px; overflow: hidden;
   background: #07142e; color: #e8f1ff; box-shadow: 0 24px 60px rgba(0,0,0,.5);
   font-family: inherit; opacity: 0; transform: translateY(12px); transition: opacity .18s ease, transform .18s ease; }
@@ -114,11 +114,11 @@ html.as-abierto .as-burbuja { transform: scale(.92); }
 
 @media (min-width: 768px) {
   .as-burbuja { right: 22px; bottom: 40px; width: 62px; height: 62px; }
-  .as-panel { right: 22px; bottom: 112px; height: min(600px, calc(100dvh - 140px)); }
+  .as-panel { right: 22px; bottom: 112px; height: min(600px, calc(100vh - 140px)); height: min(600px, calc(100dvh - 140px)); }
 }
 @media (min-width: 1024px) {
   .as-burbuja { bottom: 124px; }
-  .as-panel { bottom: 196px; height: min(600px, calc(100dvh - 216px)); }
+  .as-panel { bottom: 196px; height: min(600px, calc(100vh - 216px)); height: min(600px, calc(100dvh - 216px)); }
 }
 /* Celular: pantalla completa (el teclado no tapa lo que se escribe) */
 @media (max-width: 640px) {
@@ -166,7 +166,7 @@ html[data-tema="claro"] .as-escribiendo span { background: #0a6cff; }
 html[data-tema="claro"] .as-fuente { color: #5b6b85; }
 
 /* ---------- modo prueba (dentro del panel /admin) ---------- */
-.as-panel.as-incrustado { position: relative; inset: auto; right: auto; bottom: auto; z-index: auto; width: 100%; height: min(640px, calc(100dvh - 140px));
+.as-panel.as-incrustado { position: relative; inset: auto; right: auto; bottom: auto; z-index: auto; width: 100%; height: min(640px, calc(100vh - 140px)); height: min(640px, calc(100dvh - 140px));
   min-height: 460px; opacity: 1; transform: none; transition: none; border-radius: 18px; border: 1px solid rgba(80,150,255,.38); padding: 0; }
 .as-prueba-barra { align-self: stretch; margin: -4px 0 4px; padding: 8px 10px; border: 1px dashed #f5c451; border-radius: 10px; background: rgba(245,196,81,.08); font-size: .78rem; color: #f8e3a8; }
 .as-prueba-barra p { margin: 0 0 6px; }

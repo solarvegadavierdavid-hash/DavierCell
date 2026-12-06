@@ -363,7 +363,13 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Boton Atras / Adelante del navegador
-window.addEventListener('popstate', () => mostrarSeccion(seccionDeRuta(location.pathname), { historial: 'ninguno' }));
+// (si la direccion sigue en la misma seccion, p. ej. al cerrar un panel de la app con Atras, no se toca nada:
+// antes volvia a abrir la seccion y subia al comienzo de la pagina)
+window.addEventListener('popstate', () => {
+  const id = seccionDeRuta(location.pathname);
+  if (id === document.body.dataset.vista) return;
+  mostrarSeccion(id, { historial: 'ninguno' });
+});
 
 
 // =============================================

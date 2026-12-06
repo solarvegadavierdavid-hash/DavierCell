@@ -57,6 +57,7 @@
   <link rel="stylesheet" href="/vender.css">
   <link rel="stylesheet" href="/privacidad.css">
   <link rel="stylesheet" href="/asistente.css">
+  <link rel="stylesheet" href="/app-movil.css">
   <link rel="stylesheet" href="/vendor/fontawesome/css/iconos.min.css">
   <script src="/tema.js"></script>
 </head>
@@ -607,7 +608,7 @@
 
   <div class="ap-cuerpo">
     <div class="ap-telefono" aria-hidden="true">
-      <img src="/img/app-telefono.webp" width="520" height="1125" alt="" loading="lazy" decoding="async">
+      <img src="/img/app-telefono-2.webp" width="520" height="1125" alt="" loading="lazy" decoding="async">
     </div>
 
     <div class="ap-instalar">
@@ -620,7 +621,7 @@
           <li>Allí te mostramos cómo instalarla en segundos.</li>
         </ol>
         <a class="ap-btn" id="ap-interno-chrome" href="intent://daviercell.com/app#Intent;scheme=https;package=com.android.chrome;end" hidden>Abrir en Chrome</a>
-        <button type="button" class="ap-btn ap-btn-sec" id="ap-copiar">Copiar el enlace</button>
+        <button type="button" class="ap-btn ap-btn-sec" id="ap-copiar" data-copiar="ap-enlace">Copiar el enlace</button>
         <p class="ap-nota" id="ap-enlace" hidden>Copia este enlace y pégalo en tu navegador: <b class="ap-enlace">daviercell.com/app</b></p>
       </div>
 
@@ -641,11 +642,13 @@
 
       <div class="ap-caja" id="ap-iphone" hidden>
         <h3>En iPhone son 3 pasos</h3>
-        <!-- Guia deslizable: pwa.js elige el dibujo y el texto del paso 1 segun el navegador (Safari de iOS 26, Safari anterior,
-             iPad o Chrome) y activa Atras / Siguiente. Sin JavaScript igual se desliza con el dedo. -->
+        <!-- Guia de 3 pasos: pwa.js elige el dibujo y el texto del paso 1 segun el navegador (Safari de iOS 26, Safari anterior,
+             iPad o Chrome) y la convierte en diapositivas (Atras / Siguiente / deslizar). Se mueve con transform, NO con el
+             desplazamiento de Safari (en iPhone real ignoraba los botones). Sin JavaScript se ven los 3 pasos uno debajo del otro. -->
         <p class="ap-nota ap-ios-aviso" id="ap-ios-aviso" hidden>En este iPhone la app solo se puede agregar desde <b>Safari</b>. Copia el enlace y ábrelo en Safari: <b class="ap-enlace">daviercell.com/app</b></p>
         <div class="ap-guia" id="ap-guia" data-var="v26">
-          <ol class="ap-diapos" id="ap-diapos" tabindex="0" aria-label="Pasos para instalar la app en iPhone">
+          <div class="ap-ventana" id="ap-ventana">
+          <ol class="ap-diapos" id="ap-diapos" aria-label="Pasos para instalar la app en iPhone">
             <li class="ap-diapo">
               <svg class="ap-dibujo ap-solo-v26 ap-solo-otro" viewBox="0 0 280 150" aria-hidden="true" focusable="false">
                 <rect class="g-pant" x="0" y="0" width="280" height="150" rx="14"/>
@@ -685,7 +688,7 @@
                 <rect class="g-lin" x="18" y="104" width="90" height="7" rx="3.5"/>
               </svg>
               <p class="ap-d-txt"><span class="ap-d-num" aria-hidden="true">1</span>
-                <span class="ap-solo-v26">Toca <b>⋯</b> abajo a la derecha y luego <b>Compartir</b>. Si ves el botón Compartir directamente en la barra, tócalo.</span>
+                <span class="ap-solo-v26">Toca el botón <b>⋯</b> de la barra de Safari y luego <b>Compartir</b>. Si ves el botón Compartir directamente en la barra, tócalo.</span>
                 <span class="ap-solo-clasico">Toca <b>Compartir</b> (el cuadrito con la flecha hacia arriba) en la barra de abajo de Safari.</span>
                 <span class="ap-solo-arriba">Toca <b>Compartir</b> (el cuadrito con la flecha) arriba a la derecha, junto a la dirección. Si no lo ves, búscalo dentro de <b>⋯</b>.</span>
                 <span class="ap-solo-otro">Abre el menú de tu navegador (<b>⋯</b> o <b>☰</b>) y toca <b>Compartir</b>.</span>
@@ -708,7 +711,7 @@
               <p class="ap-d-txt"><span class="ap-d-num" aria-hidden="true">2</span>
                 <span>Desliza la lista hacia arriba y toca <b>Agregar a inicio</b>
                   <svg class="ap-ios" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="4" y="4" width="16" height="16" rx="3.5"/><path d="M12 8.5v7M8.5 12h7"/></svg>.
-                  En algunos iPhone dice «Añadir a pantalla de inicio».</span>
+                  En algunos iPhone dice «Añadir a pantalla de inicio» (en inglés, «Add to Home Screen»).</span>
               </p>
             </li>
             <li class="ap-diapo">
@@ -732,12 +735,20 @@
               </p>
             </li>
           </ol>
+          </div>
           <div class="ap-guia-nav" id="ap-guia-nav" hidden>
+            <span class="ap-paso-num" id="ap-paso-num" aria-hidden="true"></span>
             <button type="button" class="ap-nav" id="ap-atras">‹ Atrás</button>
             <span class="ap-puntos" id="ap-puntos"></span>
             <button type="button" class="ap-nav ap-nav-sig" id="ap-sig">Siguiente ›</button>
           </div>
           <p class="ap-sr" id="ap-paso-txt" aria-live="polite"></p>
+          <div class="ap-no-aparece">
+            <p><b>¿No aparece esa opción?</b> Abriste la página desde otra app (Gmail, WhatsApp, Telegram, un código QR…).
+              Toca el ícono de <b>Safari</b> (la brújula, abajo a la derecha) o copia el enlace y ábrelo en Safari.</p>
+            <button type="button" class="ap-btn ap-btn-sec" data-copiar="ap-enlace-ios">Copiar el enlace</button>
+            <p class="ap-nota" id="ap-enlace-ios" hidden>Copia este enlace y pégalo en Safari: <b class="ap-enlace">daviercell.com/app</b></p>
+          </div>
         </div>
         <p class="ap-nota">Apple no permite instalar con un botón; por eso se hace desde Compartir. También funciona desde Chrome en iPhone.</p>
       </div>
@@ -1400,6 +1411,7 @@
 <script src="/asistente-motor.js"></script>
 <script src="/asistente.js"></script>
 <script src="/pwa.js"></script>
+<script src="/app-movil.js"></script>
 <script src="/analitica.js"></script>
 
   </body>
