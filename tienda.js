@@ -2545,7 +2545,29 @@
     }
     return estado.cargado;
   }
+  // Foto para una categoria o subcategoria: la de un producto suyo (disponible y destacado primero)
+  function fotoDe(ids) {
+    let mejor = null, pts = -1;
+    estado.productos.forEach(function (p) {
+      if (ids.indexOf(p.categoria_id) === -1 || !p.imagenes || !urlSegura(p.imagenes[0])) return;
+      const v = (p.disponible ? 2 : 0) + (p.destacado ? 1 : 0);
+      if (v > pts) { pts = v; mejor = p.imagenes[0]; }
+    });
+    return mejor;
+  }
   window.DC_TIENDA = {
+    // Categorias con sus subcategorias, cuantos productos tienen y una foto (lo usa la vista app: app-movil.js)
+    arbol: function () {
+      if (!estado.cargado) return null;
+      return padres().map(function (c) {
+        const n = contar(familia(c.id));
+        if (!n) return null;
+        const subs = hijos(c.id).map(function (h) { return { id: h.id, nombre: h.nombre, n: contar([h.id]), foto: fotoDe([h.id]) }; })
+          .filter(function (h) { return h.n; });
+        return { id: c.id, nombre: c.nombre, n: n, foto: fotoDe(familia(c.id)), activa: estado.cat === c.id, sub: estado.cat === c.id ? estado.sub : null, subs: subs };
+      }).filter(Boolean);
+    },
+    elegir: function (cat, sub) { if (estado.cargado) seleccionar(cat == null ? null : cat, sub == null ? null : sub); },
     buscar: async function (texto, cuantos) {
       if (!(await listaLista())) return null;
       const antes = estado.productos.map(function (p) { return p.pts; });   // no dañar el orden que este viendo en la tienda

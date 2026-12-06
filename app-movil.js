@@ -96,8 +96,14 @@
     // Si se cambia de seccion por otro lado con el panel abierto, se cierra sin tocar el historial
     document.addEventListener('daviercell:seccion', function () { hojaEnHistorial = false; cerrarHoja(true); });
   }
-  function abrirHoja(titulo, llenar) {
+  // modo 'completa': pantalla entera que entra desde la derecha (Categorias), con flecha para volver
+  function abrirHoja(titulo, llenar, modo) {
     if (!hoja) crearHoja();
+    const completa = modo === 'completa';
+    hoja.classList.toggle('am-completa', completa);
+    hojaX.textContent = '';
+    hojaX.appendChild(ico(completa ? 'fas fa-arrow-left' : 'fas fa-xmark'));
+    hojaX.setAttribute('aria-label', completa ? 'Volver' : 'Cerrar');
     focoAntes = document.activeElement;
     hojaTit.textContent = titulo;
     alLlenar = llenar;
@@ -124,6 +130,34 @@
   }
   function repintarHoja() { if (alLlenar && hojaAbierta()) { hojaCuerpo.textContent = ''; alLlenar(hojaCuerpo); } }
 
+  // Fotos reales de la pagina para cada opcion (personas, el taller, Davier...), con el icono chiquito en la
+  // esquina para que se entienda de un vistazo. Si una foto no carga, queda el icono como antes.
+  const FOTO_DE = {
+    'fas fa-bag-shopping': 'it-carrito.webp', 'fas fa-house': 'hero-pill-tecnico.webp', 'fas fa-screwdriver-wrench': 'sv-pill-herramientas.webp',
+    'fas fa-calendar-check': 'ft-atencion.webp', 'fas fa-hand-holding-dollar': 'vd-traer.webp', 'fas fa-user-gear': 'tc-pill-davier.webp',
+    'fab fa-whatsapp': 'ben-whatsapp.webp', 'fas fa-phone': 'itb-asesoria.webp', 'fas fa-headset': 'pq-atencion.webp',
+    'fas fa-file-contract': 'cond-firma.webp', 'fas fa-heart': 'itb-compra.webp', 'fas fa-moon': 'cd-tema-abandonados.webp',
+    'fas fa-sun': 'itb-productos.webp', 'fas fa-shield-halved': 'pv-pill-candado.webp', 'fas fa-sliders': 'cond-candado.webp',
+    'fas fa-mobile-screen-button': 'app-icono-192.png', 'fas fa-desktop': 'esp-sistemas.webp',
+    'fas fa-store': 'ben-taller.webp', 'fas fa-truck': 'ben-envio.webp', 'fas fa-gift': 'pq-precios.webp', 'fas fa-cart-shopping': 'it-carrito.webp'
+  };
+  function avatar(icono) {
+    const i = el('span', 'am-fila-ico');
+    const foto = FOTO_DE[icono];
+    if (!foto) { i.appendChild(ico(icono)); return i; }
+    i.classList.add('am-fila-foto');
+    const img = el('img');
+    img.src = '/img/' + foto; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.width = 44; img.height = 44;
+    img.addEventListener('error', function () { i.classList.remove('am-fila-foto'); i.textContent = ''; i.appendChild(ico(icono)); });
+    i.appendChild(img);
+    if (foto.indexOf('app-icono') !== 0) {
+      const b = el('span', 'am-fila-insignia' + (icono === 'fab fa-whatsapp' ? ' wa' : ''));
+      b.appendChild(ico(icono));
+      i.appendChild(b);
+    }
+    return i;
+  }
+
   // Una fila del panel: enlace a una seccion (data-seccion), enlace externo o boton con accion
   function fila(icono, texto, sub, destino) {
     let n;
@@ -141,9 +175,7 @@
       n.href = '/' + (destino === 'inicio' ? '' : destino);
       n.setAttribute('data-seccion', destino);
     }
-    const i = el('span', 'am-fila-ico');
-    i.appendChild(ico(icono));
-    n.appendChild(i);
+    n.appendChild(avatar(icono));
     const t = el('span', 'am-fila-txt');
     t.appendChild(el('strong', '', texto));
     if (sub) t.appendChild(el('span', '', sub));
@@ -172,29 +204,79 @@
     c.boton.click();
     arriba(false);
   }
+  // Pantalla de Categorias como en las apps de tiendas: a la izquierda las categorias, a la derecha sus
+  // subcategorias en circulos con la foto de un producto de verdad de cada una (DC_TIENDA.arbol de tienda.js).
+  let catVista = null; // categoria marcada a la izquierda (se recuerda mientras la pantalla esta abierta)
+  function fotoCirculo(url, texto) {
+    const c = el('span', 'am-cg-foto' + (url === 'todo' ? ' am-cg-todo' : ''));
+    if (url === 'todo') c.appendChild(ico('fas fa-border-all'));
+    else if (url) {
+      const img = el('img');
+      img.src = url; img.alt = ''; img.loading = 'lazy'; img.decoding = 'async';
+      img.addEventListener('error', function () { img.remove(); c.appendChild(ico('fas fa-box-open')); });
+      c.appendChild(img);
+    } else c.appendChild(ico('fas fa-box-open'));
+    const b = el('span', 'am-cg-txt', texto);
+    return [c, b];
+  }
+  function itemCuadricula(url, texto, accion) {
+    const b = el('button', 'am-cg-item');
+    b.type = 'button';
+    b.setAttribute('data-cierra', '');
+    fotoCirculo(url, texto).forEach(function (x) { b.appendChild(x); });
+    b.dcAccion = accion;
+    return b;
+  }
+  function irACategoria(cat, sub) {
+    enTienda();
+    if (window.DC_TIENDA && window.DC_TIENDA.elegir) window.DC_TIENDA.elegir(cat, sub);
+    arriba(false);
+  }
   function panelCategorias() {
     enTienda(); // si el catalogo no estaba cargado, entrar a la tienda lo carga
+    const arbol0 = window.DC_TIENDA && window.DC_TIENDA.arbol ? window.DC_TIENDA.arbol() : null;
+    catVista = null;
+    if (arbol0) arbol0.forEach(function (c) { if (c.activa) catVista = c.id; });
     abrirHoja('Categorías', function (cuerpo) {
-      const lista = categorias();
-      if (!lista.length) { cuerpo.appendChild(el('p', 'am-vacio', 'Cargando las categorías…')); return; }
-      const g = grupo(cuerpo);
-      lista.forEach(function (c, i) {
-        const b = el('button', 'am-fila am-cat' + (c.activa ? ' activa' : ''));
+      const arbol = window.DC_TIENDA && window.DC_TIENDA.arbol ? window.DC_TIENDA.arbol() : null;
+      if (!arbol || !arbol.length) { cuerpo.appendChild(el('p', 'am-vacio', 'Cargando las categorías…')); return; }
+      if (!arbol.some(function (c) { return c.id === catVista; })) catVista = arbol[0].id;
+      const caja = el('div', 'am-cg');
+      const lado = el('div', 'am-cg-lado');
+      lado.setAttribute('role', 'tablist');
+      lado.setAttribute('aria-label', 'Categorías');
+      const zona = el('div', 'am-cg-zona');
+      zona.setAttribute('role', 'tabpanel');
+      function pintarZona(c) {
+        zona.textContent = '';
+        zona.scrollTop = 0;
+        zona.appendChild(el('h3', 'am-cg-tit', c.nombre));
+        const grid = el('div', 'am-cg-grid');
+        grid.appendChild(itemCuadricula(c.subs.length ? 'todo' : c.foto, c.subs.length ? 'Ver todo' : 'Ver los ' + c.n + ' productos', function () { irACategoria(c.id, null); }));
+        c.subs.forEach(function (h) {
+          grid.appendChild(itemCuadricula(h.foto, h.nombre, function () { irACategoria(c.id, h.id); }));
+        });
+        zona.appendChild(grid);
+      }
+      arbol.forEach(function (c) {
+        const b = el('button', 'am-cg-cat' + (c.id === catVista ? ' activa' : ''), c.nombre);
         b.type = 'button';
-        b.setAttribute('data-cierra', '');
-        if (c.activa) b.setAttribute('aria-current', 'true');
-        const ic = el('span', 'am-fila-ico');
-        ic.appendChild(ico(i === 0 ? 'fas fa-border-all' : 'fas fa-tag'));
-        b.appendChild(ic);
-        const t = el('span', 'am-fila-txt');
-        t.appendChild(el('strong', '', i === 0 ? 'Todos los productos' : c.nombre));
-        if (c.n) t.appendChild(el('span', '', c.n + (c.n === '1' ? ' producto' : ' productos')));
-        b.appendChild(t);
-        b.appendChild(ico(c.activa ? 'fas fa-check am-fila-flecha' : 'fas fa-chevron-right am-fila-flecha'));
-        b.dcAccion = function () { elegirCategoria(c); };
-        g.appendChild(b);
+        b.setAttribute('role', 'tab');
+        b.setAttribute('aria-selected', c.id === catVista ? 'true' : 'false');
+        b.addEventListener('click', function () {
+          catVista = c.id;
+          Array.prototype.forEach.call(lado.children, function (x) { x.classList.toggle('activa', x === b); x.setAttribute('aria-selected', x === b ? 'true' : 'false'); });
+          pintarZona(c);
+        });
+        lado.appendChild(b);
+        if (c.id === catVista) pintarZona(c);
       });
-    });
+      caja.appendChild(lado);
+      caja.appendChild(zona);
+      cuerpo.appendChild(caja);
+      const activa = lado.querySelector('.activa');
+      if (activa && activa.offsetTop > lado.clientHeight - 60) lado.scrollTop = activa.offsetTop - 80;
+    }, 'completa');
   }
 
   // Pestanas de categorias pegadas al buscador (como las apps de tiendas)
@@ -229,6 +311,8 @@
   }
 
   // ---------- Accesos con iconos y franja de envios (arriba de los productos) ----------
+  // En la fila de accesos se prefieren fotos con personas (en el panel Mas algunas son objetos)
+  const FOTO_ACCESO = { 'fas fa-screwdriver-wrench': 'esp-pantallas.webp', 'fas fa-circle-play': 'cal-v-rapido.webp' };
   function acceso(icono, texto, color, destino) {
     let n;
     if (typeof destino === 'function') {
@@ -243,8 +327,19 @@
       n.href = '/' + destino;
       n.setAttribute('data-seccion', destino);
     }
+    // Circulo con foto real (personas atendiendo, reparando, comprando) + aro de colores DAVIERCELL + icono chiquito
     const c = el('span', 'am-acceso-ico ' + color);
-    c.appendChild(ico(icono));
+    const foto = FOTO_ACCESO[icono] || FOTO_DE[icono];
+    if (foto) {
+      c.classList.add('con-foto');
+      const img = el('img');
+      img.src = '/img/' + foto; img.alt = ''; img.decoding = 'async'; img.width = 62; img.height = 62;
+      img.addEventListener('error', function () { c.classList.remove('con-foto'); c.textContent = ''; c.appendChild(ico(icono)); });
+      c.appendChild(img);
+      const b = el('span', 'am-acceso-insignia');
+      b.appendChild(ico(icono));
+      c.appendChild(b);
+    } else c.appendChild(ico(icono));
     n.appendChild(c);
     n.appendChild(el('span', 'am-acceso-txt', texto));
     return n;
@@ -265,10 +360,8 @@
       // El texto sale de la misma pagina (las cajas de beneficios y el pedido minimo), asi nunca se desactualiza
       Array.prototype.forEach.call(document.querySelectorAll('#tienda .t-beneficios .t-ben, #tienda .t-segura'), function (b) {
         const f = el('div', 'am-fila am-info');
-        const i = el('span', 'am-fila-ico');
         const original = b.querySelector('i');
-        i.appendChild(ico(original ? original.className : 'fas fa-circle-info'));
-        f.appendChild(i);
+        f.appendChild(avatar(original ? original.className : 'fas fa-circle-info'));
         const t = el('span', 'am-fila-txt');
         const fuerte = b.querySelector('strong');
         const titulo = fuerte ? fuerte.textContent : '';
@@ -281,9 +374,7 @@
       const minimo = document.querySelector('#tienda .t-minimo p');
       if (minimo) {
         const f = el('div', 'am-fila am-info');
-        const i = el('span', 'am-fila-ico');
-        i.appendChild(ico('fas fa-cart-shopping'));
-        f.appendChild(i);
+        f.appendChild(avatar('fas fa-cart-shopping'));
         const t = el('span', 'am-fila-txt');
         const s = minimo.querySelector('strong');
         t.appendChild(el('strong', '', s ? s.textContent : 'Pedido mínimo'));

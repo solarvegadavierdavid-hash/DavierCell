@@ -812,7 +812,32 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
   box-shadow: 0 0 0 2px #2a313c, 0 30px 60px rgba(0, 0, 0, .45); }
 /* Camara del telefono en la franja de arriba (como la barra de estado), sin tapar la pantalla */
 .ap-telefono::before { content: ""; position: absolute; top: 13px; left: 50%; width: 64px; height: 10px; margin-left: -32px; border-radius: 6px; background: #1c222b; }
-.ap-telefono img { display: block; width: 100%; height: auto; border-radius: 20px 20px 32px 32px; }
+.ap-pantalla img { display: block; width: 100%; height: auto; border-radius: 20px 20px 32px 32px; }
+/* Pantallas que van cambiando (Inicio -> Categorias -> Mas -> Taller), solo CSS, ciclo de 16 s.
+   La primera queda fija debajo; las otras aparecen encima, una tras otra, y la ultima se desvanece para volver a Inicio. */
+.ap-telefono { margin-bottom: 58px; }
+.ap-pantalla { position: relative; }
+.ap-pantalla .ap-p2, .ap-pantalla .ap-p3, .ap-pantalla .ap-p4 { position: absolute; inset: 0; opacity: 0; animation: ap-pasa 16s linear infinite; }
+.ap-pantalla .ap-p2 { animation-delay: 4s; }
+.ap-pantalla .ap-p3 { animation-delay: 8s; }
+.ap-pantalla .ap-p4 { animation-delay: 12s; animation-name: ap-ultima; }
+@keyframes ap-pasa { 0% { opacity: 0; } 4% { opacity: 1; } 29% { opacity: 1; } 29.5% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ap-ultima { 0% { opacity: 0; } 4% { opacity: 1; } 25% { opacity: 1; } 29% { opacity: 0; } 100% { opacity: 0; } }
+/* Nombre de la pantalla y puntos debajo del telefono */
+.ap-tel-nombre { position: absolute; left: 0; right: 0; top: calc(100% + 14px); height: 1.4em; margin: 0; text-align: center; font-size: .92rem; font-weight: 600; color: var(--ap-texto, #cfd6e0); }
+.ap-tel-nombre span { position: absolute; left: 0; right: 0; opacity: 0; animation: ap-texto 16s linear infinite; }
+.ap-tel-puntos { position: absolute; left: 0; right: 0; top: calc(100% + 42px); display: flex; justify-content: center; gap: 7px; margin: 0; }
+.ap-tel-puntos span { width: 7px; height: 7px; border-radius: 50%; background: rgba(140, 150, 165, .45); animation: ap-punto 16s linear infinite; }
+.ap-tel-nombre .ap-n2, .ap-tel-puntos .ap-n2 { animation-delay: 4s; }
+.ap-tel-nombre .ap-n3, .ap-tel-puntos .ap-n3 { animation-delay: 8s; }
+.ap-tel-nombre .ap-n4, .ap-tel-puntos .ap-n4 { animation-delay: 12s; }
+@keyframes ap-texto { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
+@keyframes ap-punto { 0%, 24.9% { background: #2fd0ff; transform: scale(1.25); } 25%, 100% { background: rgba(140, 150, 165, .45); transform: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .ap-pantalla .ap-p2, .ap-pantalla .ap-p3, .ap-pantalla .ap-p4, .ap-tel-puntos { display: none; }
+  .ap-tel-nombre span { animation: none; }
+  .ap-tel-nombre .ap-n1 { opacity: 1; }
+}
 
 .ap-instalar { display: grid; gap: 18px; align-content: start; min-width: 0; }
 .ap-caja { min-width: 0; padding: clamp(20px, 2.4vw, 30px); border-radius: 16px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
@@ -941,7 +966,8 @@ html.ap-guia-visible .boton-whatsapp-flotante, html.ap-guia-visible .as-burbuja,
   .ap-caja { order: 1; }
   .ap-telefono { order: 2; justify-self: center; width: min(230px, 62vw); margin: 10px 0 8px; padding: 26px 8px 8px; border-radius: 34px; }
   .ap-telefono::before { top: 9px; width: 48px; height: 8px; margin-left: -24px; }
-  .ap-telefono img { border-radius: 16px 16px 26px 26px; }
+  .ap-pantalla img { border-radius: 16px 16px 26px 26px; }
+  .ap-telefono { margin-bottom: 64px; }
   .ap-preguntas { order: 3; }
 }
 
