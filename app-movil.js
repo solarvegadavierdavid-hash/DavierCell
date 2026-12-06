@@ -252,7 +252,7 @@
         zona.scrollTop = 0;
         zona.appendChild(el('h3', 'am-cg-tit', c.nombre));
         const grid = el('div', 'am-cg-grid');
-        grid.appendChild(itemCuadricula(c.subs.length ? 'todo' : c.foto, c.subs.length ? 'Ver todo' : 'Ver los ' + c.n + ' productos', function () { irACategoria(c.id, null); }));
+        grid.appendChild(itemCuadricula(c.subs.length ? 'todo' : c.foto, c.subs.length ? 'Ver todo' : (c.n === 1 ? 'Ver el producto' : 'Ver los ' + c.n + ' productos'), function () { irACategoria(c.id, null); }));
         c.subs.forEach(function (h) {
           grid.appendChild(itemCuadricula(h.foto, h.nombre, function () { irACategoria(c.id, h.id); }));
         });
