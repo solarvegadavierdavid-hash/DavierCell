@@ -16,13 +16,17 @@ https://daviercell.netlify.app/*  https://daviercell.com/:splat  301!
 /netlify.toml /404.html  404!
 
 # Secciones con direccion propia (para Google y para compartir enlaces).
-# Se sirven con index.htm (200 = sin cambiar la direccion); app.js abre la seccion.
-/servicios       /index.htm  200
-/tienda          /index.htm  200
-/tecnico         /index.htm  200
-/condiciones     /index.htm  200
-/pqrs            /index.htm  200
-/vender          /index.htm  200
-/app             /index.htm  200
-/privacidad      /index.htm  200
-/calificaciones  /index.htm  200
+# Cada una se sirve con su copia de index.htm que trae su propio titulo, descripcion y canonica
+# (secciones/*.htm, las genera generar_secciones.mjs antes de cada commit). 200 = sin cambiar la direccion;
+# app.js abre la seccion. Sin esto Google veia la misma pagina en todas y las marcaba "Duplicada".
+/servicios       /secciones/servicios.htm    200
+/tienda          /secciones/tienda.htm       200
+/tecnico         /secciones/tecnico.htm      200
+/condiciones     /secciones/condiciones.htm  200
+/pqrs            /secciones/pqrs.htm         200
+/vender          /secciones/vender.htm       200
+/app             /secciones/app.htm          200
+/privacidad      /secciones/privacidad.htm   200
+/calificaciones  /index.htm                  200
+# Las copias no se abren por su nombre de archivo (seria la misma pagina con otra direccion)
+/secciones/*     /404.html  404!
