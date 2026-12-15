@@ -104,7 +104,7 @@ window.DC_CATEGORIAS = (function () {
     'iluminacion y fotografia': 'fas fa-lightbulb', 'tecnologia y accesorios': 'fas fa-microchip', 'hogar y variedades': 'fas fa-house-chimney'
   };
 
-  // Fotos reales de cada categoria (productos de la propia tienda; la de celulares es de Pexels, licencia libre)
+  // Foto de ejemplo de cada categoria (fotos genericas de Pexels, licencia libre; NO son productos de la tienda)
   const FOTOS = {
     'celulares y tablets': 'celulares', 'audio': 'audio', 'cargadores y energia': 'cargadores', 'cables': 'cables',
     'relojes inteligentes': 'relojes', 'videojuegos': 'videojuegos', 'cuidado personal': 'cuidado',
@@ -113,7 +113,7 @@ window.DC_CATEGORIAS = (function () {
 
   return {
     norm: norm,
-    foto: function (categoria) { const f = FOTOS[norm(categoria)]; return f ? '/img/vd-cat-' + f + '.webp' : ''; },
+    foto: function (categoria) { const f = FOTOS[norm(categoria)]; return f ? '/img/vd-ej-' + f + '.webp' : ''; },
     palabras: function (subcategoria) { return PALABRAS[norm(subcategoria)] || ''; },
     pistas: PISTAS,
     marcas: MARCAS,

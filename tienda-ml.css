@@ -38,9 +38,9 @@
   -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0, #000 12px, #000 calc(100% - 18px), transparent 100%); }
 #tienda .ml-buscar.ml-lleno .ml-guia { visibility: hidden; }
-/* Todas las frases del letrero con el mismo estilo: azul oscuro de la marca y negrita (igual que las frases propias) */
-#tienda .ml-guia-msg { flex: 0 0 auto; display: inline-block; color: #031230; font-weight: 600; will-change: transform, opacity; }
-#tienda .ml-guia-msg b { font-weight: 600; color: inherit; }
+/* Todas las frases del letrero con el mismo estilo: azul oscuro de la marca y letra normal (sin negrita, pedido de Davier) */
+#tienda .ml-guia-msg { flex: 0 0 auto; display: inline-block; color: #031230; font-weight: 400; will-change: transform, opacity; }
+#tienda .ml-guia-msg b { font-weight: 400; color: inherit; }
 /* Animaciones apagadas en el sistema: la frase no se desliza; si no cabe, termina en "..." */
 #tienda .ml-guia.quieto .ml-guia-msg { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* X para borrar lo escrito (reemplaza la X propia del navegador) */
@@ -104,6 +104,12 @@
 #tienda .t-ben i { color: var(--ml-azul); font-size: 1.6rem; width: 34px; }
 #tienda .t-ben span { display: flex; flex-direction: column; }
 #tienda .t-ben strong { color: var(--ml-texto); font-size: .92rem; font-weight: 600; }
+/* Foto real en circulo + insignia azul con el icono de siempre (mismo estilo que "Buscar con foto") */
+#tienda .t-ben-foto { position: relative; flex: 0 0 auto; width: 48px; height: 48px; }
+#tienda .t-ben-foto img { display: block; width: 100%; height: 100%; border-radius: 50%; object-fit: cover; background: #e9eef5;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(10,108,255,.35); }
+#tienda .t-ben .t-ben-foto i { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ml-azul); color: #fff; font-size: .6rem; box-shadow: 0 0 0 2px #fff; }
 
 /* ---------- Barra de filtros (arriba de los productos) ----------
    Es el <aside class="t-lateral">: fila 1 Categorias, fila 2 Precio + Compra segura.
@@ -200,6 +206,17 @@
 #tienda .t-envio { color: var(--ml-verde); font-weight: 600; }
 #tienda .t-retiro { color: var(--ml-gris); }
 #tienda .t-sin { color: #c0392b; }
+
+/* Cuenta regresiva de la oferta (fecha de fin puesta en /admin). Naranja en las ultimas 24 horas. */
+#tienda .t-vence, #t-modal .t-vence { display: inline-flex; align-items: center; gap: 6px; align-self: flex-start; max-width: 100%;
+  margin: 2px 0 0; padding: 3px 10px 3px 8px; border-radius: 999px; background: rgba(0,166,80,.1); color: var(--ml-verde);
+  font-size: .76rem; font-weight: 600; line-height: 1.35; font-variant-numeric: tabular-nums; }
+#tienda .t-vence::before, #t-modal .t-vence::before { content: ""; flex: 0 0 auto; width: 12px; height: 12px; background: currentColor;
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat;
+          mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2.4' stroke-linecap='round'%3E%3Ccircle cx='12' cy='13' r='8'/%3E%3Cpath d='M12 9v4l2.5 2M9.5 2.5h5'/%3E%3C/svg%3E") center / contain no-repeat; }
+#tienda .t-vence.pronto, #t-modal .t-vence.pronto { background: rgba(214,84,0,.11); color: #c24e00; }
+#t-modal .t-vence { flex-wrap: wrap; margin-top: 8px; padding: 5px 12px 5px 10px; border-radius: 12px; font-size: .86rem; }
+#t-modal .t-vence-fecha { flex-basis: 100%; padding-left: 18px; color: var(--ml-gris); font-weight: 400; font-size: .8rem; }
 
 /* Boton "Agregar al carrito": ancho completo, azul suave, abajo de la tarjeta */
 #tienda .t-add { margin: auto 0 0; width: 100%; height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px;
@@ -479,17 +496,21 @@
 @media (prefers-reduced-motion: reduce) { #t-modal .tm-sim { transition: none; } }
 
 /* ---------- Buscar con foto: franja encima de los productos (index.htm #t-foto, tienda.js > fotoBusq) ---------- */
-#tienda .tf-franja { margin: 0 0 18px; padding: 14px 18px; border-radius: 8px; background: var(--ml-blanco); box-shadow: var(--ml-sombra); color: var(--ml-texto); }
+#tienda .tf-franja { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; background: var(--ml-blanco); box-shadow: var(--ml-sombra); color: var(--ml-texto); }
 #tienda .tf-franja[hidden], #tienda .tf-estado[hidden], #tienda .tf-barra[hidden], #tienda .tf-accion[hidden], #tienda .tf-pausa[hidden] { display: none; }
-#tienda .tf-fila { display: flex; align-items: center; gap: 14px; }
-#tienda .tf-ico { flex: 0 0 auto; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--ml-azul-suave); color: var(--ml-azul); font-size: 1.2rem; }
+#tienda .tf-fila { display: flex; align-items: center; gap: 12px; }
+/* Foto real (manos con el celular) en circulo + insignia azul de camara: mas humano que un icono suelto */
+#tienda .tf-ico { position: relative; flex: 0 0 auto; width: 44px; height: 44px; border-radius: 50%; background: #e9eef5 url("/img/tf-manos.webp") center / cover no-repeat;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(10,108,255,.35); }
+#tienda .tf-ico i { position: absolute; right: -4px; bottom: -3px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%;
+  background: var(--ml-azul); color: #fff; font-size: .58rem; box-shadow: 0 0 0 2px #fff; }
 #tienda .tf-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-#tienda .tf-txt strong { font-size: 1rem; font-weight: 600; }
-#tienda .tf-txt span { color: var(--ml-gris); font-size: .84rem; line-height: 1.4; }
+#tienda .tf-txt strong { font-size: .92rem; font-weight: 600; }
+#tienda .tf-txt span { color: var(--ml-gris); font-size: .78rem; line-height: 1.4; }
 #tienda .tf-accion { position: relative; flex: 0 0 auto; }
 /* El campo de archivo queda invisible encima del boton: se puede usar con teclado y lector de pantalla */
 #tienda .tf-input { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; }
-#tienda .tf-boton { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 6px; background: var(--ml-azul); color: #fff;
+#tienda .tf-boton { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; background: var(--ml-azul); color: #fff;
   font-size: .92rem; font-weight: 600; white-space: nowrap; cursor: pointer; transition: background .2s; }
 #tienda .tf-boton:hover { background: #0857cc; }
 #tienda .tf-input:focus-visible + .tf-boton { outline: 3px solid var(--ml-azul); outline-offset: 3px; }
@@ -497,10 +518,10 @@
 #tienda .tf-pausa { flex: 0 0 auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #tienda button.tf-boton { border: 0; font-family: inherit; }
 #tienda button.tf-boton:focus-visible, #tienda .tf-wa:focus-visible { outline: 3px solid var(--ml-azul); outline-offset: 3px; }
-#tienda .tf-wa { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 16px; border-radius: 6px; background: #e9f7ef; color: #11743f;
+#tienda .tf-wa { display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 16px; border-radius: 6px; background: #e9f7ef; color: #11743f;
   font-size: .92rem; font-weight: 600; white-space: nowrap; text-decoration: none; }
 #tienda .tf-wa:hover { background: #d6f0e1; }
-#tienda .tf-franja.en-pausa .tf-ico { background: #fff4e0; color: #9a5b00; }
+#tienda .tf-franja.en-pausa .tf-ico i { background: #c27400; }
 #tienda .tf-estado { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--ml-linea); }
 #tienda .tf-previa { flex: 0 0 auto; width: 56px; height: 56px; object-fit: cover; border-radius: 6px; background: #f2f2f2; }
 #tienda .tf-estado-txt { flex: 1 1 auto; display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -516,7 +537,7 @@
 @media (max-width: 600px) {
   #tienda .tf-franja { padding: 12px 14px; }
   #tienda .tf-fila { flex-wrap: wrap; gap: 10px 12px; }
-  #tienda .tf-ico { width: 40px; height: 40px; font-size: 1.05rem; }
+  #tienda .tf-ico { width: 40px; height: 40px; }
   #tienda .tf-txt { flex: 1 1 calc(100% - 56px); }
   #tienda .tf-accion { flex: 1 1 100%; }
   #tienda .tf-boton { width: 100%; justify-content: center; }
@@ -609,3 +630,30 @@
 #tienda .t-cal .op-est { font-size: .9rem; }
 #t-modal .tm-cal { flex-wrap: wrap; text-align: left; row-gap: 2px; }
 .op-est { color: #cbcbcb; }
+
+/* ---------- Computador: filtros en una columna a la izquierda y productos a la derecha ----------
+   Mismo <aside class="t-lateral"> y mismos botones de tienda.js; solo cambia la presentacion.
+   En celular (y en la vista app) sigue la barra de arriba. La columna acompana al bajar (sticky). */
+@media (min-width: 1000px) {
+  /* body con overflow-x:hidden (style.css) no deja "pegar" nada al bajar: clip recorta igual sin ese efecto.
+     La cabecera de la web se deja como estaba (no se pega). */
+  :is(html[data-ruta="tienda"] body, body[data-vista="tienda"]) { overflow-x: clip; }
+  :is(html[data-ruta="tienda"] body, body[data-vista="tienda"]) > header { position: relative; }
+  #tienda .t-layout { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 24px; align-items: start; }
+  #tienda .t-lateral { display: block; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow-y: auto; overscroll-behavior: contain;
+    margin: 0; padding: 4px 16px 16px; scrollbar-width: thin; scrollbar-color: #c9d3e1 transparent; }
+  #tienda .t-lateral .ml-filtro { display: block; padding: 16px 0 12px; }
+  #tienda .t-lateral .ml-filtro:first-child { border-bottom: 1px solid var(--ml-linea); }
+  #tienda .t-lateral .ml-filtro h3 { margin: 0 0 8px 10px; font-size: .95rem; }
+  #tienda #t-cats, #tienda .ml-precios { flex-flow: column nowrap; align-items: stretch; gap: 2px; }
+  #tienda .t-cat, #tienda .ml-rango { justify-content: space-between; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px;
+    background: none; font-size: .88rem; white-space: normal; }
+  #tienda .t-cat .nombre { flex: 1 1 auto; }
+  #tienda .t-cat:hover, #tienda .ml-rango:hover { background: #f2f6fc; color: var(--ml-azul); }
+  #tienda .t-cat.activo, #tienda .ml-rango.activo { background: var(--ml-azul-suave); color: var(--ml-azul); box-shadow: inset 3px 0 0 var(--ml-azul); }
+  #tienda .ml-quitar { padding: 8px 10px; }
+  #tienda .t-lateral .t-segura { margin: 4px 0 0; padding: 14px 10px 0; border-left: 0; border-top: 1px solid var(--ml-linea); align-items: flex-start; }
+}
+/* con la columna, cabe un producto menos por fila */
+@media (min-width: 1201px) { #tienda .t-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 1600px) { #tienda .t-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }

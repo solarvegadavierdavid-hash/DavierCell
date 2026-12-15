@@ -78,6 +78,22 @@
   }
   function esFestivo(iso) { return !!festivos(Number(iso.slice(0, 4)))[iso]; }
 
+  // Aviso "Taller abierto / cerrado" de la barra de arriba (diseno premium). Usa la hora de Colombia y los
+  // mismos festivos: abierto lunes a viernes y domingos de 9:00 a 19:00; sabados y festivos descanso.
+  (function estadoTaller() {
+    const caja = $('be-estado'), barra = $('barra-estado');
+    if (!caja || !barra) return;
+    function pintar() {
+      const a = partesAhora();
+      const abierto = aFecha(a.hoy).getUTCDay() !== SABADO && !esFestivo(a.hoy) && a.hora >= 9 && a.hora < 19;
+      caja.textContent = abierto ? 'Taller abierto' : 'Taller cerrado';
+      barra.classList.toggle('abierto', abierto);
+      barra.classList.toggle('cerrado', !abierto);
+      document.querySelectorAll('[data-estado-taller]').forEach(function (el) { el.textContent = el.getAttribute(abierto ? 'data-si' : 'data-no'); });
+    }
+    try { pintar(); setInterval(pintar, 60000); } catch (e) { /* navegador sin zonas horarias: queda "Taller" */ }
+  })();
+
   function franjaPasada(iso, f) { const a = partesAhora(); return iso === a.hoy && a.hora >= f.corte; }
   function franjaLibre(iso, f) { return !llenas[iso + '|' + f.id] && !franjaPasada(iso, f); }
 

@@ -5,7 +5,7 @@
     .luz { animation: brillo 2.2s ease-in-out infinite; }
     @keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
     @keyframes brillo { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
-    @media (prefers-reduced-motion: reduce) { .ojo, .luz { animation: none; } }
+    /* el parpadeo y la luz de la antena son pequenos: se dejan tambien con "menos animaciones" (pedido de Davier) */
   </style>
   <defs>
     <linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1">

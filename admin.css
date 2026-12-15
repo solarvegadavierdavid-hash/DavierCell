@@ -79,6 +79,9 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .ad-precios { display: flex; gap: 8px; }
 .ad-precio { display: flex; flex-direction: column; gap: 2px; font-size: .7rem; color: var(--suave); }
 .ad-precio input { width: 118px; padding: 7px 9px; background: rgba(2,10,26,.85); border: 1px solid var(--borde); border-radius: 9px; color: var(--texto); }
+.ad-dura select { width: 132px; padding: 7px 6px; background: rgba(2,10,26,.85); border: 1px solid var(--borde); border-radius: 9px; color: var(--texto); font-size: .8rem; }
+.ad-dura select:disabled { opacity: .45; }
+.ad-ayuda { color: var(--suave); font-size: .72rem; font-weight: 400; }
 .ad-sws { display: flex; gap: 10px; }
 .ad-sw { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: .7rem; color: var(--suave); cursor: pointer; }
 .ad-sw input { appearance: none; -webkit-appearance: none; width: 40px; height: 22px; border-radius: 999px; background: #33415c; position: relative; cursor: pointer; transition: background .2s; margin: 0; }
@@ -144,6 +147,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
   .ad-usuario { margin-left: 0; }
   .ad-precio input { width: 100%; }
   .ad-precios { display: grid; grid-template-columns: 1fr 1fr; }
+  .ad-dura { grid-column: 1 / -1; }
+  .ad-dura select { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .ad-sw input, .ad-sw input::after, .ad-btn { transition: none; } }
 

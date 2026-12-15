@@ -294,6 +294,55 @@
       !window.confirm('La oferta (' + peso.format(oferta) + ') es menos del 20 % del precio (' + peso.format(precio) + '). ¿Es correcto?');
   }
 
+  // ---------- Duracion de las ofertas (SQL 19: oferta_hasta). La base quita la oferta sola al vencer. ----------
+  // "N dias" = hasta las 11:59 p. m. (hora Colombia) del dia N, contando hoy como el dia 1.
+  const DURACIONES = [['', 'Sin fecha de fin'], ['1', 'Termina hoy'], ['3', '3 días'], ['7', '7 días'], ['15', '15 días'], ['30', '30 días']];
+  const DURA_NUEVA = '7';   // una oferta nueva dura 7 dias, salvo que se elija otra cosa
+  const FECHA_CORTA = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' });
+  function hayFinOferta() { return st.productos.length > 0 && Object.prototype.hasOwnProperty.call(st.productos[0], 'oferta_hasta'); }
+  function finOferta(dias) {
+    const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+    return new Date(Date.parse(hoy + 'T23:59:59-05:00') + (Number(dias) - 1) * 86400000).toISOString();
+  }
+  function textoFin(iso) { return 'hasta el ' + FECHA_CORTA.format(new Date(iso)); }
+  function armarDuracion(sel, p, nueva) {
+    sel.innerHTML = '';
+    if (!nueva && p && p.precio_oferta && p.oferta_hasta) {
+      const o = el('option', '', 'Vence el ' + FECHA_CORTA.format(new Date(p.oferta_hasta)));
+      o.value = 'actual';
+      sel.appendChild(o);
+    }
+    DURACIONES.forEach(function (d) { const o = el('option', '', d[1]); o.value = d[0]; sel.appendChild(o); });
+    sel.value = nueva ? DURA_NUEVA : (p && p.precio_oferta && p.oferta_hasta ? 'actual' : '');
+  }
+  function leerDuracion(sel, p) {
+    if (sel.value === 'actual') return p ? p.oferta_hasta : null;
+    return sel.value ? finOferta(sel.value) : null;
+  }
+  function campoDuracion(p) {
+    const w = el('label', 'ad-precio ad-dura');
+    w.appendChild(el('span', '', 'Dura'));
+    const sel = el('select');
+    sel.setAttribute('aria-label', 'Duración de la oferta de ' + p.nombre);
+    armarDuracion(sel, p, false);
+    sel.disabled = !p.precio_oferta;
+    sel.addEventListener('change', async function () {
+      const fin = leerDuracion(sel, p);
+      if (fin === p.oferta_hasta) return;
+      sel.disabled = true;
+      const r = await sb.from('productos').update({ oferta_hasta: fin }).eq('id', p.id).select().single();
+      sel.disabled = false;
+      if (r.error) { armarDuracion(sel, p, false); falla('Guardando duración', r.error); return; }
+      Object.assign(p, r.data);
+      armarDuracion(sel, p, false);
+      sel.disabled = !p.precio_oferta;
+      aviso(p.oferta_hasta ? 'La oferta va ' + textoFin(p.oferta_hasta) + '. Luego se quita sola.' : 'Oferta sin fecha de fin: queda hasta que la quites.');
+    });
+    w.appendChild(sel);
+    p._dura = sel;
+    return w;
+  }
+
   function campoPrecio(p, campo, etiqueta) {
     const w = el('label', 'ad-precio');
     w.appendChild(el('span', '', etiqueta));
@@ -315,13 +364,18 @@
       if (campo === 'precio' && precioRaro(v)) { ponerPesos(i, p.precio); return; }
       const cambio = {};
       cambio[campo] = v;
+      const ofertaNueva = campo === 'precio_oferta' && v !== null && !p.precio_oferta && hayFinOferta();
+      if (ofertaNueva) cambio.oferta_hasta = finOferta(DURA_NUEVA);
       i.disabled = true;
       const r = await sb.from('productos').update(cambio).eq('id', p.id).select().single();
       i.disabled = false;
       if (r.error) { ponerPesos(i, p[campo]); falla('Guardando precio', r.error); return; }
       Object.assign(p, r.data);
       ponerPesos(i, p[campo]);
-      aviso('Precio guardado: ' + (v ? peso.format(v) : 'sin oferta'));
+      if (p._dura) { armarDuracion(p._dura, p, false); p._dura.disabled = !p.precio_oferta; }
+      aviso(ofertaNueva && p.oferta_hasta
+        ? 'Oferta guardada: ' + peso.format(v) + ', ' + textoFin(p.oferta_hasta) + ' (7 días). Cámbialo en «Dura».'
+        : 'Precio guardado: ' + (v ? peso.format(v) : 'sin oferta'));
       pintarResumen();
     }
     i.addEventListener('change', guardar);
@@ -345,7 +399,7 @@
     const marcas = el('div', 'ad-marcas');
     if (!p.activo) marcas.appendChild(el('span', 'ad-chip gris', 'Oculto'));
     if (!p.disponible) marcas.appendChild(el('span', 'ad-chip rojo', 'Agotado'));
-    if (p.precio_oferta) marcas.appendChild(el('span', 'ad-chip verde', 'Oferta'));
+    if (p.precio_oferta) marcas.appendChild(el('span', 'ad-chip verde', p.oferta_hasta ? 'Oferta hasta ' + new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'America/Bogota' }).format(new Date(p.oferta_hasta)) : 'Oferta'));
     if (p.destacado) marcas.appendChild(el('span', 'ad-chip azul', 'Destacado'));
     if (!(p.imagenes || []).length) marcas.appendChild(el('span', 'ad-chip gris', 'Sin foto'));
     info.appendChild(marcas);
@@ -353,6 +407,7 @@
     const precios = el('div', 'ad-precios');
     precios.appendChild(campoPrecio(p, 'precio', 'Precio'));
     precios.appendChild(campoPrecio(p, 'precio_oferta', 'Oferta'));
+    if (hayFinOferta()) precios.appendChild(campoDuracion(p));
     f.appendChild(precios);
     const sw = el('div', 'ad-sws');
     sw.appendChild(interruptor(p, 'disponible', 'Disponible'));
@@ -540,6 +595,8 @@
     $('e-marca').value = p && p.marca ? p.marca : '';
     ponerPesos($('e-precio'), p ? p.precio : '');
     ponerPesos($('e-oferta'), p ? p.precio_oferta : '');
+    $('e-dura-fila').hidden = !hayFinOferta();
+    armarDuracion($('e-dura'), p, !(p && p.precio_oferta));
     $('e-stock').value = p && p.stock !== null && p.stock !== undefined ? p.stock : '';
     $('e-disp').checked = p ? !!p.disponible : true;
     $('e-activo').checked = p ? !!p.activo : true;
@@ -602,6 +659,7 @@
       etiquetas: $('e-tags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 20),
       imagenes: st.fotos.map(function (f) { return f.url; })
     };
+    if (hayFinOferta()) datos.oferta_hasta = oferta === null ? null : leerDuracion($('e-dura'), st.editando);
     const b = $('e-guardar');
     b.disabled = true;
     try {

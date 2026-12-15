@@ -21,6 +21,11 @@
   const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
   let sb = null, iniciando = null, user = null, perfil = null;
+  // Casilla de ofertas por correo (SQL 19). Si la base todavia no tiene la columna, la casilla no se muestra.
+  let hayOfertas = true;
+  const CAMPOS_PERFIL = 'nombre,telefono,ciudad,direccion';
+  function camposPerfil() { return hayOfertas ? CAMPOS_PERFIL + ',acepta_ofertas' : CAMPOS_PERFIL; }
+  function faltaColumna(err) { return !!err && (err.code === '42703' || err.code === 'PGRST204' || /acepta_ofertas/.test(err.message || '')); }
   let modal = null, caja = null, capToken = '', capId = null, ultimoFoco = null, enviando = false;
 
   // ---------- utilidades ----------
@@ -54,7 +59,7 @@
   function guardarPendiente(p) {
     try {
       const imgs = (p.imagenes || []).filter(function (u) { return typeof u === 'string' && /^https:\/\//i.test(u); }).slice(0, 1);
-      localStorage.setItem(PEND, JSON.stringify({ t: Date.now(), p: { codigo: p.codigo, nombre: p.nombre, precio: p.precio, precio_oferta: p.precio_oferta, disponible: p.disponible, imagenes: imgs } }));
+      localStorage.setItem(PEND, JSON.stringify({ t: Date.now(), p: { codigo: p.codigo, nombre: p.nombre, precio: p.precio, precio_oferta: p.precio_oferta, oferta_hasta: p.oferta_hasta || null, disponible: p.disponible, imagenes: imgs } }));
     } catch (e) { /* sin almacenamiento */ }
   }
   function leerPendiente() {
@@ -91,7 +96,11 @@
 
   async function cargarPerfil() {
     if (!user) { perfil = null; return; }
-    const r = await sb.from('perfiles').select('nombre,telefono,ciudad,direccion').eq('id', user.id).maybeSingle();
+    let r = await sb.from('perfiles').select(camposPerfil()).eq('id', user.id).maybeSingle();
+    if (r.error && hayOfertas && faltaColumna(r.error)) {
+      hayOfertas = false;
+      r = await sb.from('perfiles').select(camposPerfil()).eq('id', user.id).maybeSingle();
+    }
     if (r.error) console.error('Error leyendo el perfil:', r.error.message);
     perfil = r.data || { nombre: null, telefono: null, ciudad: null, direccion: null };
   }
@@ -294,6 +303,7 @@
     perfil: ['Tus datos de entrega', 'Los usaremos solo para preparar y enviar tus pedidos. Los guardamos para que no tengas que escribirlos otra vez.'],
     cuenta: ['Mi cuenta', 'Aquí puedes ver o corregir tus datos, cerrar sesión o eliminar tu cuenta.'],
     exito: ['Revisa tu correo', ''],
+    baja: ['Ofertas por correo', ''],
     fallo: ['No disponible por ahora', 'No pudimos cargar el registro. Revisa tu conexión e inténtalo de nuevo.']
   };
 
@@ -322,7 +332,7 @@
 
     if (modo === 'fallo') {
       caja.appendChild(boton('Cerrar', '', cerrar));
-    } else if (modo === 'exito') {
+    } else if (modo === 'exito' || modo === 'baja') {
       mostrarAviso(nota, false);
       caja.appendChild(boton('Entendido', '', cerrar));
     } else {
@@ -350,7 +360,7 @@
       c.required = true;
       f.appendChild(c);
       const span = el('span');
-      span.appendChild(document.createTextNode('Acepto el tratamiento de mis datos personales para gestionar mis pedidos, según la '));
+      span.appendChild(document.createTextNode('Soy mayor de 18 años y acepto el tratamiento de mis datos personales para crear mi cuenta y gestionar mis pedidos, según la '));
       const a = el('a', '', 'Política de Privacidad');
       a.href = '#';
       a.setAttribute('data-seccion', 'privacidad');
@@ -389,6 +399,18 @@
       campo(form, 'telefono', 'Teléfono / WhatsApp', 'tel', { auto: 'tel', modo: 'tel', max: 20, ph: '3205972997', valor: p.telefono || '', ayuda: 'Un número por cuenta. Solo números.' });
       campo(form, 'ciudad', 'Ciudad', 'text', { auto: 'address-level2', max: 60, min: 2, valor: p.ciudad || '' });
       campo(form, 'direccion', 'Dirección de entrega', 'text', { auto: 'street-address', max: 120, min: 5, valor: p.direccion || '' });
+      if (hayOfertas) {
+        // Autorizacion expresa para ofertas: siempre apagada hasta que el cliente la marque
+        const f = el('label', 'ct-check ct-ofertas');
+        const c = el('input');
+        c.type = 'checkbox';
+        c.id = 'ct-ofertas';
+        c.name = 'acepta_ofertas';
+        c.checked = p.acepta_ofertas === true;
+        f.appendChild(c);
+        f.appendChild(el('span', '', 'Quiero recibir por correo las ofertas nuevas de la tienda (máximo un correo por semana). Puedo cancelarlo cuando quiera.'));
+        form.appendChild(f);
+      }
       form.appendChild(boton(modo === 'perfil' ? 'Guardar y continuar' : 'Guardar cambios'));
       if (modo === 'cuenta') {
         if (user && user.email) form.appendChild(el('p', 'ct-pie', 'Cuenta: ' + user.email));
@@ -502,7 +524,14 @@
     if (!/^[0-9]{7,15}$/.test(datos.telefono)) { mostrarAviso('Escribe un teléfono válido (solo números, mínimo 7).', true); return; }
     if (datos.ciudad.length < 2) { mostrarAviso('Escribe tu ciudad.', true); return; }
     if (datos.direccion.length < 5) { mostrarAviso('Escribe tu dirección de entrega.', true); return; }
-    const r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select('nombre,telefono,ciudad,direccion').single();
+    const casilla = form.elements.acepta_ofertas;
+    if (hayOfertas && casilla) datos.acepta_ofertas = !!casilla.checked;
+    let r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
+    if (r.error && hayOfertas && faltaColumna(r.error)) {
+      hayOfertas = false;
+      delete datos.acepta_ofertas;
+      r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
+    }
     if (r.error) {
       if (r.error.code === '23505') {
         const a = $('ct-aviso');
@@ -577,7 +606,40 @@
   }
 
   // ---------- arranque ----------
+  // ---------- baja de ofertas: enlace del correo daviercell.com/?baja=<codigo> (sin iniciar sesion) ----------
+  function revisarBaja() {
+    let tok = null;
+    try { tok = new URLSearchParams(location.search).get('baja'); } catch (e) { return; }
+    if (tok === null) return;
+    try {
+      const u = new URL(location.href);
+      u.searchParams.delete('baja');
+      history.replaceState(history.state, '', u.pathname + u.search + u.hash);
+    } catch (e) { /* navegador viejo */ }
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(tok)) {
+      abrir('baja', 'El enlace no es válido. Si quieres dejar de recibir ofertas, entra a Mi cuenta y desmarca la casilla.');
+      return;
+    }
+    fetch(SUPABASE_URL + '/rest/v1/rpc/baja_ofertas', {
+      method: 'POST',
+      headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ p_token: tok })
+    })
+      .then(function (r) { return r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status)); })
+      .then(function (ok) {
+        if (perfil) perfil.acepta_ofertas = false;
+        abrir('baja', ok === true
+          ? 'Listo: ya no recibirás ofertas por correo. Si cambias de opinión, puedes activarlas otra vez en Mi cuenta.'
+          : 'No encontramos ese enlace. Puede que la cuenta ya no exista. También puedes desmarcar la casilla en Mi cuenta.');
+      })
+      .catch(function (e) {
+        console.error('Error en la baja de ofertas:', e);
+        abrir('baja', 'No pudimos completar la baja. Revisa tu conexión e inténtalo de nuevo, o desmarca la casilla en Mi cuenta.');
+      });
+  }
+
   function iniciar() {
+    revisarBaja();
     const a = $('mi-cuenta');
     if (a) a.addEventListener('click', alClicEnlace('login'));
     const crear = $('t-crear'), entrar = $('t-ingresa');

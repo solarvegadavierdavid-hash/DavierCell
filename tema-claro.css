@@ -5,10 +5,12 @@
 
 /* ---- Boton (en el header) ---- */
 .btn-tema { order: 1; margin-left: auto; flex: 0 0 auto; width: 42px; height: 42px; border-radius: 50%; cursor: pointer;
-  border: 1px solid rgba(0,170,255,.45); background: rgba(10,100,220,.2); color: #19c8ff; font-size: 1.05rem;
+  border: 1px solid rgba(143,213,197,.45); background: rgba(26,77,75,.2); color: #8fd5c5; font-size: 1.05rem;
   display: inline-flex; align-items: center; justify-content: center; transition: background .2s, transform .2s; }
-.btn-tema:hover { background: rgba(25,200,255,.25); transform: rotate(18deg); }
-.btn-tema:focus-visible { outline: 2px solid #19c8ff; outline-offset: 2px; }
+.btn-tema:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { border: 1px solid rgba(0,170,255,.45); background: rgba(10,100,220,.2); color: #19c8ff; } /* tienda y vender: estilo original */
+.btn-tema:hover { background: rgba(143,213,197,.25); transform: rotate(18deg); }
+.btn-tema:hover:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(25,200,255,.25); } /* tienda y vender: estilo original */
+.btn-tema:focus-visible { outline: 2px solid #8fd5c5; outline-offset: 2px; }
 .menu-hamburguesa { order: 2; margin-left: 8px; }
 @media (min-width: 1024px) {
   .btn-tema { margin-left: 14px; }
@@ -21,54 +23,71 @@ html { color-scheme: dark; }
 body { transition: background-color .3s ease, color .3s ease; }
 
 /* ---- Variables del modo claro ---- */
-html[data-tema="claro"] { color-scheme: light; --txt: #0b1d3f; --muted: #4a6285; --cyan: #0a6cff; --blue: #0a5cff; --line: rgba(10,100,220,.3); --card: #ffffff; }
+html[data-tema="claro"] { color-scheme: light; --txt: #14202b; --muted: #56616d; --cyan: #1a4d4b; --blue: #1a4d4b; --line: rgba(26,77,75,.3); --card: #ffffff; }
+html[data-tema="claro"]:where([data-ruta=tienda], [data-ruta=vender]), html[data-tema="claro"] body:where([data-vista=tienda], [data-vista=vender]) { --txt: #0b1d3f; --muted: #4a6285; --cyan: #0a6cff; --blue: #0a5cff; --line: rgba(10,100,220,.3); } /* tienda y vender: estilo original */
 /* Header y footer conservan su aspecto oscuro de marca */
-html[data-tema="claro"] header, html[data-tema="claro"] footer { --txt: #e8f1ff; --muted: #9db4d6; --cyan: #19c8ff; --blue: #0a84ff; --line: rgba(0,170,255,.35); --card: rgba(9,28,62,.72); }
+html[data-tema="claro"] header, html[data-tema="claro"] footer { --txt: #e8edf2; --muted: #a3b0bd; --cyan: #8fd5c5; --blue: #2b766f; --line: rgba(143,213,197,.35); --card: rgba(21,31,40,.72); }
+html[data-tema="claro"] header:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { --txt: #e8f1ff; --muted: #9db4d6; --cyan: #19c8ff; --blue: #0a84ff; --line: rgba(0,170,255,.35); --card: rgba(9,28,62,.72); } /* tienda y vender: estilo original */
 
-html[data-tema="claro"] body { background: radial-gradient(1200px 600px at 75% -10%, #dbe8ff 0%, transparent 60%), #eef3fb; color: #0b1d3f; }
-html[data-tema="claro"] section h2 { color: #0b1d3f; }
+html[data-tema="claro"] body { background: radial-gradient(1200px 600px at 75% -10%, #e7efe9 0%, transparent 60%), #f7f4ee; color: #14202b; }
+html[data-tema="claro"] body:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: radial-gradient(1200px 600px at 75% -10%, #dbe8ff 0%, transparent 60%), #eef3fb; color: #0b1d3f; } /* tienda y vender: estilo original */
+html[data-tema="claro"] section h2 { color: #14202b; }
+html[data-tema="claro"] section h2:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .pqrs-form:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { box-shadow: 0 6px 22px rgba(10,60,160,.1); } /* tienda y vender: estilo original */
 
 /* ---- Titulos y textos que estaban en blanco ---- */
-html[data-tema="claro"] .hero-texto h1, html[data-tema="claro"] .hero-stat strong, html[data-tema="claro"] .cond-texto h2, html[data-tema="claro"] .cal-num, html[data-tema="claro"] #pqrs h2, html[data-tema="claro"] #calificaciones h2 { color: #0b1d3f; }
+html[data-tema="claro"] .cal-num, html[data-tema="claro"] #pqrs h2, html[data-tema="claro"] #calificaciones h2 { color: #14202b; }
 
 /* ---- Tarjetas y paneles ---- */
-html[data-tema="claro"] .hero-stats, html[data-tema="claro"] .pqrs-form, html[data-tema="claro"] .cal-score, html[data-tema="claro"] .cal-card { box-shadow: 0 6px 22px rgba(10,60,160,.1); }
-html[data-tema="claro"] .faq-item { background: #fff !important; border: 1px solid rgba(10,100,220,.3) !important; box-shadow: 0 3px 12px rgba(10,60,160,.08); }
-html[data-tema="claro"] .faq-item:hover { background: #f4f8ff !important; border-color: #0a6cff !important; }
-html[data-tema="claro"] .faq-pregunta { color: #0b1d3f; }
-html[data-tema="claro"] .faq-respuesta { border-top-color: rgba(10,100,220,.2); }
-html[data-tema="claro"] .faq-respuesta p { color: #3a5580; }
-html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 6px 22px rgba(10,60,160,.1); }
-html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #0b1d3f; }
-html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p, html[data-tema="claro"] .terminos-generales-bloque ul li { color: #3a5580; }
-html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3, html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] .bloque-calificacion h3, html[data-tema="claro"] #mensaje-gracias { color: #0a6cff; }
+html[data-tema="claro"] .pqrs-form, html[data-tema="claro"] .cal-score, html[data-tema="claro"] .cal-card { box-shadow: 0 6px 22px rgba(20,32,43,.1); }
+html[data-tema="claro"] .faq-item { background: #fff !important; border: 1px solid rgba(26,77,75,.3) !important; box-shadow: 0 3px 12px rgba(20,32,43,.08); }
+html[data-tema="claro"] .faq-item:hover { background: #f1f5f2 !important; border-color: #1a4d4b !important; }
+html[data-tema="claro"] .faq-pregunta { color: #14202b; }
+html[data-tema="claro"] .faq-respuesta { border-top-color: rgba(26,77,75,.2); }
+html[data-tema="claro"] .faq-respuesta p { color: #56616d; }
+html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(26,77,75,.3); box-shadow: 0 6px 22px rgba(20,32,43,.1); }
+html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #14202b; }
+html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p, html[data-tema="claro"] .terminos-generales-bloque ul li { color: #56616d; }
+html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3, html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] .bloque-calificacion h3, html[data-tema="claro"] #mensaje-gracias { color: #1a4d4b; }
 html[data-tema="claro"] .tecnico-hero-fondo { background-color: transparent; }
 
 /* ---- Formularios claros (la aceptacion de terminos conserva su estilo neon) ---- */
 html[data-tema="claro"] form input, html[data-tema="claro"] form textarea, html[data-tema="claro"] form select,
-html[data-tema="claro"] .pqrs-form input, html[data-tema="claro"] .pqrs-form select, html[data-tema="claro"] .pqrs-form textarea { background: #fff; color: #0b1d3f; border-color: rgba(10,100,220,.4); }
-html[data-tema="claro"] .estrellas-calificacion i { color: #c5d3ea; }
-html[data-tema="claro"] .estrellas-calificacion i.activo { color: #0a6cff; }
+html[data-tema="claro"] .pqrs-form input, html[data-tema="claro"] .pqrs-form select, html[data-tema="claro"] .pqrs-form textarea { background: #fff; color: #14202b; border-color: rgba(26,77,75,.4); }
+html[data-tema="claro"] form input:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] form textarea:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] form select:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .pqrs-form input:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .pqrs-form select:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .pqrs-form textarea:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; border-color: rgba(10,100,220,.4); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .estrellas-calificacion i { color: #cfe0d8; }
+html[data-tema="claro"] .estrellas-calificacion i.activo { color: #1a4d4b; }
 
 /* ---- Botones ---- */
-html[data-tema="claro"] .btn-primario { background: linear-gradient(90deg, #0a5cff, #19a8ff); color: #fff; }
-html[data-tema="claro"] .btn-secundario { border-color: #0a6cff; color: #0a6cff; }
-html[data-tema="claro"] .pqrs-form button { background: linear-gradient(90deg, #0a5cff, #19a8ff) !important; color: #fff !important; }
+html[data-tema="claro"] .btn-primario { background: linear-gradient(90deg, #1a4d4b, #60b8ac); color: #fff; }
+html[data-tema="claro"] .btn-primario:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: linear-gradient(90deg, #0a5cff, #19a8ff); } /* tienda y vender: estilo original */
+
+html[data-tema="claro"] .pqrs-form button { background: linear-gradient(90deg, #1a4d4b, #60b8ac) !important; color: #fff !important; }
+html[data-tema="claro"] .pqrs-form button:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: linear-gradient(90deg, #0a5cff, #19a8ff) !important; } /* tienda y vender: estilo original */
 html[data-tema="claro"] .cal-av { color: #fff; }
 
-/* ---- Imagenes pensadas sobre fondo oscuro: tarjetas con esquinas redondeadas ---- */
-
 /* ---- Tienda ---- */
-html[data-tema="claro"] #tienda, html[data-tema="claro"] .t-modal { --t-card: #ffffff; --t-borde: rgba(10,100,220,.35); --t-suave: #4a6285; --t-acento: #0a6cff; }
-html[data-tema="claro"] #tienda { background: radial-gradient(1200px 520px at 50% -8%, rgba(10,110,255,.12), transparent 60%), #eef3fb; color: #0b1d3f; }
-html[data-tema="claro"] .t-ben { background: #fff; color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
-html[data-tema="claro"] .t-segura { background: linear-gradient(135deg, #e3eeff, #fff); color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); }
-html[data-tema="claro"] .t-cat .n { background: rgba(10,100,220,.15); color: #16305f; }
-html[data-tema="claro"] .t-cat.activo .n { background: rgba(3,18,48,.25); color: #031230; }
-html[data-tema="claro"] .t-buscar input, html[data-tema="claro"] .t-chip { background: #fff; color: #0b1d3f; }
-html[data-tema="claro"] .t-chip.activo { background: linear-gradient(90deg, #17c5f6, #1a9bf0); color: #031230; }
-html[data-tema="claro"] .t-card { background: #fff; border-color: rgba(10,100,220,.3); box-shadow: 0 4px 16px rgba(10,60,160,.1); }
-html[data-tema="claro"] .t-card:hover { box-shadow: 0 8px 26px rgba(10,100,220,.25); }
-html[data-tema="claro"] .t-pag { background: #fff; color: #0a6cff; }
-html[data-tema="claro"] .t-modal-caja { background: #fff; color: #0b1d3f; box-shadow: 0 0 40px rgba(10,60,160,.3); }
-html[data-tema="claro"] .t-modal-cerrar { color: #0b1d3f; }
+html[data-tema="claro"] #tienda, html[data-tema="claro"] .t-modal { --t-card: #ffffff; --t-borde: rgba(26,77,75,.35); --t-suave: #56616d; --t-acento: #1a4d4b; }
+html[data-tema="claro"] #tienda:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .t-modal:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { --t-borde: rgba(10,100,220,.35); --t-suave: #4a6285; --t-acento: #0a6cff; } /* tienda y vender: estilo original */
+html[data-tema="claro"] #tienda { background: radial-gradient(1200px 520px at 50% -8%, rgba(86,179,167,.12), transparent 60%), #f7f4ee; color: #14202b; }
+html[data-tema="claro"] #tienda:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: radial-gradient(1200px 520px at 50% -8%, rgba(10,110,255,.12), transparent 60%), #eef3fb; color: #0b1d3f; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-ben { background: #fff; color: #14202b; box-shadow: 0 6px 22px rgba(20,32,43,.12); }
+html[data-tema="claro"] .t-ben:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-segura { background: linear-gradient(135deg, #e3eeff, #fff); color: #14202b; box-shadow: 0 6px 22px rgba(20,32,43,.12); }
+html[data-tema="claro"] .t-segura:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; box-shadow: 0 6px 22px rgba(10,60,160,.12); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-cat .n { background: rgba(26,77,75,.15); color: #283c4d; }
+html[data-tema="claro"] .t-cat .n:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(10,100,220,.15); color: #16305f; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-cat.activo .n { background: rgba(17,26,34,.25); color: #0d141a; }
+html[data-tema="claro"] .t-cat.activo .n:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(3,18,48,.25); color: #031230; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-buscar input, html[data-tema="claro"] .t-chip { background: #fff; color: #14202b; }
+html[data-tema="claro"] .t-chip.activo { background: linear-gradient(90deg, #8fd5c5, #57b3a7); color: #0d141a; }
+html[data-tema="claro"] .t-card { background: #fff; border-color: rgba(26,77,75,.3); box-shadow: 0 4px 16px rgba(20,32,43,.1); }
+html[data-tema="claro"] .t-card:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { border-color: rgba(10,100,220,.3); box-shadow: 0 4px 16px rgba(10,60,160,.1); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-card:hover { box-shadow: 0 8px 26px rgba(26,77,75,.25); }
+html[data-tema="claro"] .t-card:hover:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { box-shadow: 0 8px 26px rgba(10,100,220,.25); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-pag { background: #fff; color: #1a4d4b; }
+html[data-tema="claro"] .t-pag:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0a6cff; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-modal-caja { background: #fff; color: #14202b; box-shadow: 0 0 40px rgba(20,32,43,.3); }
+html[data-tema="claro"] .t-modal-caja:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; box-shadow: 0 0 40px rgba(10,60,160,.3); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .t-modal-cerrar { color: #14202b; }
+html[data-tema="claro"] .t-modal-cerrar:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; } /* tienda y vender: estilo original */

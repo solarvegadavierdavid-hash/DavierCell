@@ -151,7 +151,7 @@
     if (p.disponible === false) { avisar('Producto agotado', 'Este producto no se puede agregar por ahora.', null, 'alerta'); return; }
     // Registro obligatorio: si el cliente no tiene cuenta con sus datos completos, primero se registra y luego se agrega solo
     if (window.DCCuenta && window.DCCuenta.activo() && !window.DCCuenta.listo()) { window.DCCuenta.pedirRegistro(p); return; }
-    const precio = Math.round(Number(p.precio_oferta || p.precio));
+    const precio = precioVigente(p);
     if (!isFinite(precio) || precio <= 0) return;
     const nombre = String(p.nombre || p.codigo).slice(0, 120);
     let it = items.filter(function (x) { return x.c === p.codigo; })[0];
@@ -206,11 +206,19 @@
   }
 
   // ---------- precios al dia ----------
+  // Precio que paga el cliente: el de oferta solo si la oferta no ha vencido (fecha de fin, SQL 19)
+  function precioVigente(p) {
+    const vencida = p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now();
+    return Math.round(Number((!vencida && p.precio_oferta) || p.precio));
+  }
+  let conFinOferta = true;   // si la base aun no tiene oferta_hasta, se pide como antes
   async function refrescar() {
     if (!items.length) return;
     try {
       const cods = items.map(function (x) { return encodeURIComponent(x.c); }).join(',');
-      const r = await fetch(API + 'productos?select=codigo,nombre,precio,precio_oferta,disponible,activo,imagenes&codigo=in.(' + cods + ')', { headers: HEADERS });
+      const ruta = function (fin) { return API + 'productos?select=codigo,nombre,precio,precio_oferta,' + (fin ? 'oferta_hasta,' : '') + 'disponible,activo,imagenes&codigo=in.(' + cods + ')'; };
+      let r = await fetch(ruta(conFinOferta), { headers: HEADERS });
+      if (!r.ok && conFinOferta && r.status >= 400 && r.status < 500) { conFinOferta = false; r = await fetch(ruta(false), { headers: HEADERS }); }
       if (!r.ok) throw new Error('HTTP ' + r.status);
       const datos = await r.json();
       const mapa = {};
@@ -219,7 +227,7 @@
       items = items.filter(function (x) {
         const d = mapa[x.c];
         if (!d || d.activo === false) { quitados++; return false; }
-        const precio = Math.round(Number(d.precio_oferta || d.precio));
+        const precio = precioVigente(d);
         if (isFinite(precio) && precio > 0) x.p = precio;
         if (d.nombre) x.n = String(d.nombre).slice(0, 120);
         x.d = d.disponible !== false;

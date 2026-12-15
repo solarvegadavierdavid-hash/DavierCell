@@ -1,0 +1,648 @@
+/* =============================================
+   DAVIERCELL - Organizacion premium de las paginas (2026-12)
+   Piezas compartidas (pm-*) y el armado de cada seccion como en el diseno aprobado.
+   Se carga despues de premium.css. Los colores salen de las variables --pm-* (claro / oscuro).
+============================================= */
+
+/* ---------- Colores extra del diseno ---------- */
+body {
+  --pm-linea4: #c9bfae; --pm-vidrio: rgba(255,255,255,.94); --pm-estrella: #b7791f;
+  --pm-t-salvia2: #3f5446; --pm-t-durazno: #6e4a2f; --pm-t-durazno2: #5a4a3e; --pm-t-lavanda: #4c4566; --pm-t-niebla: #2d4f6e; --pm-t-rojo: #9b3b2b;
+  --pm-oscura: #14202b;
+}
+html[data-tema="oscuro"] body:not([data-vista="tienda"]) {
+  --pm-linea4: #3d4b58; --pm-vidrio: rgba(13,20,26,.92); --pm-estrella: #f0b44c;
+  --pm-t-salvia2: #b7d2c0; --pm-t-durazno: #efb991; --pm-t-durazno2: #dcc5b1; --pm-t-lavanda: #c9bff0; --pm-t-niebla: #a3c8ea; --pm-t-rojo: #f4a593;
+  --pm-oscura: #070b10;
+}
+
+/* ---------- Base de una pagina premium ---------- */
+html[data-tema] body section.pm-pag:is(#inicio, #servicios, #app, #tecnico, #condiciones, #pqrs, #privacidad) { max-width: none; margin: 0; padding: 0; background: transparent; color: var(--pm-tx); font-size: 16px; line-height: 1.6; }
+.pm-pag h1, .pm-pag h2, .pm-pag h3, .pm-pag p, .pm-pag ul, .pm-pag ol, .pm-pag dl, .pm-pag dd { margin: 0; }
+.pm-pag ul, .pm-pag ol { padding: 0; list-style: none; }
+.pm-ancho, .pm-pag .pm-ancho { box-sizing: border-box; width: 100%; max-width: 1280px; margin-left: auto; margin-right: auto;
+  padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
+.pm-bloque { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(56px, 7vw, 96px); }
+.pm-sin-arriba { padding-top: 0; }
+
+.pm-pag h1 { color: var(--pm-tx); font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -2px; font-weight: 600; margin-top: 20px; }
+html[data-tema] body .pm-pag h2 { color: var(--pm-tx); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -1px; font-weight: 600;
+  margin: 12px 0 0; padding: 0; text-align: left; }
+.pm-pag h3 { color: var(--pm-tx); font-weight: 600; letter-spacing: -.3px; }
+.pm-pag a { text-decoration: none; }
+
+.pm-mono, .pm-eti, .pm-nota { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; }
+.pm-eti { font-size: 13px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--pm-acc); }
+.pm-nota { font-size: 12.5px; letter-spacing: 1.2px; text-transform: uppercase; color: var(--pm-tx2); }
+.pm-acc { color: var(--pm-acc); }
+.pm-sub { color: var(--pm-tx2); margin-top: 8px !important; }
+.pm-lead { font-size: clamp(17px, 1.4vw, 19px); color: var(--pm-tx2); margin-top: 20px !important; max-width: 540px; }
+
+/* Botones */
+.pm-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
+.pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 10px;
+  font-weight: 600; font-size: 15.5px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: background .2s, border-color .2s, color .2s; }
+.pm-btn-pri { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff !important; }
+.pm-btn-pri:hover { background: var(--pm-pri-h); border-color: var(--pm-pri-h); }
+.pm-btn-sec { background: var(--pm-sup); border-color: var(--pm-linea); color: var(--pm-tx) !important; }
+.pm-btn-sec:hover { border-color: var(--pm-acc); color: var(--pm-acc) !important; }
+.pm-btn:focus-visible, .pm-enlace:focus-visible, .pm-falla:focus-visible, .pm-tarjeta:focus-visible, .pm-mini-card:focus-visible, .pm-tienda-card:focus-visible {
+  outline: 2px solid var(--pm-acc); outline-offset: 3px; }
+.pm-enlace { display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px; color: var(--pm-acc) !important; font-weight: 600;
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 14px; text-transform: uppercase; letter-spacing: .4px; }
+.pm-enlace:hover { color: var(--pm-acc-h) !important; }
+
+/* Encabezado de bloque con enlace a la derecha */
+.pm-cab-fila { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 32px; }
+
+/* Fondos pastel */
+.pm-salvia { background: var(--pm-salvia); }
+.pm-durazno { background: var(--pm-durazno); }
+.pm-lavanda { background: var(--pm-lavanda); }
+.pm-niebla { background: var(--pm-niebla); }
+.pm-salvia .pm-eti, .pm-salvia .pm-mono { color: var(--pm-t-salvia); }
+.pm-durazno .pm-eti, .pm-durazno .pm-mono { color: var(--pm-t-durazno); }
+.pm-lavanda .pm-eti, .pm-lavanda .pm-mono { color: var(--pm-t-lavanda); }
+.pm-durazno-tx { color: #f2b27c !important; }
+
+/* Franja blanca de ancho completo */
+.pm-franja { background: var(--pm-sup); border-top: 1px solid var(--pm-linea); border-bottom: 1px solid var(--pm-linea); }
+/* Bloque oscuro (tinta) */
+.pm-oscura { background: var(--pm-oscura); color: #e7ecf1; }
+html[data-tema] body .pm-oscura h2 { color: #fff; }
+.pm-oscura .pm-eti { color: #9fd1bf; }
+
+/* ======================= INICIO ======================= */
+/* Portada */
+.pm-portada { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 4vw, 56px); padding-top: clamp(40px, 5.5vw, 72px); padding-bottom: clamp(48px, 6vw, 80px); }
+.pm-portada-txt { flex: 1 1 520px; min-width: 0; }
+.pm-portada-foto { flex: 1 1 440px; min-width: 0; position: relative; }
+.pm-portada-foto img { display: block; width: 100%; aspect-ratio: 4 / 5; max-height: 640px; object-fit: cover; object-position: 42% 50%; border-radius: 22px; }
+.pm-vidrio { position: absolute; left: 20px; right: 20px; bottom: 20px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px 20px;
+  padding: 16px 18px; border-radius: 16px; background: var(--pm-vidrio); color: var(--pm-tx);
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12.5px; }
+.pm-vidrio p:first-child { color: var(--pm-tx2); text-transform: uppercase; }
+.pm-vidrio p + p { font-weight: 600; }
+.pm-datos { max-width: 520px; margin-top: 40px !important; border-top: 1px solid var(--pm-linea); font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 13.5px; }
+.pm-datos div { display: flex; justify-content: space-between; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--pm-linea); }
+.pm-datos dt { color: var(--pm-tx2); text-transform: uppercase; }
+.pm-datos dd { font-weight: 600; text-align: right; }
+.pm-datos dd a { color: var(--pm-acc); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Seguridad */
+.pm-seguridad { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); gap: 20px 32px; padding-top: 28px; padding-bottom: 28px; }
+.pm-seguridad li { display: flex; gap: 12px; align-items: center; }
+.pm-seguridad svg { flex: none; width: 26px; height: 26px; fill: none; stroke: var(--pm-acc); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.pm-seguridad .pm-mono { font-size: 12px; color: var(--pm-tx2); text-transform: uppercase; }
+.pm-seguridad p + p { font-weight: 600; font-size: 15px; }
+
+/* Marcas */
+.pm-marcas { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 36px; padding-top: 36px; }
+.pm-marcas ul { display: flex; flex-wrap: wrap; gap: 10px 34px; font-weight: 700; font-size: 19px; letter-spacing: 1.6px; color: var(--pm-tx3); }
+
+/* Diagnostico */
+/* Sin cuadro (pedido de Davier, 2026-12-14): el tono azul niebla aparece y se desvanece de lado a lado, sin bordes */
+.pm-bloque:has(> .pm-diag) { padding-top: clamp(8px, 1.5vw, 20px); padding-bottom: clamp(8px, 1.5vw, 20px); }
+.pm-diag { display: flex; flex-wrap: wrap; gap: 40px; align-items: flex-start; padding: clamp(44px, 5vw, 64px) 0;
+  border-image: linear-gradient(180deg, transparent, var(--pm-niebla) 22%, var(--pm-niebla) 78%, transparent) fill 0 / 0 / 0 100vmax; }
+.pm-diag .pm-eti { color: var(--pm-t-niebla); }
+.pm-diag-txt { flex: 1 1 300px; min-width: 0; }
+.pm-diag-lado { flex: 2 1 520px; min-width: 0; }
+.pm-fallas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(160px, 100%), 1fr)); gap: 10px; }
+.pm-falla { min-height: 50px; padding: 14px 16px; border-radius: 12px; border: 1px solid var(--pm-linea2); background: var(--pm-sup); color: var(--pm-tx);
+  font: inherit; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer; transition: background .15s, color .15s, border-color .15s; }
+.pm-falla:hover { border-color: var(--pm-acc); }
+.pm-falla[aria-pressed="true"] { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff; }
+.pm-diag-msg { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; margin-top: 16px; padding: 16px 18px; border-radius: 14px; background: var(--pm-sup); }
+.pm-diag-msg p { flex: 1 1 280px; font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 14px; color: var(--pm-tx); }
+
+/* Tarjetas de servicio con foto */
+/* Tarjetas de servicios mas compactas (pedido de Davier, 2026-12-14): foto mas baja y letra proporcionada en cualquier pantalla */
+.pm-tarjetas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(12px, 1.6vw, 20px); }
+.pm-tarjeta { display: block; padding: 10px 10px 18px; border-radius: 18px; color: var(--pm-tx) !important; transition: transform .2s; }
+.pm-tarjeta:hover { transform: translateY(-3px); }
+.pm-tarjeta img { display: block; width: 100%; height: clamp(150px, 13vw, 200px); object-fit: cover; border-radius: 12px; }
+.pm-tarjeta .pm-mono { font-size: 11.5px; margin: 14px 8px 0; }
+.pm-tarjeta h3 { font-size: clamp(17px, 1.45vw, 20px); margin: 2px 8px 0; }
+.pm-tarjeta p:last-child { margin: 4px 8px 0; font-size: 14px; color: var(--pm-tx2); }
+@media (min-width: 600px) and (max-width: 899px) { .pm-tarjeta img { height: 120px; } .pm-tarjeta p:last-child { font-size: 13px; } }
+@media (max-width: 599px) {
+  .pm-tarjetas { grid-template-columns: 1fr; }
+  .pm-tarjeta { display: grid; grid-template-columns: 96px minmax(0, 1fr); grid-template-rows: auto auto 1fr; column-gap: 14px; align-items: start; padding: 10px; border-radius: 16px; }
+  .pm-tarjeta img { grid-row: 1 / 4; width: 96px; height: 96px; border-radius: 10px; }
+  .pm-tarjeta .pm-mono { margin: 4px 0 0; }
+  .pm-tarjeta h3 { margin: 2px 0 0; font-size: 17px; }
+  .pm-tarjeta p:last-child { margin: 2px 0 0; font-size: 13.5px; }
+}
+.pm-durazno.pm-tarjeta p:last-child { color: var(--pm-t-durazno2); }
+.pm-salvia.pm-tarjeta p:last-child { color: var(--pm-t-salvia2); }
+.pm-lavanda.pm-tarjeta p:last-child { color: var(--pm-t-lavanda); }
+
+/* Proceso */
+/* Proceso como linea de tiempo (pedido de Davier, 2026-12-14): numero en circulo unido por una linea al siguiente paso */
+.pm-pasos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0 24px; margin-top: clamp(28px, 3.5vw, 44px) !important; }
+.pm-pasos li { position: relative; padding: 0; }
+.pm-pasos li::before { content: ""; position: absolute; top: 22px; left: 58px; right: -12px; height: 1px; background: linear-gradient(90deg, rgba(159,209,191,.5), rgba(159,209,191,.12)); }
+.pm-pasos li:last-child::before { display: none; }
+.pm-pasos .pm-mono { position: relative; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(159,209,191,.45);
+  background: rgba(159,209,191,.08); font-size: 13px; color: #9fd1bf; }
+.pm-pasos li:last-child .pm-mono { border-color: rgba(242,178,124,.6); background: rgba(242,178,124,.12); }
+.pm-pasos p:nth-child(2) { margin-top: 16px; font-weight: 600; font-size: clamp(17px, 1.4vw, 19px); color: #fff; }
+.pm-pasos p:nth-child(3) { margin-top: 4px; font-size: 14.5px; color: #a9b6c3; max-width: 30ch; }
+.pm-oscura > .pm-bloque:has(> .pm-pasos) { padding-top: clamp(48px, 5.5vw, 72px); padding-bottom: clamp(48px, 5.5vw, 72px); }
+/* Proceso mas arriba (pedido de Davier, 2026-12-14): menos aire entre las tarjetas de Servicios y la franja oscura,
+   y la franja mas delgada arriba y abajo. */
+.pm-bloque:has(> .pm-tarjetas) { padding-bottom: clamp(28px, 3vw, 40px); }
+html[data-tema] body .pm-oscura > .pm-bloque:has(> .pm-pasos) { padding-top: clamp(32px, 3.5vw, 48px); padding-bottom: clamp(32px, 3.5vw, 48px); }
+@media (max-width: 899px) {
+  .pm-pasos { grid-template-columns: 1fr; gap: 22px; }
+  .pm-pasos li { padding-left: 62px; min-height: 44px; }
+  .pm-pasos li::before { top: 50px; bottom: -18px; left: 22px; right: auto; width: 1px; height: auto; background: linear-gradient(180deg, rgba(159,209,191,.5), rgba(159,209,191,.12)); }
+  .pm-pasos .pm-mono { position: absolute; left: 0; top: 0; }
+  .pm-pasos p:nth-child(2) { margin-top: 0; padding-top: 10px; }
+}
+
+/* Tienda + Vender + App */
+.pm-mosaico { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr)); gap: 20px; }
+.pm-tienda-card { grid-column: 1 / -1; display: flex; flex-wrap: wrap; overflow: hidden; border-radius: 24px; color: var(--pm-tx) !important; }
+.pm-tienda-card > div { flex: 1 1 420px; padding: clamp(28px, 4vw, 44px); }
+.pm-tienda-card > div > p:not(.pm-eti):not(.pm-ir) { margin-top: 12px; color: var(--pm-t-salvia2); }
+.pm-tienda-card img { flex: 1 1 420px; min-width: 0; width: 100%; height: auto; min-height: 300px; max-height: 460px; aspect-ratio: 4 / 3; object-fit: cover; display: block; }
+.pm-checks { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 16px; margin-top: 20px !important;
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 13px; color: var(--pm-t-salvia); }
+.pm-checks li::before { content: "\2713\00a0"; }
+.pm-ir { margin-top: 24px; font-weight: 600; color: var(--pm-acc) !important; text-transform: uppercase; }
+.pm-mini-card { display: block; padding: clamp(28px, 3.5vw, 40px); border-radius: 24px; color: var(--pm-tx) !important; transition: transform .2s; }
+.pm-mini-card:hover, .pm-tienda-card:hover { transform: translateY(-3px); }
+.pm-mini-card h3 { font-size: clamp(22px, 2.2vw, 28px); margin-top: 12px; letter-spacing: -.5px; }
+.pm-mini-card p:not(.pm-eti):not(.pm-ir) { margin-top: 8px; }
+.pm-durazno.pm-mini-card p:not(.pm-eti):not(.pm-ir) { color: var(--pm-t-durazno2); }
+.pm-lavanda.pm-mini-card p:not(.pm-eti):not(.pm-ir) { color: var(--pm-t-lavanda); }
+.pm-app-card { display: flex; gap: 16px; overflow: hidden; padding-right: 0; padding-bottom: 0; }
+.pm-app-card > div { flex: 1 1 0; min-width: 0; padding-bottom: clamp(28px, 3.5vw, 40px); }
+.pm-app-card img { width: 34%; max-width: 150px; height: auto; align-self: flex-end; display: block; }
+html.dc-app .pm-app-card { display: none; }
+/* Sin marco con color suave (pedidos de Davier, 2026-12-14): Tienda, Vender y App escritos sobre el fondo, cada uno con su tono de la maqueta
+   (verde, durazno, lavanda) que aparece y se desvanece sin bordes. border-image pinta el tono por fuera de la caja sin mover nada. */
+html[data-tema] body .pm-mosaico { gap: 0; grid-template-columns: 1fr 1fr; padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
+html[data-tema] body .pm-mosaico > a { background: none; border-radius: 0; overflow: visible; }
+html[data-tema] body .pm-mosaico > a:hover { transform: none; }
+html[data-tema] body .pm-tienda-card { gap: clamp(24px, 4vw, 56px); align-items: center; padding: clamp(40px, 5vw, 64px) 0 clamp(28px, 3.5vw, 44px);
+  border-image: linear-gradient(180deg, transparent, var(--pm-salvia) 20%, var(--pm-salvia) 70%, transparent) fill 0 / 0 / 0 100vmax; }
+html[data-tema] body .pm-tienda-card > div { padding: 0; }
+html[data-tema] body .pm-tienda-card img { border-radius: 20px; max-height: 420px; }
+html[data-tema] body .pm-mosaico .pm-mini-card { display: flex; flex-direction: column; justify-content: center; padding: clamp(20px, 2.5vw, 32px) clamp(24px, 4vw, 56px) clamp(20px, 2.5vw, 32px) 0;
+  border-image: radial-gradient(farthest-side, var(--pm-durazno) 25%, transparent) fill 0 / 0 / 32px 72px; }
+html[data-tema] body .pm-mosaico .pm-app-card { padding-left: clamp(24px, 4vw, 56px); padding-right: 0;
+  flex-direction: row; align-items: center; border-image: radial-gradient(farthest-side, var(--pm-lavanda) 25%, transparent) fill 0 / 0 / 32px 72px; }
+html[data-tema] body .pm-mosaico .pm-app-card > div { padding-bottom: 0; }
+html[data-tema] body .pm-mosaico .pm-app-card img { border-radius: 12px; max-width: 92px; align-self: center; box-shadow: 0 10px 30px rgba(0,0,0,.18); }
+/* Orden de Vender y App (pedido de Davier, 2026-12-14): menos aire vacio arriba y abajo, el celular de la App
+   junto a su texto (antes quedaba pegado al borde, chocando con los botones flotantes) y un enlace de accion
+   en cada una, igual al "Visitar tienda" de arriba. */
+html[data-tema] body .pm-tienda-card { padding-top: clamp(28px, 3.5vw, 44px); padding-bottom: clamp(16px, 2vw, 24px); }
+html[data-tema] body .pm-mosaico .pm-mini-card { padding-top: clamp(16px, 2vw, 24px); padding-bottom: clamp(16px, 2vw, 24px); }
+html[data-tema] body .pm-mosaico .pm-app-card { justify-content: flex-start; gap: clamp(24px, 3vw, 40px); }
+html[data-tema] body .pm-mosaico .pm-app-card > div { flex: 0 1 auto; }
+html[data-tema] body .pm-mosaico .pm-app-card img { width: auto; max-width: none; height: clamp(150px, 13vw, 190px); flex: 0 0 auto; }
+html[data-tema] body .pm-mosaico .pm-mini-card .pm-ir { margin-top: 18px; font-size: 13.5px; letter-spacing: 1px; }
+html[data-tema] body .pm-mosaico a:hover h2, html[data-tema] body .pm-mosaico a:hover h3 { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 6px; }
+@media (max-width: 899px) {
+  html[data-tema] body .pm-mosaico { grid-template-columns: 1fr; }
+  html[data-tema] body .pm-mosaico .pm-mini-card { padding-right: 0; border-image-outset: 16px 28px; }
+  html[data-tema] body .pm-mosaico .pm-app-card { padding-left: 0; }
+}
+
+/* Calificaciones (las tarjetas las arma resenas.js; aqui solo los colores y el formulario) */
+html[data-tema] body #calificaciones.pm-cal {
+  --c-fondo: transparent; --c-tarjeta: var(--pm-sup); --c-tarjeta-2: var(--pm-sup); --c-borde: var(--pm-linea); --c-sombra: none;
+  --c-titulo: var(--pm-tx); --c-texto: var(--pm-tx3); --c-suave: var(--pm-tx2); --c-acento: var(--pm-acc);
+  --c-estrella: var(--pm-estrella); --c-estrella-off: var(--pm-linea4); --c-pill: var(--pm-salvia); --c-comilla: var(--pm-linea);
+  --c-campo: var(--pm-campo); --c-campo-borde: var(--pm-linea2); --c-icono: var(--pm-tx2); --c-foco: rgba(26,77,75,.14);
+  --c-boton: var(--pm-pri); --c-boton-texto: #fff; --c-boton-sombra: none; --c-avatar: var(--pm-salvia); --c-avatar-texto: var(--pm-acc); --c-linea: var(--pm-pri);
+  background: transparent; overflow: visible; text-align: left; }
+#calificaciones.pm-cal .pm-cab-fila { margin-bottom: 28px; }
+#calificaciones.pm-cal .cal-grid { max-width: none; }
+/* Calificaciones mas compactas (pedido de Davier, 2026-12-14): resumen y opiniones con medidas proporcionadas en cualquier pantalla */
+html[data-tema] body #calificaciones.pm-cal { --c-hueco: 14px; }
+html[data-tema] body #calificaciones.pm-cal .cal-grid { grid-template-columns: minmax(240px, 290px) minmax(0, 1fr); gap: 16px; }
+html[data-tema] body #calificaciones.pm-cal .cal-score { gap: 10px; padding: 18px 20px; border-radius: 16px; }
+html[data-tema] body #calificaciones.pm-cal .cal-score-tit { font-size: .74rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-score-cifra { gap: 12px; }
+html[data-tema] body #calificaciones.pm-cal .cal-num { font-size: clamp(2.4rem, 3.2vw, 3rem); }
+html[data-tema] body #calificaciones.pm-cal .cal-score-lado .cal-est { font-size: 1.05rem; letter-spacing: 2px; }
+html[data-tema] body #calificaciones.pm-cal .cal-score-lado small { font-size: .86rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-barras { gap: 4px; }
+html[data-tema] body #calificaciones.pm-cal .cal-barras li { grid-template-columns: 30px 1fr 18px; gap: 8px; font-size: .78rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-barra-pista { height: 6px; }
+html[data-tema] body #calificaciones.pm-cal .cal-ir-form { padding: 9px 14px; border-radius: 10px; font-size: .92rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-card.cal-slide { min-height: 0; padding: 18px 20px; border-radius: 16px; }
+html[data-tema] body #calificaciones.pm-cal .cal-card .est { font-size: 1rem; letter-spacing: 2px; }
+html[data-tema] body #calificaciones.pm-cal .cal-coment { margin: 10px 0 14px; font-size: clamp(.95rem, 1.05vw, 1.05rem); }
+html[data-tema] body #calificaciones.pm-cal .cal-card .cal-user { gap: 10px; padding-top: 12px; }
+html[data-tema] body #calificaciones.pm-cal .cal-card .cal-av { width: 36px; height: 36px; font-size: .95rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-card strong { font-size: .95rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-rol { font-size: .78rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-slide::after { top: 8px; right: 16px; font-size: 2.8rem; }
+html[data-tema] body #calificaciones.pm-cal .cal-flecha { width: 34px; height: 34px; }
+@media (max-width: 899px) { html[data-tema] body #calificaciones.pm-cal .cal-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { html[data-tema] body #calificaciones.pm-cal .cal-card.cal-slide { min-height: 170px; } }
+/* Sin marco (pedido de Davier, 2026-12-14): texto y formulario escritos sobre el fondo, separados por una linea fina */
+.pm-cal-bloque { display: flex; flex-wrap: wrap; margin-top: 20px; scroll-margin-top: 90px; }
+.pm-cal-aside { flex: 1 1 340px; min-width: 0; padding: 8px clamp(24px, 4vw, 56px) 8px 0; color: var(--pm-tx); }
+.pm-cal-aside .pm-eti { color: var(--pm-acc); font-size: 12.5px; }
+html[data-tema] body .pm-cal-aside h3 { margin-top: 8px; font-size: 28px; color: var(--pm-tx); }
+.pm-cal-aside > p:not(.pm-eti) { margin-top: 8px; color: var(--pm-tx2); }
+.pm-cal-aside ul { display: grid; gap: 16px; margin-top: 24px !important; }
+.pm-cal-aside li { display: flex; gap: 14px; }
+.pm-cal-aside li .pm-mono { color: var(--pm-acc); }
+.pm-cal-aside strong { display: block; color: var(--pm-tx); font-weight: 600; }
+.pm-cal-aside li span:not(.pm-mono) { display: block; color: var(--pm-tx2); font-size: 14.5px; }
+.pm-cal-form { flex: 2 1 460px; min-width: 0; padding: 8px 0 8px clamp(24px, 4vw, 56px); border-left: 1px solid var(--pm-linea); }
+@media (max-width: 860px) {
+  .pm-cal-aside { padding: 0 0 24px; }
+  .pm-cal-form { padding: 24px 0 0; border-left: 0; border-top: 1px solid var(--pm-linea); }
+}
+.pm-form { display: grid; gap: 14px; align-content: start; }
+.pm-form-tit { font-weight: 600; }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion { display: flex; justify-content: flex-start; gap: 8px; margin: 0; }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion i { font-size: 30px; color: var(--pm-linea4); filter: none; cursor: pointer; }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion i.activo, html[data-tema] body #calificaciones .pm-form .estrellas-calificacion:hover i { color: var(--pm-estrella); }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion i:hover ~ i { color: var(--pm-linea4); }
+.pm-campo { display: grid; gap: 6px; font-size: 14px; font-weight: 600; color: var(--pm-tx); }
+.pm-campo input, .pm-campo textarea, .pm-campo select { box-sizing: border-box; width: 100%; min-height: 46px; padding: 12px; border: 1px solid var(--pm-linea2); border-radius: 10px;
+  background: var(--pm-campo); color: var(--pm-tx); font: inherit; font-weight: 400; }
+.pm-campo textarea { resize: vertical; min-height: 96px; }
+.pm-campo input:focus, .pm-campo textarea:focus, .pm-campo select:focus { outline: 2px solid var(--pm-acc); outline-offset: 1px; border-color: var(--pm-acc); }
+html[data-tema] body #calificaciones .pm-form .cal-legal { margin: 0; font-size: 13px; color: var(--pm-tx2); text-align: left; }
+html[data-tema] body #calificaciones .pm-form .cal-autoriza { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--pm-tx); text-align: left; }
+html[data-tema] body #calificaciones .pm-form .cal-autoriza input { width: 18px; height: 18px; margin-top: 3px; flex: none; }
+html[data-tema] body #calificaciones .pm-form #boton-enviar-calificacion { justify-self: start; width: auto; min-height: 50px; margin: 0; padding: 0 24px;
+  border-radius: 10px; font-size: 15.5px; font-weight: 600; background: var(--pm-pri); color: #fff; box-shadow: none; }
+html[data-tema] body #calificaciones .pm-form #boton-enviar-calificacion::before { display: none; }
+html[data-tema] body #calificaciones .pm-form #boton-enviar-calificacion:hover { background: var(--pm-pri-h); }
+/* Formulario de calificacion mas compacto (pedido de Davier, 2026-12-14): campos, estrellas y boton a medida, con ancho maximo */
+html[data-tema] body #calificaciones .pm-form { gap: 12px; max-width: 680px; }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion { gap: 6px; }
+html[data-tema] body #calificaciones .pm-form .estrellas-calificacion i { font-size: 24px; }
+html[data-tema] body #calificaciones .pm-campo { gap: 5px; font-size: 13.5px; }
+html[data-tema] body #calificaciones .pm-campo input { min-height: 42px; padding: 9px 12px; }
+html[data-tema] body #calificaciones .pm-campo textarea { min-height: 84px; padding: 10px 12px; }
+html[data-tema] body #calificaciones .pm-form .cal-legal { font-size: 12.5px; line-height: 1.55; }
+html[data-tema] body #calificaciones .pm-form .cal-autoriza { font-size: 13.5px; }
+html[data-tema] body #calificaciones .pm-form .cal-autoriza input { width: 16px; height: 16px; }
+html[data-tema] body #calificaciones .pm-form #boton-enviar-calificacion { min-height: 44px; padding: 0 22px; font-size: 14.5px; }
+
+@media (max-width: 699px) {
+  .pm-portada-foto img { aspect-ratio: 4 / 3.4; }
+  .pm-vidrio { left: 12px; right: 12px; bottom: 12px; padding: 12px 14px; font-size: 11.5px; }
+  .pm-datos dd { font-size: 12.5px; }
+  .pm-checks { grid-template-columns: 1fr; }
+  .pm-acciones .pm-btn { flex: 1 1 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .pm-tarjeta, .pm-mini-card, .pm-tienda-card { transition: none; } .pm-tarjeta:hover, .pm-mini-card:hover, .pm-tienda-card:hover { transform: none; } }
+html[data-tema] body #calificaciones #form-calificacion.pm-form { display: grid; gap: 14px; margin: 0; text-align: left; }
+
+/* ======================= PIEZAS DE PAGINAS INTERNAS ======================= */
+/* Cabecera de pagina: titulo grande a la izquierda, texto a la derecha */
+.pm-cabecera { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-end; gap: 24px 48px;
+  padding-top: clamp(40px, 5.5vw, 72px); padding-bottom: clamp(32px, 4vw, 56px); }
+.pm-cabecera-tit { flex: 1 1 560px; min-width: 0; }
+html[data-tema] body .pm-pag .pm-titulo { font-size: clamp(36px, 5vw, 68px); line-height: 1.03; letter-spacing: -2px; margin-top: 18px; }
+.pm-cabecera-txt { flex: 1 1 340px; max-width: 440px; color: var(--pm-tx2); font-size: clamp(16px, 1.3vw, 18px); }
+.pm-t-salvia { color: var(--pm-t-salvia) !important; } .pm-t-durazno { color: var(--pm-t-durazno) !important; }
+.pm-t-lavanda { color: var(--pm-t-lavanda) !important; } .pm-t-niebla { color: var(--pm-t-niebla) !important; }
+
+/* Rejilla de celdas unidas por lineas finas */
+.pm-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 1px; overflow: hidden;
+  border: 1px solid var(--pm-linea); border-radius: 22px; background: var(--pm-linea); }
+.pm-celda { display: flex; gap: 20px; padding: clamp(20px, 2.6vw, 32px); background: var(--pm-sup); color: var(--pm-tx) !important; transition: background .2s; }
+a.pm-celda:hover { background: var(--pm-campo); }
+.pm-celda img { flex: none; width: 96px; height: 96px; object-fit: cover; border-radius: 14px; }
+.pm-celda .pm-mono { font-size: 12px; }
+.pm-celda h3 { margin-top: 4px; font-size: 21px; }
+.pm-celda p:not(.pm-mono) { margin-top: 4px; color: var(--pm-tx2); font-size: 15px; }
+.pm-mas { display: inline-block; margin-top: 10px; font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 13px; font-weight: 600;
+  text-transform: uppercase; color: var(--pm-acc); }
+
+/* Tres cajas */
+.pm-tres { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 20px; }
+.pm-caja { display: block; padding: clamp(24px, 3vw, 32px); border-radius: 22px; color: var(--pm-tx) !important; }
+.pm-caja .pm-mono { font-size: 13px; text-transform: uppercase; }
+.pm-caja-tit { margin-top: 8px; font-size: 22px; font-weight: 600; line-height: 1.3; }
+.pm-caja-borde { background: var(--pm-sup); border: 1px solid var(--pm-linea); font-size: 15px; }
+/* Android / iPhone / Entrega sin cuadro (pedido de Davier, 2026-12-14): texto sobre el fondo con un resplandor suave de su tono, sin bordes */
+html[data-tema] body .pm-bloque.pm-tres { gap: clamp(24px, 4vw, 56px); padding-top: clamp(32px, 4vw, 56px); padding-bottom: clamp(32px, 4vw, 56px); }
+html[data-tema] body .pm-tres > .pm-caja { align-self: start; background: none; border: 0; border-radius: 0; padding: clamp(20px, 2.5vw, 32px) 0; }
+html[data-tema] body .pm-tres > .pm-caja.pm-salvia { border-image: radial-gradient(farthest-side, var(--pm-salvia) 25%, transparent) fill 0 / 0 / 40px 56px; }
+html[data-tema] body .pm-tres > .pm-caja.pm-lavanda { border-image: radial-gradient(farthest-side, var(--pm-lavanda) 25%, transparent) fill 0 / 0 / 40px 56px; }
+html[data-tema] body .pm-tres > .pm-caja-borde { border-image: radial-gradient(farthest-side, var(--pm-niebla) 25%, transparent) fill 0 / 0 / 40px 56px; }
+html[data-tema] body .pm-tres > a.pm-caja:hover .pm-caja-tit { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 5px; }
+.pm-lista-check li { margin-top: 10px; }
+.pm-lista-check li::before { content: "\2713\00a0"; color: var(--pm-acc); font-weight: 600; }
+.pm-lista-check a { color: var(--pm-acc); text-decoration: underline; text-underline-offset: 3px; }
+
+/* Filas tipo tabla (sobre fondo oscuro) */
+/* Servicios especializados mas arriba (pedido de Davier, 2026-12-14): menos aire entre Android/iPhone/Entrega
+   y la franja oscura, y la franja con menos relleno arriba. */
+html[data-tema] body .pm-bloque.pm-tres:has(+ .pm-oscura) { padding-bottom: clamp(16px, 2vw, 28px); }
+html[data-tema] body .pm-oscura > .pm-bloque:has(> .pm-filas) { padding-top: clamp(32px, 3.5vw, 48px); padding-bottom: clamp(40px, 4.5vw, 64px); }
+.pm-filas { margin-top: clamp(24px, 2.5vw, 32px) !important; border-top: 1px solid #2c3a47; }
+.pm-filas li { display: flex; flex-wrap: wrap; gap: 8px 32px; padding: 20px 0; border-bottom: 1px solid #2c3a47; }
+.pm-filas li p:nth-child(1) { flex: 0 0 70px; color: #9fd1bf; }
+.pm-filas li p:nth-child(2) { flex: 1 1 280px; font-weight: 600; color: #fff; }
+.pm-filas li p:nth-child(3) { flex: 2 1 400px; color: #a9b6c3; font-size: 15px; }
+.pm-oscura .pm-acciones { margin-top: 40px; }
+.pm-btn-claro { background: #f7f4ee; border-color: #f7f4ee; color: #14202b !important; }
+.pm-btn-claro:hover { background: #fff; }
+.pm-btn-linea { background: transparent; border-color: #3a4957; color: #fff !important; }
+.pm-btn-linea:hover { border-color: #9fd1bf; }
+
+/* ======================= SOBRE EL TECNICO ======================= */
+.pm-perfil { display: flex; flex-wrap: wrap; align-items: center; gap: clamp(32px, 4vw, 56px); padding-top: clamp(40px, 5.5vw, 72px); padding-bottom: clamp(48px, 6vw, 88px); }
+/* Sobre el tecnico mas compacto (pedido de Davier, 2026-12-14): menos aire entre el perfil y la franja
+   "Por que elegir DAVIERCELL" y menos relleno arriba de esa franja. */
+html[data-tema] body #tecnico .pm-perfil { padding-bottom: clamp(28px, 3vw, 40px); }
+html[data-tema] body #tecnico .pm-franja > .pm-bloque:first-child { padding-top: clamp(32px, 3.5vw, 48px); }
+.pm-perfil-foto { position: relative; flex: 1 1 380px; max-width: 480px; margin: 0 auto; }
+.pm-perfil-foto img { display: block; width: 100%; height: auto; aspect-ratio: 419 / 400; object-fit: cover; border-radius: 22px; }
+.pm-sello { position: absolute; left: 16px; top: 16px; padding: 6px 10px; border-radius: 8px; background: var(--pm-sup); color: var(--pm-acc);
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12px; text-transform: uppercase; }
+.pm-perfil-txt { flex: 1 1 520px; min-width: 0; }
+.pm-cargo { margin-top: 10px !important; font-size: 14px; color: var(--pm-tx2); }
+.pm-cita { margin-top: 32px !important; font-style: italic; font-size: clamp(22px, 2.4vw, 32px); line-height: 1.3; color: var(--pm-acc); }
+.pm-perfil-desc { margin-top: 20px !important; max-width: 560px; font-size: 18px; color: var(--pm-tx3); }
+.pm-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 28px !important; }
+.pm-chips li { padding: 8px 12px; border-radius: 8px; font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 13px; text-transform: uppercase; color: var(--pm-tx); }
+html[data-tema] body .pm-pag .pm-h2-corto { max-width: 680px; }
+/* Motivos sin cuadro (pedido de Davier, 2026-12-14): 8 motivos en 4 columnas, numero en circulo como en el Proceso */
+.pm-motivos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) clamp(20px, 3vw, 40px); margin-top: clamp(28px, 3.5vw, 44px) !important; }
+.pm-motivos li { padding: 0; background: none; }
+.pm-motivos .pm-mono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pm-acc) 45%, transparent);
+  background: color-mix(in srgb, var(--pm-acc) 9%, transparent); font-size: 12px; color: var(--pm-acc); }
+.pm-motivos p:nth-child(2) { margin-top: 14px; font-weight: 600; font-size: clamp(16.5px, 1.35vw, 18px); }
+.pm-motivos p:nth-child(3) { margin-top: 2px; color: var(--pm-tx2); font-size: 14.5px; }
+@media (max-width: 899px) { .pm-motivos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 559px) {
+  .pm-motivos { grid-template-columns: 1fr; gap: 20px; }
+  .pm-motivos li { position: relative; padding-left: 56px; min-height: 40px; }
+  .pm-motivos .pm-mono { position: absolute; left: 0; top: 0; }
+  .pm-motivos p:nth-child(2) { margin-top: 0; padding-top: 8px; }
+}
+
+/* ======================= APP ======================= */
+html[data-tema] body #app.pm-pag { --ap-caja: var(--pm-sup); --ap-linea: var(--pm-linea); --ap-texto: var(--pm-tx2); }
+/* Portada sin huecos (pedido de Davier, 2026-12-14): el celular era mucho mas alto que el texto y dejaba
+   un espacio grande arriba y abajo del titulo. Celular mas bajo y menos relleno arriba. */
+.pm-app-portada { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: clamp(32px, 4vw, 56px);
+  padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(24px, 3vw, 40px); }
+.pm-app-txt { flex: 1 1 520px; min-width: 0; }
+.pm-flechas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 10px 24px; margin-top: 28px !important;
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 13.5px; text-transform: uppercase; color: var(--pm-acc); }
+.pm-flechas li::before { content: "\2192\00a0"; }
+html[data-tema] body #app .pm-app-portada .ap-telefono { flex: 0 0 auto; width: min(236px, 70vw); margin: 0 auto 48px; }
+.pm-capturas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }
+.pm-capturas figure { margin: 0; padding: 14px 14px 12px; border-radius: 22px; background: var(--pm-sup); border: 1px solid var(--pm-linea); text-align: center; }
+.pm-capturas img { display: block; width: 100%; height: auto; border-radius: 14px; }
+.pm-capturas figcaption { margin-top: 10px; font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12px; text-transform: uppercase; color: var(--pm-tx2); }
+.pm-app-instalar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(24px, 4vw, 56px); padding: clamp(24px, 4vw, 48px);
+  border-radius: 24px; background: var(--pm-salvia); }
+.pm-app-instalar .pm-eti { color: var(--pm-t-salvia); }
+/* Instalacion sin cuadros (pedido de Davier, 2026-12-14): verde suave de lado a lado y la caja del QR/pasos directa sobre el */
+html[data-tema] body #app .pm-bloque:has(> .pm-app-instalar) { padding-top: clamp(8px, 1.5vw, 20px); padding-bottom: clamp(8px, 1.5vw, 20px); }
+html[data-tema] body #app .pm-app-instalar { padding: clamp(40px, 5vw, 64px) 0; border-radius: 0; background: none;
+  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 25%, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 75%, transparent) fill 0 / 0 / 0 100vmax; }
+html[data-tema] body #app .pm-app-instalar .ap-caja { padding: 0; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; }
+html[data-tema] body #app .ap-caja { background: var(--pm-sup); border-color: var(--pm-linea); box-shadow: none; }
+html[data-tema] body #app .ap-caja h3 { color: var(--pm-tx); }
+html[data-tema] body #app .ap-btn:not(.ap-btn-sec) { background: var(--pm-pri); color: #fff; border: 0; box-shadow: none; }
+html[data-tema] body #app .ap-btn-sec { background: var(--pm-sup); color: var(--pm-tx); border: 1px solid var(--pm-linea2); }
+/* Preguntas dentro de Instalacion (pedido de Davier, 2026-12-14): llenan el espacio vacio de la izquierda,
+   en lista compacta. Computador: titulo y preguntas a la izquierda, QR/pasos a la derecha.
+   Celular: titulo -> pasos -> preguntas. */
+html[data-tema] body #app .pm-app-instalar { grid-template-rows: auto 1fr; }
+html[data-tema] body #app .pm-app-instalar-cab { grid-column: 1; grid-row: 1; }
+html[data-tema] body #app .pm-app-preguntas { grid-column: 1; grid-row: 2; align-self: start; }
+html[data-tema] body #app .pm-app-instalar .ap-instalar { grid-column: 2; grid-row: 1 / span 2; }
+html[data-tema] body #app .ap-preguntas { grid-template-columns: 1fr; gap: 8px; margin-top: 12px; }
+html[data-tema] body #app .ap-preguntas summary { padding: 11px 16px; font-size: 15px; }
+html[data-tema] body #app .ap-preguntas summary::after { font-size: 1.15rem; }
+html[data-tema] body #app .ap-preguntas p { padding: 0 16px 13px; font-size: 14px; }
+html[data-tema] body #app .ap-preguntas details { background: var(--pm-sup); border-color: var(--pm-linea); box-shadow: none; }
+html[data-tema] body #app .ap-preguntas summary { color: var(--pm-tx); }
+html[data-tema] body #app .ap-preguntas summary::after { color: var(--pm-acc); }
+html[data-tema] body #app .ap-preguntas p { color: var(--pm-tx2); }
+html[data-tema] body #app .ap-preguntas p b { color: var(--pm-tx); }
+@media (max-width: 900px) {
+  .pm-capturas { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pm-app-instalar { grid-template-columns: 1fr; }
+  html[data-tema] body #app .pm-app-instalar { grid-template-rows: none; }
+  html[data-tema] body #app .pm-app-instalar-cab,
+  html[data-tema] body #app .pm-app-preguntas,
+  html[data-tema] body #app .pm-app-instalar .ap-instalar { grid-column: 1; grid-row: auto; }
+  html[data-tema] body #app .pm-app-preguntas { order: 3; }
+}
+@media (max-width: 760px) {
+  html[data-tema] body #app .pm-app-portada .ap-telefono { display: none; }
+  .pm-app-instalar .ap-instalar { display: grid; }
+}
+
+/* ======================= CONDICIONES ======================= */
+html[data-tema] body #condiciones.pm-pag {
+  --c-fondo: transparent; --c-panel: var(--pm-sup); --c-campo: var(--pm-campo); --c-tile: var(--pm-slot); --c-activo: var(--pm-salvia);
+  --c-borde: var(--pm-linea); --c-borde-2: var(--pm-linea2);
+  --c-titulo: var(--pm-tx); --c-texto: var(--pm-tx3); --c-suave: var(--pm-tx2); --c-acento: var(--pm-acc); --c-icono: var(--pm-acc);
+  --c-boton: var(--pm-pri); --c-boton-texto: #fff; --c-boton-sombra: none;
+  background: transparent; overflow: visible; }
+html[data-tema] body #condiciones.pm-pag .tecnico-hero-fondo { padding: 0 0 clamp(56px, 7vw, 88px); }
+.pm-cond-cab { padding-top: clamp(40px, 5vw, 64px); }
+.pm-claves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 1px; margin-top: 28px !important; overflow: hidden;
+  border: 1px solid var(--pm-linea); border-radius: 16px; background: var(--pm-linea); }
+.pm-claves div { padding: 18px 20px; background: var(--pm-sup); }
+.pm-claves dt { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12px; text-transform: uppercase; color: var(--pm-tx2); }
+.pm-claves dd { font-weight: 600; }
+/* Datos clave sin cuadro (pedido de Davier, 2026-12-14): sobre el fondo, separados solo por lineas verticales finas */
+.pm-claves { gap: 0; overflow: visible; border: 0 !important; border-radius: 0 !important; background: none !important; }
+.pm-claves div { padding: 4px clamp(16px, 2vw, 28px); background: none; border-left: 1px solid var(--pm-linea); }
+.pm-claves div:first-child { padding-left: 0; border-left: 0; }
+.pm-claves dt { color: var(--pm-acc); }
+@media (max-width: 999px) {
+  .pm-claves { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 18px; }
+  .pm-claves div:nth-child(odd) { padding-left: 0; border-left: 0; }
+}
+@media (max-width: 479px) {
+  .pm-claves { grid-template-columns: 1fr; row-gap: 14px; }
+  .pm-claves div { padding: 0 0 0 14px; border-left: 2px solid color-mix(in srgb, var(--pm-acc) 45%, transparent); }
+  .pm-claves div:nth-child(odd), .pm-claves div:first-child { padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--pm-acc) 45%, transparent); }
+}
+.pm-cond-cab .pm-enlace { margin-top: 18px; padding-left: 0; padding-right: 0; }
+/* Los 3 bloques: mismo ancho que el resto y etiqueta tipo codigo */
+html[data-tema] body #condiciones.pm-pag .cd-bloque { box-sizing: border-box; max-width: 1280px; margin: clamp(40px, 5vw, 64px) auto 0; padding: 0 clamp(16px, 3vw, 32px); }
+html[data-tema] body #condiciones.pm-pag .cd-subtitulo.pm-paso { display: block; margin: 0 0 6px; color: var(--pm-acc); font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size: 13px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; }
+html[data-tema] body #condiciones.pm-pag .cd-ayuda { margin-left: 0; padding-left: 0; text-align: left; color: var(--pm-tx2); }
+/* Los 3 pasos unidos por un hilo (pedido de Davier, 2026-12-14): numero en circulo a la izquierda y una linea que baja
+   de un paso al siguiente, para que se lea como un solo recorrido (consulta -> lee -> acepta) */
+#condiciones .pm-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Menos aire entre los datos clave y los pasos, y entre paso y paso (pedido de Davier, 2026-12-14) */
+html[data-tema] body #condiciones.pm-pag { --cd-m: clamp(28px, 3vw, 40px); --cd-x: clamp(16px, 3vw, 32px); }
+html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso) { position: relative; margin-top: var(--cd-m); padding-left: calc(var(--cd-x) + 60px); }
+html[data-tema] body #condiciones.pm-pag .cd-subtitulo.pm-paso { display: flex; align-items: center; min-height: 40px; margin: 0 0 14px; color: var(--pm-tx);
+  font-family: inherit; font-size: clamp(18px, 1.6vw, 21px); font-weight: 600; letter-spacing: -.2px; text-transform: none; }
+html[data-tema] body #condiciones.pm-pag .pm-paso-n { position: absolute; left: var(--cd-x); top: 0; z-index: 4; display: grid; place-items: center; width: 40px; height: 40px;
+  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pm-acc) 55%, transparent); background: var(--pm-fondo); color: var(--pm-acc);
+  font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 500; letter-spacing: 0; box-shadow: 0 0 0 6px var(--pm-fondo); }
+html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso)::before { content: ""; position: absolute; z-index: 3; left: calc(var(--cd-x) + 19.5px); top: 40px; bottom: calc(-1 * var(--cd-m));
+  width: 1px; background: linear-gradient(180deg, color-mix(in srgb, var(--pm-acc) 60%, transparent), color-mix(in srgb, var(--pm-acc) 25%, transparent)); }
+html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso):has(.aceptacion-terminos-bloque)::before { display: none; }
+html[data-tema] body #condiciones.pm-pag .cd-bloque:has(.aceptacion-terminos-bloque) .pm-paso-n { border-color: color-mix(in srgb, var(--pm-acc) 80%, transparent); background: var(--pm-acc); color: var(--pm-fondo); }
+@media (max-width: 699px) {
+  html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso) { padding-left: var(--cd-x); }
+  html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso)::before { display: none; }
+  html[data-tema] body #condiciones.pm-pag .pm-paso-n { position: static; flex: none; width: 34px; height: 34px; margin-right: 12px; box-shadow: none; }
+}
+html[data-tema] body #condiciones.pm-pag .cond-item { border-radius: 12px; }
+html[data-tema] body #condiciones.pm-pag .cond-item[aria-pressed="true"] { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff; }
+html[data-tema] body #condiciones.pm-pag .cond-item[aria-pressed="true"] * { color: #fff; }
+html[data-tema] body #condiciones.pm-pag .cd-detalle { border-radius: 22px; }
+/* Tarjeta de dudas (pedido de Davier, 2026-12-14): llena el hueco que quedaba a la derecha, porque la lista de 7 temas
+   es mas alta que el detalle. En computador va al pie de la columna derecha, alineada con el final de la lista. */
+html[data-tema] body #condiciones .cd-duda { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px;
+  padding: clamp(18px, 2vw, 24px) clamp(20px, 2.5vw, 28px); border-radius: 20px; background: var(--pm-sup); border: 1px solid var(--pm-linea); }
+html[data-tema] body #condiciones .cd-duda > div { flex: 1 1 260px; min-width: 0; }
+html[data-tema] body #condiciones .cd-duda-tit { margin: 0; font-weight: 600; font-size: clamp(17px, 1.4vw, 19px); color: var(--pm-tx); }
+html[data-tema] body #condiciones .cd-duda-txt { margin: 4px 0 0; font-size: 14.5px; color: var(--pm-tx2); }
+html[data-tema] body #condiciones .cd-duda .pm-btn { flex: 0 0 auto; }
+@media (min-width: 900px) {
+  html[data-tema] body #condiciones .cd-temas { grid-template-rows: 1fr auto; }
+  html[data-tema] body #condiciones .cd-temas > .condiciones-menu { grid-column: 1; grid-row: 1 / span 2; }
+  html[data-tema] body #condiciones .cd-temas > .cd-detalle { grid-column: 2; grid-row: 1; }
+  html[data-tema] body #condiciones .cd-temas > .cd-duda { grid-column: 2; grid-row: 2; align-self: end; }
+}
+/* Detalle del tema sin cuadro (pedido de Davier, 2026-12-14): texto directo sobre el fondo, junto a la lista de temas */
+html[data-tema] body #condiciones.pm-pag .condicion-detalle { height: auto; padding: 6px 0 0 clamp(8px, 2vw, 28px); background: none; border: 0; border-radius: 0; box-shadow: none; }
+html[data-tema] body #condiciones.pm-pag .condicion-detalle h3 { font-size: clamp(1.2rem, 1.6vw, 1.45rem); }
+@media (max-width: 899px) { html[data-tema] body #condiciones.pm-pag .condicion-detalle { padding: 8px 0 0; } }
+/* Terminos: tarjeta blanca. Aceptacion: tarjeta salvia */
+/* Sin marco (pedido de Davier, 2026-12-14): tono azul suave de lado a lado, como el verde del 03 */
+html[data-tema] body #condiciones.pm-pag .terminos-generales-bloque { background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
+  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-niebla) 50%, transparent) 30%, color-mix(in srgb, var(--pm-niebla) 50%, transparent) 70%, transparent) fill 0 / 0 / 0 100vmax; }
+html[data-tema] body #condiciones.pm-pag .cond-banner { padding: clamp(24px, 3vw, 36px) 0; }   /* menos hueco bajo el titulo 02 (2026-12-14) */
+html[data-tema] body #condiciones.pm-pag .cond-banner-icono { border: 0; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+/* Bloque de Terminos mas pequeno (pedido de Davier, 2026-12-14): foto, titulo, texto y boton en menor tamano */
+html[data-tema] body #condiciones.pm-pag .cond-banner { gap: 16px; padding-top: clamp(16px, 2vw, 24px); padding-bottom: clamp(16px, 2vw, 24px); }
+@media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .cond-banner { grid-template-columns: 150px minmax(0, 1fr) auto; gap: 22px; } }
+html[data-tema] body #condiciones.pm-pag .cond-banner-icono { max-width: 300px; border-radius: 12px; }
+html[data-tema] body #condiciones.pm-pag .terminos-generales-bloque h3 { font-size: clamp(1.05rem, 1.4vw, 1.2rem); margin-bottom: 4px; }
+html[data-tema] body #condiciones.pm-pag .cond-banner-texto p { font-size: .9rem; line-height: 1.55; max-width: 90ch; }
+html[data-tema] body #condiciones.pm-pag .cond-leer { padding: 10px 18px; font-size: .9rem; }
+@media (max-width: 899px) { html[data-tema] body #condiciones.pm-pag .cond-banner-icono { max-width: 170px; } }
+/* Mas angosto y centrado (pedido de Davier, 2026-12-14): entra por la izquierda y la derecha */
+@media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .cond-banner { max-width: 960px; margin-left: auto; margin-right: auto; } }
+/* Paso 03 pegado a su titulo y del mismo ancho que el bloque de Terminos (pedido de Davier, 2026-12-14) */
+html[data-tema] body #condiciones.pm-pag .cd-subtitulo + .t-form-escena { margin-top: 4px; }
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form { padding-top: 0; }
+html[data-tema] body #condiciones.pm-pag .t-form .firma-svg { margin-top: -10px; }
+@media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form > * { max-width: 960px; margin-left: auto; margin-right: auto; } }
+html[data-tema] body #condiciones.pm-pag .cond-marca { color: var(--pm-acc); }
+html[data-tema] body #condiciones.pm-pag .t-form-escena { background: none; padding: 0; }
+/* Verde suave sin cuadro (pedido de Davier, 2026-12-14): el verde aparece y se desvanece de lado a lado, sin bordes */
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form { background: none; border: 0; border-radius: 0; box-shadow: none; padding: clamp(48px, 6vw, 72px) 0;
+  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 30%, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 70%, transparent) fill 0 / 0 / 0 100vmax; }
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form::before, html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form::after { display: none; }
+/* Paso 03 sin huecos (pedido de Davier, 2026-12-14): la firma sube cerca del titulo "Acepta los terminos" y el texto
+   "Por favor llena el formulario" queda mas cerca de la firma y de los campos */
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form { padding-top: clamp(16px, 2vw, 24px); padding-bottom: clamp(24px, 3vw, 32px); }
+/* Menos hueco entre "Enviar Formulario" y el pie de pagina (pedido de Davier, 2026-12-14) */
+html[data-tema] body #condiciones.pm-pag .tecnico-hero-fondo { padding-bottom: clamp(24px, 3vw, 40px); }
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form h3 { margin-bottom: 20px; }
+html[data-tema] body #condiciones.pm-pag .t-form .firma-svg { width: min(220px, 56%); margin-bottom: 4px; }
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque h3 { color: var(--pm-tx); font-weight: 600; letter-spacing: -.5px; }
+html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque h3 span { color: var(--pm-acc); }
+html[data-tema] body #condiciones.pm-pag .firma-svg { color: var(--pm-tx); fill: currentColor; }
+html[data-tema] body #condiciones.pm-pag .campo-aceptacion label { color: var(--pm-tx); }
+html[data-tema] body #condiciones.pm-pag .entrada { background: var(--pm-sup); border-color: var(--pm-linea2); border-radius: 10px; box-shadow: none; }
+html[data-tema] body #condiciones.pm-pag .entrada i { color: var(--pm-tx2); }
+html[data-tema] body #condiciones.pm-pag .entrada input { color: var(--pm-tx); background: transparent; }
+html[data-tema] body #condiciones.pm-pag .nota-datos { color: var(--pm-t-salvia2); }
+html[data-tema] body #condiciones.pm-pag .boton-aceptacion-enviar { justify-self: center; align-self: center; margin-left: auto; margin-right: auto; width: auto; border-radius: 10px; padding: 0 26px; min-height: 50px; font-size: 16px; font-weight: 600; }
+
+/* ======================= PQRS ======================= */
+html[data-tema] body #pqrs.pm-pag {
+  --pq-linea: var(--pm-linea); --pq-caja: var(--pm-sup); --pq-texto: var(--pm-tx3); --pq-azul: var(--pm-acc);
+  --pq-fondo: transparent; --pq-panel: var(--pm-sup); --pq-campo: var(--pm-campo); --pq-borde: var(--pm-linea);
+  background: transparent; }
+html[data-tema] body #pqrs.pm-pag .pq-cabecera.pm-cabecera { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end;
+  text-align: left; max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
+html[data-tema] body #pqrs.pm-pag .pq-cabecera :is(h2, p.pm-eti, .pm-cabecera-tit) { text-align: left; margin-left: 0; }
+html[data-tema] body #pqrs.pm-pag .pq-cabecera p.pm-cabecera-txt { margin: 0; text-align: left; color: var(--pm-tx2); max-width: 440px; }
+html[data-tema] body #pqrs.pm-pag :is(.pq-cuerpo, .pq-bloque) { max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
+/* PQRS mas compacto arriba (pedido de Davier, 2026-12-14): menos aire sobre el titulo y entre el titulo y el formulario */
+html[data-tema] body #pqrs.pm-pag .pq-cabecera.pm-cabecera { padding-top: clamp(28px, 3.5vw, 44px); padding-bottom: clamp(16px, 2vw, 24px); }
+html[data-tema] body #pqrs.pm-pag .pq-cuerpo { padding-top: clamp(16px, 2vw, 24px); }
+html[data-tema] body #pqrs.pm-pag :is(.pq-form, .pq-caja, .pq-urgente, .faq-item) {
+  background: var(--pm-sup) !important; border: 1px solid var(--pm-linea) !important; border-radius: 22px; box-shadow: none; }
+html[data-tema] body #pqrs.pm-pag .pq-urgente { background: var(--pm-salvia) !important; border-color: transparent !important; }
+html[data-tema] body #pqrs.pm-pag .faq-item { border-radius: 14px; }
+/* PQRS sin cuadros (pedido de Davier, 2026-12-14): formulario y columna lateral escritos sobre el fondo,
+   separados por lineas finas; el aviso urgente conserva un verde suave sin bordes */
+html[data-tema] body #pqrs.pm-pag :is(.pq-form, .pq-caja, .pq-urgente) { background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; }
+html[data-tema] body #pqrs.pm-pag .pq-form { padding: 0; }
+html[data-tema] body #pqrs.pm-pag .pq-lado { gap: 0; }
+html[data-tema] body #pqrs.pm-pag .pq-caja { padding: 26px 0; }
+html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja:first-child { padding-top: 0; }
+html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja + .pq-caja { border-top: 1px solid var(--pm-linea) !important; }
+html[data-tema] body #pqrs.pm-pag .pq-urgente { margin: 0 -16px; padding: 26px 16px !important;
+  background: radial-gradient(farthest-side, color-mix(in srgb, var(--pm-salvia) 70%, transparent) 30%, transparent) !important; }
+html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-urgente + .pq-caja, html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja + .pq-urgente { border-top: 0 !important; }
+@media (min-width: 1000px) {
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo { column-gap: clamp(32px, 4vw, 56px); }
+  html[data-tema] body #pqrs.pm-pag .pq-lado { padding-left: clamp(32px, 4vw, 56px); border-left: 1px solid var(--pm-linea); }   /* linea centrada entre las dos columnas (2026-12-14) */
+  /* Preguntas frecuentes bajo el formulario (pedido de Davier, 2026-12-14): llenan el hueco que dejaba la columna
+     derecha, que es mas alta; la columna derecha baja acompanando (sticky) */
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo { grid-template-rows: auto 1fr; }
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-form { grid-column: 1; grid-row: 1; }
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-lado { grid-column: 2; grid-row: 1 / span 2; align-self: start; }
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-faq { grid-column: 1; grid-row: 2; }
+  html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-faq .pq-faq-lista { grid-template-columns: minmax(0, 1fr) !important; gap: 10px; }
+}
+/* Foto del taller al final de la columna derecha (pedido de Davier, 2026-12-14): llena el espacio que quedaba
+   junto a las preguntas frecuentes. Solo en computador; en celular las columnas van una debajo de otra y no hace falta. */
+#pqrs .pq-foto { display: none; }
+@media (min-width: 1000px) {
+  html[data-tema] body #pqrs.pm-pag .pq-foto { display: block; margin: 26px 0 0; padding-top: 26px; border-top: 1px solid var(--pm-linea); }
+  html[data-tema] body #pqrs.pm-pag .pq-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
+  html[data-tema] body #pqrs.pm-pag .pq-foto figcaption { margin-top: 12px; font-size: 14px; color: var(--pm-tx2); }
+}
+/* FAQ dentro del cuerpo: espacio arriba y abajo propio (antes lo daba .pq-bloque) */
+html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-faq { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(32px, 4vw, 56px); }
+@media (max-width: 999px) {
+  html[data-tema] body #pqrs.pm-pag .pq-lado { margin-top: 12px; padding-top: 28px; border-top: 1px solid var(--pm-linea); }
+}
+html[data-tema] body #pqrs.pm-pag .pq-subtitulo { color: var(--pm-tx); font-weight: 600; letter-spacing: -.4px; }
+html[data-tema] body #pqrs.pm-pag .pq-form input:not([type="checkbox"]):not([type="file"]):not([type="radio"]),
+html[data-tema] body #pqrs.pm-pag .pq-form :is(textarea, select) { background: var(--pm-campo); border: 1px solid var(--pm-linea2); border-radius: 10px; color: var(--pm-tx); }
+html[data-tema] body #pqrs.pm-pag .pq-zona { background: var(--pm-campo); border-color: var(--pm-linea4); border-radius: 14px; }
+html[data-tema] body #pqrs.pm-pag .pq-seg span { border-radius: 10px; }
+html[data-tema] body #pqrs.pm-pag .pq-seg input:checked + span { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff; }
+html[data-tema] body #pqrs.pm-pag .pq-pasos li::before { background: var(--pm-salvia); color: var(--pm-acc); }
+html[data-tema] body #pqrs.pm-pag .pq-pasos li:not(:last-child)::after { background: var(--pm-linea); }
+html[data-tema] body #pqrs.pm-pag .pq-exito { background: var(--pm-salvia); }
+html[data-tema] body #pqrs.pm-pag .faq-respuesta p { border-top-color: var(--pm-linea); }
+html[data-tema] body #pqrs.pm-pag button.pq-enviar { border-radius: 10px; }
+/* el boton de PQRS traia degradado propio: se deja liso */
+html[data-tema] body #pqrs.pm-pag button.pq-enviar { background: var(--pm-pri) !important; background-image: none !important; color: #fff !important; border: 0; box-shadow: none; }
+html[data-tema] body #pqrs.pm-pag button.pq-enviar:hover:not(:disabled) { background: var(--pm-pri-h) !important; filter: none; transform: none; }
+
+/* ======================= PRIVACIDAD ======================= */
+html[data-tema] body section#privacidad.pm-pag {
+  --p-fondo: transparent; --p-panel: var(--pm-sup); --p-hoja: var(--pm-sup); --p-tile: var(--pm-slot);
+  --p-borde: var(--pm-linea); --p-borde-2: var(--pm-linea2);
+  --p-titulo: var(--pm-tx); --p-texto: var(--pm-tx3); --p-suave: var(--pm-tx2); --p-acento: var(--pm-acc); --p-icono: var(--pm-acc);
+  --p-boton: var(--pm-pri); --p-boton-texto: #fff; --p-sombra: none;
+  background: transparent; }
+html[data-tema] body #privacidad.pm-pag p.pm-eti { color: var(--pm-acc); opacity: 1; }
+html[data-tema] body #privacidad.pm-pag .pv-intro h2.pm-titulo-m { margin: 14px 0 12px; padding: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -1.5px; color: var(--pm-tx); }
+html[data-tema] body #privacidad.pm-pag :is(.pv-ficha, .pv-sec, .pv-indice) { border-radius: 22px; box-shadow: none; }
+html[data-tema] body #privacidad.pm-pag .pv-esencial-tit, html[data-tema] body #privacidad.pm-pag .pv-ficha-tit { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  text-transform: uppercase; letter-spacing: 1.2px; font-size: 12.5px; color: var(--pm-acc); }

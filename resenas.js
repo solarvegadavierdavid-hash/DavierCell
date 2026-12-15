@@ -71,7 +71,7 @@ function crearResumen(resenas) {
   const ir = el('button', 'cal-ir-form', 'Dejar mi opinión');
   ir.type = 'button';
   ir.addEventListener('click', () => {
-    const destino = document.querySelector('.bloque-calificacion');
+    const destino = document.querySelector('.pm-cal-bloque');
     if (destino) destino.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
   score.appendChild(ir);

@@ -22,7 +22,7 @@
     if (i) i.className = claro ? 'fas fa-moon' : 'fas fa-sun';
   }
 
-  aplicar(leer() === 'claro' ? 'claro' : 'oscuro');
+  aplicar(leer() === 'oscuro' ? 'oscuro' : 'claro');  // diseno premium: claro por defecto
 
   // Seccion de la direccion (ej. daviercell.com/tienda). Se marca desde ya, antes de que llegue
   // el resto de la pagina, para que un telefono lento no pinte primero el Inicio y luego salte.

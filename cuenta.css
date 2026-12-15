@@ -1,10 +1,12 @@
 /* CUENTAS DE CLIENTES DAVIERCELL - ventana de registro / ingreso / perfil (se carga despues de tema-claro.css) */
-.ct-modal { --t-borde: rgba(30,130,255,.55); --t-suave: #9db4d6; --t-acento: #17c5f6; --t-oferta: #ff5a5f;
+.ct-modal { --t-borde: rgba(100,185,174,.55); --t-suave: #a3b0bd; --t-acento: #8fd5c5; --t-oferta: #ff5a5f;
   position: fixed; inset: 0; z-index: 10002; display: flex; align-items: center; justify-content: center; padding: 16px; }
+.ct-modal:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { --t-borde: rgba(30,130,255,.55); --t-suave: #9db4d6; --t-acento: #17c5f6; } /* tienda y vender: estilo original */
 .ct-modal[hidden] { display: none !important; }
 .ct-fondo { position: absolute; inset: 0; background: rgba(2,8,22,.85); animation: ct-fade .2s ease both; }
 .ct-caja { position: relative; width: 100%; max-width: 440px; max-height: 92vh; overflow-y: auto; padding: 26px 24px 22px;
-  background: #061431; color: #e9f1ff; border: 1px solid var(--t-borde); border-radius: 22px; box-shadow: 0 0 40px rgba(0,120,255,.35); animation: ct-sube .25s ease both; }
+  background: #131c24; color: #e7efe9; border: 1px solid var(--t-borde); border-radius: 22px; box-shadow: 0 0 40px rgba(79,176,163,.35); animation: ct-sube .25s ease both; }
+.ct-caja:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: #061431; color: #e9f1ff; box-shadow: 0 0 40px rgba(0,120,255,.35); } /* tienda y vender: estilo original */
 .ct-caja h2 { margin: 0 28px 6px 0; padding: 0; font-size: 1.4rem; color: inherit; }
 .ct-sub { margin: 0 0 14px; color: var(--t-suave); font-size: .9rem; line-height: 1.5; }
 .ct-cerrar { position: absolute; top: 10px; right: 14px; background: none; border: 0; color: inherit; font-size: 2rem; line-height: 1; cursor: pointer; border-radius: 8px; }
@@ -12,11 +14,12 @@
 .ct-fila { display: flex; flex-direction: column; gap: 5px; }
 .ct-fila label { font-size: .85rem; font-weight: 600; }
 .ct-fila input { height: 44px; padding: 0 14px; background: rgba(2,10,26,.8); color: inherit; border: 1px solid var(--t-borde); border-radius: 12px; font: inherit; font-size: 1rem; }
-.ct-fila input:focus, .ct-check input:focus-visible { outline: 3px solid #17c5f6; outline-offset: 1px; }
+.ct-fila input:focus, .ct-check input:focus-visible { outline: 3px solid #8fd5c5; outline-offset: 1px; }
+.ct-fila input:focus:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { outline: 3px solid #17c5f6; } /* tienda y vender: estilo original */
 .ct-fila small { color: var(--t-suave); font-size: .78rem; }
 .ct-check { display: flex; align-items: flex-start; gap: 10px; font-size: .82rem; line-height: 1.45; color: var(--t-suave); }
-.ct-check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #17c5f6; }
-.ct-check a { color: #19e0ff; text-decoration: underline; }
+.ct-check input { margin-top: 3px; width: 18px; height: 18px; flex: 0 0 auto; accent-color: #8fd5c5; }
+.ct-check a { color: #a3d8b8; text-decoration: underline; }
 .ct-captcha { display: flex; justify-content: center; min-height: 66px; }
 .ct-aviso { margin: 0 0 12px; padding: 10px 14px; border-radius: 10px; font-size: .88rem; line-height: 1.45; }
 .ct-aviso.error { background: rgba(255,90,95,.14); color: #ffb3b5; border: 1px solid rgba(255,90,95,.5); }
@@ -24,15 +27,17 @@
 .ct-aviso a { color: inherit; text-decoration: underline; font-weight: 700; }
 .ct-aviso[hidden] { display: none !important; }
 .ct-btn { display: flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 18px; border: 0; border-radius: 999px; cursor: pointer;
-  background: linear-gradient(90deg, #17c5f6, #0a7bff); color: #031230; font: inherit; font-weight: 700; transition: filter .2s; }
+  background: linear-gradient(90deg, #8fd5c5, #2b766f); color: #0d141a; font: inherit; font-weight: 700; transition: filter .2s; }
+.ct-btn:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: linear-gradient(90deg, #17c5f6, #0a7bff); color: #031230; } /* tienda y vender: estilo original */
 .ct-btn:hover { filter: brightness(1.1); }
 .ct-btn:disabled { opacity: .55; cursor: wait; }
-.ct-btn.sec { background: rgba(10,90,220,.3); color: inherit; border: 1px solid var(--t-borde); }
+.ct-btn.sec { background: rgba(71,159,147,.3); color: inherit; border: 1px solid var(--t-borde); }
 .ct-btn.peligro { background: transparent; color: #ff8a8e; border: 1px solid rgba(255,90,95,.55); }
 .ct-btn.peligro:hover { background: rgba(255,90,95,.15); }
 .ct-acciones { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .ct-pie { margin: 2px 0 0; text-align: center; color: var(--t-suave); font-size: .85rem; overflow-wrap: anywhere; }
-.ct-link { background: none; border: 0; padding: 0; color: #19e0ff; font: inherit; text-decoration: underline; cursor: pointer; }
+.ct-link { background: none; border: 0; padding: 0; color: #a3d8b8; font: inherit; text-decoration: underline; cursor: pointer; }
+.ct-link:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19e0ff; } /* tienda y vender: estilo original */
 .ct-cerrar:focus-visible, .ct-btn:focus-visible, .ct-link:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @keyframes ct-fade { from { opacity: 0; } }
 @keyframes ct-sube { from { opacity: 0; transform: translateY(14px); } }
@@ -40,12 +45,17 @@
 @media (prefers-reduced-motion: reduce) { .ct-fondo, .ct-caja { animation: none; } }
 
 /* Tema claro */
-html[data-tema="claro"] .ct-modal { --t-borde: rgba(10,100,220,.35); --t-suave: #4a6285; --t-acento: #0a6cff; }
-html[data-tema="claro"] .ct-caja { background: #fff; color: #0b1d3f; box-shadow: 0 0 40px rgba(10,60,160,.3); }
-html[data-tema="claro"] .ct-fondo { background: rgba(10,29,63,.55); }
-html[data-tema="claro"] .ct-fila input { background: #f4f8ff; color: #0b1d3f; }
-html[data-tema="claro"] .ct-check a, html[data-tema="claro"] .ct-link { color: #0a6cff; }
-html[data-tema="claro"] .ct-btn.sec { background: #eaf2ff; color: #0a6cff; }
+html[data-tema="claro"] .ct-modal { --t-borde: rgba(26,77,75,.35); --t-suave: #56616d; --t-acento: #1a4d4b; }
+html[data-tema="claro"] .ct-modal:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { --t-borde: rgba(10,100,220,.35); --t-suave: #4a6285; --t-acento: #0a6cff; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .ct-caja { background: #fff; color: #14202b; box-shadow: 0 0 40px rgba(20,32,43,.3); }
+html[data-tema="claro"] .ct-caja:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; box-shadow: 0 0 40px rgba(10,60,160,.3); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .ct-fondo { background: rgba(25,37,48,.55); }
+html[data-tema="claro"] .ct-fondo:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(10,29,63,.55); } /* tienda y vender: estilo original */
+html[data-tema="claro"] .ct-fila input { background: #f1f5f2; color: #14202b; }
+html[data-tema="claro"] .ct-fila input:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: #f4f8ff; color: #0b1d3f; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .ct-check a, html[data-tema="claro"] .ct-link { color: #1a4d4b; }
+html[data-tema="claro"] .ct-link:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0a6cff; } /* tienda y vender: estilo original */
+html[data-tema="claro"] .ct-btn.sec { background: #e7efe9; color: #1a4d4b; }
 html[data-tema="claro"] .ct-aviso.error { color: #a31b21; }
 html[data-tema="claro"] .ct-aviso.ok { color: #12704a; }
 html[data-tema="claro"] .ct-btn.peligro { color: #c0262d; }

@@ -15,7 +15,7 @@ html {
 }
 
 body {
-  background-color: #050d1f;
+  background-color: #0d141a;
   color: #ffffff;
   font-family: 'Poppins', 'Segoe UI', sans-serif;
   font-weight: 500;
@@ -24,6 +24,7 @@ body {
   overflow-x: hidden;
   width: 100%;
 }
+body:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #050d1f; } /* tienda y vender: estilo original */
 
 img {
   max-width: 100%;
@@ -35,7 +36,7 @@ img {
 ============================================= */
 
 header {
-  background-color: #050d1f;
+  background-color: #0d141a;
   display: flex;
   flex-direction: row;
   align-items: center;
@@ -45,6 +46,7 @@ header {
   position: relative;
   border-bottom: none;
 }
+header:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #050d1f; } /* tienda y vender: estilo original */
 
 header::after {
   content: "";
@@ -53,12 +55,9 @@ header::after {
   left: 0;
   width: 100%;
   height: 1.5px;
-  background-color: #14407a;
+  background-color: #1a4d4b;
 }
-
-/* =============================================
-   BARRA LLÁMANOS (debajo del header)
-============================================= */
+header:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *)::after { background-color: #14407a; } /* tienda y vender: estilo original */
 
 /* =============================================
    MENÚ HAMBURGUESA (celulares y tablets < 1024px)
@@ -79,12 +78,13 @@ nav#nav-menu {
   display: none;
   flex-direction: column;
   width: 100%;
-  background-color: #050d1f;
+  background-color: #0d141a;
   padding: 16px;
   gap: 0;
   border-top: 1px solid #222;
   order: 3;
 }
+nav#nav-menu:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #050d1f; } /* tienda y vender: estilo original */
 
 nav#nav-menu.nav-abierto {
   display: flex;
@@ -103,8 +103,9 @@ nav#nav-menu a {
 
 nav#nav-menu a:hover,
 nav#nav-menu a.activo {
-  color: #19c8ff;
+  color: #8fd5c5;
 }
+nav#nav-menu a:hover:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), nav#nav-menu a.activo:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19c8ff; } /* tienda y vender: estilo original */
 
 nav#nav-menu a.activo {
   font-weight: 700;
@@ -121,12 +122,13 @@ section {
 }
 
 section h2 {
-  color: #19c8ff;
+  color: #8fd5c5;
   font-size: 1.3rem;
   font-weight: 800;
   margin-bottom: 20px;
   padding-bottom: 8px;
 }
+section h2:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19c8ff; } /* tienda y vender: estilo original */
 
 /* =============================================
    HERO BANNER (base = celular 320px)
@@ -136,14 +138,6 @@ section h2 {
   max-width: 100%;
   padding: 0 0 35px 0;
 }
-
-/* =============================================
-   TARJETAS DE SERVICIOS (base = celular 320px)
-============================================= */
-
-/* =============================================
-   TÉCNICO INFO (base = celular 320px)
-============================================= */
 
 /* =============================================
    FORMULARIO (base = celular 320px)
@@ -162,14 +156,15 @@ form textarea,
 form select {
   padding: 9px 12px;
   border-radius: 6px;
-  border: 1.5px solid #14407a;
-  background-color: #0a1d3d;
+  border: 1.5px solid #1a4d4b;
+  background-color: #151f28;
   color: #ffffff;
   font-size: 0.85rem;
   font-weight: 500;
   width: 100%;
   box-shadow: 0 2px 6px rgba(0,0,0,0.4);
 }
+form input:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), form textarea:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), form select:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { border: 1.5px solid #14407a; background-color: #0a1d3d; } /* tienda y vender: estilo original */
 
 form textarea {
   height: 70px;
@@ -177,7 +172,7 @@ form textarea {
 
 form button {
   padding: 12px;
-  background-color: #19c8ff;
+  background-color: #8fd5c5;
   color: #000000;
   border: none;
   border-radius: 6px;
@@ -185,6 +180,7 @@ form button {
   font-weight: bold;
   cursor: pointer;
 }
+form button:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #19c8ff; } /* tienda y vender: estilo original */
 
 form button:hover {
   background-color: #ffffff;
@@ -196,11 +192,12 @@ form button:hover {
 ============================================= */
 
 footer {
-  background-color: #050d1f;
+  background-color: #0d141a;
   padding: 24px 16px;
   border-top: none;
   position: relative;
 }
+footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #050d1f; } /* tienda y vender: estilo original */
 
 footer::before {
   content: "";
@@ -209,8 +206,9 @@ footer::before {
   left: 0;
   width: 100%;
   height: 1.5px;
-  background-color: #14407a;
+  background-color: #1a4d4b;
 }
+footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *)::before { background-color: #14407a; } /* tienda y vender: estilo original */
 
 .redes-iconos {
   display: flex;
@@ -256,12 +254,13 @@ footer::before {
 }
 
 .footer-bottom a {
-  color: #19c8ff;
+  color: #8fd5c5;
   font-size: 0.78rem;
   font-weight: 600;
   text-decoration: none;
   transition: color 0.3s ease;
 }
+.footer-bottom a:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19c8ff; } /* tienda y vender: estilo original */
 
 .footer-bottom a:hover {
   color: #ffffff;
@@ -291,8 +290,8 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
   display: grid;
   grid-template-columns: 1fr;
   gap: 10px;
-  background-color: #0a1d3d;
-  border: 1.5px solid #14407a;
+  background-color: #151f28;
+  border: 1.5px solid #1a4d4b;
   border-radius: 12px;
   padding: 18px;
   margin-bottom: 24px;
@@ -303,9 +302,9 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .condicion-detalle {
-  background-color: #0a1d3d;
-  border: 1.5px solid #14407a;
-  border-left: 4px solid #19c8ff;
+  background-color: #151f28;
+  border: 1.5px solid #1a4d4b;
+  border-left: 4px solid #8fd5c5;
   border-radius: 8px;
   padding: 20px;
   margin-top: 18px;
@@ -316,7 +315,7 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .condicion-detalle h3 {
-  color: #19c8ff;
+  color: #8fd5c5;
   font-weight: 700;
   font-size: 1.05rem;
   margin-bottom: 14px;
@@ -330,9 +329,9 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .terminos-generales-bloque {
-  background-color: #0a1d3d;
-  border: 1.5px solid #14407a;
-  border-left: 4px solid #19c8ff;
+  background-color: #151f28;
+  border: 1.5px solid #1a4d4b;
+  border-left: 4px solid #8fd5c5;
   border-radius: 8px;
   padding: 20px;
   margin-top: 18px;
@@ -343,7 +342,7 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .terminos-generales-bloque h3 {
-  color: #19c8ff;
+  color: #8fd5c5;
   font-weight: 800;
   font-size: 1.05rem;
   margin-bottom: 14px;
@@ -358,7 +357,7 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .terminos-generales-bloque h4 {
-  color: #19c8ff;
+  color: #8fd5c5;
   font-weight: 700;
   font-size: 0.95rem;
   margin-top: 18px;
@@ -391,7 +390,7 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .faq-item {
-  background-color: #0a1d3d;
+  background-color: #151f28;
   border: 1px solid #3d3d3d;
   border-radius: 8px;
   padding: 14px 16px;
@@ -401,7 +400,7 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .faq-item:hover {
-  border: 1px solid #19c8ff;
+  border: 1px solid #8fd5c5;
   background-color: #1f1f1f;
 }
 
@@ -434,17 +433,17 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 
 .bloque-calificacion {
   text-align: center;
-  background-color: #0a1d3d;
+  background-color: #151f28;
   padding: 22px 16px;
   border-radius: 12px;
-  border: 1.5px solid #14407a;
+  border: 1.5px solid #1a4d4b;
   box-shadow: 0 2px 6px rgba(0,0,0,0.4);
   margin: 28px auto;
   max-width: 320px;
   width: 100%;
 }
 
-.bloque-calificacion h3 { color: #19c8ff; font-weight: 800; margin-bottom: 5px; font-size: 1.05rem; }
+.bloque-calificacion h3 { color: #8fd5c5; font-weight: 800; margin-bottom: 5px; font-size: 1.05rem; }
 .bloque-calificacion p { font-weight: 600; }
 
 .estrellas-calificacion {
@@ -455,18 +454,14 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
 }
 
 .estrellas-calificacion i { font-size: 1.7rem; color: #333; cursor: pointer; transition: color 0.3s ease; }
-.estrellas-calificacion i.activo { color: #19c8ff; }
-#mensaje-gracias { color: #19c8ff; font-weight: bold; margin-top: 10px; font-size: 0.9rem; }
+.estrellas-calificacion i.activo { color: #8fd5c5; }
+#mensaje-gracias { color: #8fd5c5; font-weight: bold; margin-top: 10px; font-size: 0.9rem; }
 
 #boton-enviar-calificacion {
   display: none;
-  margin-top: 14px; padding: 8px 20px; background-color: #19c8ff;
+  margin-top: 14px; padding: 8px 20px; background-color: #8fd5c5;
   border: none; border-radius: 5px; color: #000; font-weight: bold; cursor: pointer;
 }
-
-/* =============================================
-   GARANTÍAS (base = celular 320px)
-============================================= */
 
 /* =============================================
    SERVICIOS (base = celular 320px)
@@ -509,10 +504,11 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
    telefono de gama baja: el vidrio difuminado (se recalcula en cada movimiento del dedo), los
    desenfoques grandes y las animaciones que no paran. El diseno, colores y textos no cambian.
 ============================================= */
-html.dc-liviano header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(5, 13, 31, 0.97); }
-html.dc-liviano .it-marca { backdrop-filter: none; -webkit-backdrop-filter: none; }
+html.dc-liviano header { backdrop-filter: none; -webkit-backdrop-filter: none; background: rgba(13,20,26, 0.97); }
+html.dc-liviano header:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(5, 13, 31, 0.97); } /* tienda y vender: estilo original */
+
 html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -webkit-backdrop-filter: none; }
-html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(closest-side, rgba(40, 120, 255, 0.3), rgba(40, 120, 255, 0)); }
+
 /* La burbuja de WhatsApp sigue latiendo tambien en modo liviano: solo mueve transform y opacity (no cuesta).
    Con 'menos animaciones' queda quieta como un halo verde alrededor del boton. */
 @media (prefers-reduced-motion: reduce) { .boton-whatsapp-flotante::after { animation: none; opacity: .35; transform: scale(1.35); } }
@@ -525,7 +521,7 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 
 .tecnico-hero-fondo {
   position: relative; width: 100%;
-  padding: 35px 16px; overflow: hidden; background-color: #050d1f;
+  padding: 35px 16px; overflow: hidden; background-color: #0d141a;
 }
 
 #tecnico h2 {
@@ -668,7 +664,7 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 
 .boton-aceptacion-enviar {
   padding: 14px;
-  background-color: #050d1f;
+  background-color: #0d141a;
   color: #ffffff;
   border: none;
   border-radius: 30px;
@@ -773,18 +769,18 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
    Tarjeta fija bajo la barra de arriba: como traducir con el navegador y que los precios son COP.
 ============================================= */
 .dc-idioma { position: fixed; left: 12px; right: 12px; z-index: 150; display: flex; align-items: center; gap: 12px;
-  max-width: 460px; margin: 0 auto; padding: 12px 12px 12px 14px; border-radius: 12px; border: 1px solid rgba(10, 108, 255, 0.22);
-  background: #fff; color: #031230; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); font-size: 0.86rem; line-height: 1.4;
+  max-width: 460px; margin: 0 auto; padding: 12px 12px 12px 14px; border-radius: 12px; border: 1px solid rgba(26,77,75, 0.22);
+  background: #fff; color: #0d141a; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28); font-size: 0.86rem; line-height: 1.4;
   animation: dc-idioma-entra 0.35s ease-out; transition: opacity 0.25s ease; }
 .dc-idioma > i { flex: 0 0 auto; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%;
-  background: #e8f1ff; color: #0a6cff; font-size: 1.1rem; }
+  background: #e8edf2; color: #1a4d4b; font-size: 1.1rem; }
 .dc-idioma-txt { flex: 1 1 auto; min-width: 0; }
 .dc-idioma-txt strong { display: block; font-size: 0.95rem; font-weight: 700; }
 .dc-idioma-txt span { display: block; color: #3c4a63; }
-.dc-idioma-ok { flex: 0 0 auto; padding: 8px 14px; border: 0; border-radius: 8px; background: #0a6cff; color: #fff;
+.dc-idioma-ok { flex: 0 0 auto; padding: 8px 14px; border: 0; border-radius: 8px; background: #1a4d4b; color: #fff;
   font: inherit; font-weight: 600; cursor: pointer; }
 .dc-idioma-ok:hover { filter: brightness(1.08); }
-.dc-idioma-ok:focus-visible { outline: 3px solid #19c8ff; outline-offset: 2px; }
+.dc-idioma-ok:focus-visible { outline: 3px solid #8fd5c5; outline-offset: 2px; }
 .dc-idioma.sale { opacity: 0; }
 @keyframes dc-idioma-entra { from { opacity: 0; transform: translateY(-8px); } }
 @media (max-width: 420px) { .dc-idioma { flex-wrap: wrap; gap: 10px 12px; } .dc-idioma-txt { flex: 1 1 0; } .dc-idioma-ok { flex: 1 1 100%; padding: 9px 14px; } }
@@ -799,13 +795,10 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
   max-width: 100%; padding: 0 0 clamp(40px, 4vw, 70px);
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255, 255, 255, .025), transparent 70%), #12161c; }
 #app .tc-pill { padding: 6px 30px 6px 6px; background: #191e25; border-color: rgba(255, 255, 255, .12); box-shadow: none; }
-#app .tc-pill .it-pill-foto { width: 48px; height: 48px; }
-#app .pq-cabecera h2 { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
-#app .pq-cabecera h2 span { background: linear-gradient(180deg, #7db8ff, #3d7fe6); -webkit-background-clip: text; background-clip: text; color: transparent; }
-#app .pq-cabecera p { max-width: 760px; margin: 0; color: var(--ap-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; text-align: center; }
 
-.ap-cuerpo { display: grid; grid-template-columns: minmax(220px, 290px) minmax(0, 520px); justify-content: center; align-items: start;
-  gap: clamp(28px, 5vw, 80px); max-width: 1100px; margin: clamp(30px, 4vw, 56px) auto 0; padding: 0 20px; }
+#app .pq-cabecera h2 { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
+#app .pq-cabecera h2 span { background: linear-gradient(180deg, #a3d8b8, #2b766f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#app .pq-cabecera p { max-width: 760px; margin: 0; color: var(--ap-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; text-align: center; }
 
 /* Telefono con una captura real de la tienda */
 .ap-telefono { position: relative; padding: 34px 10px 10px; border-radius: 42px; background: #0b0e13;
@@ -832,7 +825,7 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 .ap-tel-nombre .ap-n3, .ap-tel-puntos .ap-n3 { animation-delay: 8s; }
 .ap-tel-nombre .ap-n4, .ap-tel-puntos .ap-n4 { animation-delay: 12s; }
 @keyframes ap-texto { 0% { opacity: 0; } 3% { opacity: 1; } 23% { opacity: 1; } 25% { opacity: 0; } 100% { opacity: 0; } }
-@keyframes ap-punto { 0%, 24.9% { background: #2fd0ff; transform: scale(1.25); } 25%, 100% { background: rgba(140, 150, 165, .45); transform: none; } }
+@keyframes ap-punto { 0%, 24.9% { background: #8fd5c5; transform: scale(1.25); } 25%, 100% { background: rgba(140, 150, 165, .45); transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .ap-pantalla .ap-p2, .ap-pantalla .ap-p3, .ap-pantalla .ap-p4, .ap-tel-puntos { display: none; }
   .ap-tel-nombre span { animation: none; }
@@ -847,35 +840,35 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 .ap-caja h3 + .ap-nota { margin-top: 0; }
 
 .ap-btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 20px; border: 0; border-radius: 12px;
-  background: linear-gradient(90deg, #0a84ff, #19c8ff); color: #04122b; font: inherit; font-size: 1rem; font-weight: 700; text-decoration: none;
-  cursor: pointer; box-shadow: 0 8px 22px rgba(10, 132, 255, .28); }
+  background: linear-gradient(90deg, #2b766f, #8fd5c5); color: #070b10; font: inherit; font-size: 1rem; font-weight: 700; text-decoration: none;
+  cursor: pointer; box-shadow: 0 8px 22px rgba(43,118,111, .28); }
 .ap-btn:hover { filter: brightness(1.06); }
-.ap-btn:focus-visible { outline: 3px solid #19c8ff; outline-offset: 3px; }
+.ap-btn:focus-visible { outline: 3px solid #8fd5c5; outline-offset: 3px; }
 .ap-btn[hidden] { display: none; }
 #ap-interno .ap-pasos { margin-top: 16px; }
 #ap-interno .ap-btn { margin-top: 16px; }
 #ap-interno .ap-btn + .ap-btn { margin-top: 10px; }
 .ap-enlace { user-select: all; -webkit-user-select: all; color: inherit; }
-.ap-btn-sec { margin-top: 10px; background: transparent; color: #e8f1ff; border: 1px solid rgba(25, 200, 255, .5); box-shadow: none; }
+.ap-btn-sec { margin-top: 10px; background: transparent; color: #e8edf2; border: 1px solid rgba(143,213,197, .5); box-shadow: none; }
 
 /* Pasos numerados (iPhone y navegador de Android) */
 .ap-pasos { display: grid; gap: 16px; margin: 0; padding: 0; list-style: none; counter-reset: paso; }
 .ap-pasos li { position: relative; min-height: 34px; padding: 5px 0 0 48px; color: var(--ap-texto); line-height: 1.5; counter-increment: paso; }
 .ap-pasos li::before { content: counter(paso); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px;
-  border-radius: 50%; background: rgba(25, 200, 255, .12); color: #19c8ff; font-weight: 700; }
+  border-radius: 50%; background: rgba(143,213,197, .12); color: #8fd5c5; font-weight: 700; }
 .ap-pasos b { color: #fff; }
-.ap-ios { display: inline-block; width: 22px; height: 22px; margin: 0 2px; vertical-align: -5px; fill: none; stroke: #4d9bff; stroke-width: 1.8;
+.ap-ios { display: inline-block; width: 22px; height: 22px; margin: 0 2px; vertical-align: -5px; fill: none; stroke: #8fd5c5; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
 
 /* Guia de iPhone: diapositivas que se deslizan con el dedo o con Atras / Siguiente (pwa.js) */
-.ap-guia { --g-pant: #0f141b; --g-barra: #232a34; --g-menu: #262e3a; --g-url: #313a47; --g-lin: #2c3541; --g-txt: #c3cede; --g-fuerte: #fff; --g-azul: #4d9bff; }
+.ap-guia { --g-pant: #0f141b; --g-barra: #232a34; --g-menu: #262e3a; --g-url: #313a47; --g-lin: #2c3541; --g-txt: #c3cede; --g-fuerte: #fff; --g-azul: #8fd5c5; }
 /* Sin JavaScript (o con un pwa.js viejo guardado): los 3 pasos uno debajo del otro, nunca trabados */
 .ap-diapos { display: grid; gap: 22px; width: 100%; min-width: 0; margin: 0; padding: 0; list-style: none; }
 .ap-diapo { min-width: 0; }
 /* Con pwa.js: diapositivas. Se mueven con transform (no con el desplazamiento de Safari, que en iPhone real
    ignoraba los botones) y el dedo lo controla pwa.js; el desplazamiento vertical de la pagina sigue normal. */
 .ap-guia.ap-js .ap-ventana { overflow: hidden; border-radius: 14px; touch-action: pan-y; }
-.ap-guia.ap-js .ap-ventana:focus-visible { outline: 2px solid #19c8ff; outline-offset: 3px; }
+.ap-guia.ap-js .ap-ventana:focus-visible { outline: 2px solid #8fd5c5; outline-offset: 3px; }
 .ap-guia.ap-js .ap-diapos { display: flex; gap: 0; transition: transform .35s ease; will-change: transform; }
 .ap-guia.ap-js .ap-diapos.ap-arrastre { transition: none; }
 .ap-guia.ap-js .ap-diapo { flex: 0 0 100%; }
@@ -883,7 +876,7 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 .ap-dibujo { display: block; width: 100%; max-width: 340px; height: auto; margin: 0 auto; border-radius: 14px; box-shadow: 0 0 0 1px var(--ap-linea); }
 .ap-d-txt { display: flex; gap: 12px; align-items: flex-start; margin: 14px 0 0; color: var(--ap-texto); line-height: 1.5; }
 .ap-d-txt b { color: #fff; }
-.ap-d-num { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(25, 200, 255, .12); color: #19c8ff; font-weight: 700; }
+.ap-d-num { flex: 0 0 auto; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: rgba(143,213,197, .12); color: #8fd5c5; font-weight: 700; }
 /* Que dibujo y que texto ve cada quien (pwa.js pone data-var) */
 .ap-guia .ap-solo-v26, .ap-guia .ap-solo-clasico, .ap-guia .ap-solo-arriba, .ap-guia .ap-solo-otro { display: none; }
 .ap-guia[data-var="v26"] .ap-solo-v26, .ap-guia[data-var="clasico"] .ap-solo-clasico,
@@ -905,9 +898,9 @@ html.dc-liviano .tc-foto::before { filter: none; background: radial-gradient(clo
 .ap-dibujo .g-trazo { stroke: var(--g-txt); }
 .ap-dibujo .g-trazo.g-azul { stroke: var(--g-azul); stroke-dasharray: 4 5; }
 .ap-dibujo .g-punto { fill: var(--g-fuerte); }
-.ap-dibujo .g-marca { fill: rgba(25, 200, 255, .16); stroke: #19c8ff; stroke-width: 2; animation: ap-marca 1.6s ease-in-out infinite; }
-.ap-dibujo .g-num { fill: #19c8ff; }
-.ap-dibujo .g-num-t { fill: #04122b; font: 700 10px/1 system-ui, -apple-system, sans-serif; }
+.ap-dibujo .g-marca { fill: rgba(143,213,197, .16); stroke: #8fd5c5; stroke-width: 2; animation: ap-marca 1.6s ease-in-out infinite; }
+.ap-dibujo .g-num { fill: #8fd5c5; }
+.ap-dibujo .g-num-t { fill: #070b10; font: 700 10px/1 system-ui, -apple-system, sans-serif; }
 .ap-dibujo .g-switch { fill: #34c759; }
 .ap-dibujo .g-switch-b { fill: #fff; }
 @keyframes ap-marca { 50% { stroke-opacity: .35; fill-opacity: .4; } }
@@ -916,9 +909,9 @@ html.dc-liviano .ap-dibujo .g-marca { animation: none; }
 /* Atras / Siguiente y puntos */
 .ap-guia-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 10px; margin-top: 16px; }
 .ap-guia-nav[hidden] { display: none; }
-.ap-nav { min-width: 0; min-height: 44px; padding: 10px 16px; white-space: nowrap; border: 1px solid rgba(25, 200, 255, .5); border-radius: 12px; background: transparent;
-  color: #e8f1ff; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
-.ap-nav-sig { border: 0; background: linear-gradient(90deg, #0a84ff, #19c8ff); color: #04122b; }
+.ap-nav { min-width: 0; min-height: 44px; padding: 10px 16px; white-space: nowrap; border: 1px solid rgba(143,213,197, .5); border-radius: 12px; background: transparent;
+  color: #e8edf2; font: inherit; font-weight: 700; cursor: pointer; touch-action: manipulation; }
+.ap-nav-sig { border: 0; background: linear-gradient(90deg, #2b766f, #8fd5c5); color: #070b10; }
 .ap-nav:disabled { opacity: .35; cursor: default; }
 .ap-nav { flex: 0 0 auto; }
 /* Celular angosto: los puntos arriba y los dos botones debajo, mitad y mitad */
@@ -927,17 +920,17 @@ html.dc-liviano .ap-dibujo .g-marca { animation: none; }
   .ap-puntos { order: -1; flex: 1 0 100%; justify-content: center; }
   .ap-nav { flex: 1 1 0; }
 }
-.ap-nav:focus-visible { outline: 3px solid #19c8ff; outline-offset: 2px; }
+.ap-nav:focus-visible { outline: 3px solid #8fd5c5; outline-offset: 2px; }
 .ap-puntos { display: flex; gap: 4px; }
 .ap-puntos button { width: 28px; height: 28px; padding: 0; border: 0; background: transparent; cursor: pointer; display: grid; place-items: center; touch-action: manipulation; }
 .ap-puntos button::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: rgba(195, 206, 222, .35); transition: width .2s, background-color .2s; }
-.ap-puntos button[aria-current="step"]::before { width: 22px; border-radius: 5px; background: #19c8ff; }
-.ap-puntos button:focus-visible { outline: 2px solid #19c8ff; border-radius: 6px; }
+.ap-puntos button[aria-current="step"]::before { width: 22px; border-radius: 5px; background: #8fd5c5; }
+.ap-puntos button:focus-visible { outline: 2px solid #8fd5c5; border-radius: 6px; }
 /* Mientras Atras / Siguiente de la guia estan en pantalla, los botones flotantes se apartan (pwa.js) */
 html.ap-guia-visible .boton-whatsapp-flotante, html.ap-guia-visible .as-burbuja, html.ap-guia-visible .cx-fab {
   opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .2s, visibility .2s; }
 .ap-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.ap-no-aparece { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: rgba(25, 200, 255, .06); border: 1px dashed rgba(25, 200, 255, .35); }
+.ap-no-aparece { margin-top: 18px; padding: 14px 16px; border-radius: 12px; background: rgba(143,213,197, .06); border: 1px dashed rgba(143,213,197, .35); }
 .ap-no-aparece p { margin: 0; color: var(--ap-texto); font-size: .9rem; line-height: 1.5; }
 .ap-no-aparece b { color: #fff; }
 .ap-no-aparece .ap-btn { margin-top: 12px; padding: 11px 16px; font-size: .95rem; }
@@ -952,16 +945,16 @@ html.ap-guia-visible .boton-whatsapp-flotante, html.ap-guia-visible .as-burbuja,
 .ap-preguntas details { border-radius: 12px; background: var(--ap-caja); border: 1px solid var(--ap-linea); }
 .ap-preguntas summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; color: #fff; font-weight: 600; cursor: pointer; list-style: none; }
 .ap-preguntas summary::-webkit-details-marker { display: none; }
-.ap-preguntas summary::after { content: "+"; color: #19c8ff; font-size: 1.35rem; font-weight: 400; line-height: 1; }
+.ap-preguntas summary::after { content: "+"; color: #8fd5c5; font-size: 1.35rem; font-weight: 400; line-height: 1; }
 .ap-preguntas details[open] summary::after { content: "–"; }
-.ap-preguntas summary:focus-visible { outline: 2px solid #19c8ff; outline-offset: -2px; border-radius: 12px; }
+.ap-preguntas summary:focus-visible { outline: 2px solid #8fd5c5; outline-offset: -2px; border-radius: 12px; }
 .ap-preguntas p { margin: 0; padding: 0 18px 16px; color: var(--ap-texto); font-size: .92rem; line-height: 1.55; }
 .ap-preguntas p b { color: #fff; }
 
 /* Celular: primero como instalar, luego el telefono (mas pequeno, 44 KB) y al final las preguntas.
    .ap-instalar se "abre" (display: contents) para poder poner el telefono entre sus cajas y las preguntas. */
 @media (max-width: 760px) {
-  .ap-cuerpo { grid-template-columns: 1fr; gap: 18px; }
+
   .ap-instalar { display: contents; }
   .ap-caja { order: 1; }
   .ap-telefono { order: 2; justify-self: center; width: min(230px, 62vw); margin: 10px 0 8px; padding: 26px 8px 8px; border-radius: 34px; }
@@ -972,22 +965,22 @@ html.ap-guia-visible .boton-whatsapp-flotante, html.ap-guia-visible .as-burbuja,
 }
 
 /* Tema claro */
-html[data-tema="claro"] #app { --ap-caja: #fbfaf7; --ap-linea: #e2ddd3; --ap-texto: #3a5580; background: #f3f1ec; }
+html[data-tema="claro"] #app { --ap-caja: #fbfaf7; --ap-linea: #e2ddd3; --ap-texto: #56616d; background: #f3f1ec; }
 html[data-tema="claro"] #app .tc-pill { background: #fbfaf7; border-color: #e2ddd3; }
 html[data-tema="claro"] #app .pq-cabecera h2, html[data-tema="claro"] .ap-caja h3, html[data-tema="claro"] .ap-pasos b,
-html[data-tema="claro"] .ap-preguntas summary, html[data-tema="claro"] .ap-preguntas p b { color: #0b1d3f; }
-html[data-tema="claro"] .ap-btn-sec { color: #0a6cff; border-color: rgba(10, 108, 255, .4); }
-html[data-tema="claro"] .ap-pasos li::before { background: #e8f1ff; color: #0a6cff; }
-html[data-tema="claro"] .ap-ios { stroke: #0a6cff; }
-html[data-tema="claro"] .ap-guia { --g-pant: #ffffff; --g-barra: #eef1f5; --g-menu: #f2f4f8; --g-url: #e1e6ee; --g-lin: #e6e9ef; --g-txt: #3a5580; --g-fuerte: #0b1d3f; --g-azul: #0a6cff; }
-html[data-tema="claro"] .ap-d-txt b { color: #0b1d3f; }
-html[data-tema="claro"] .ap-no-aparece b { color: #0b1d3f; }
-html[data-tema="claro"] .ap-no-aparece { background: #f2f7ff; border-color: rgba(10, 108, 255, .35); }
-html[data-tema="claro"] .ap-d-num { background: #e8f1ff; color: #0a6cff; }
-html[data-tema="claro"] .ap-nav { color: #0a6cff; border-color: rgba(10, 108, 255, .4); }
-html[data-tema="claro"] .ap-nav-sig { color: #04122b; }
+html[data-tema="claro"] .ap-preguntas summary, html[data-tema="claro"] .ap-preguntas p b { color: #14202b; }
+html[data-tema="claro"] .ap-btn-sec { color: #1a4d4b; border-color: rgba(26,77,75, .4); }
+html[data-tema="claro"] .ap-pasos li::before { background: #e8edf2; color: #1a4d4b; }
+html[data-tema="claro"] .ap-ios { stroke: #1a4d4b; }
+html[data-tema="claro"] .ap-guia { --g-pant: #ffffff; --g-barra: #eef1f5; --g-menu: #f2f4f8; --g-url: #e1e6ee; --g-lin: #e6e9ef; --g-txt: #56616d; --g-fuerte: #14202b; --g-azul: #1a4d4b; }
+html[data-tema="claro"] .ap-d-txt b { color: #14202b; }
+html[data-tema="claro"] .ap-no-aparece b { color: #14202b; }
+html[data-tema="claro"] .ap-no-aparece { background: #f2f7ff; border-color: rgba(26,77,75, .35); }
+html[data-tema="claro"] .ap-d-num { background: #e8edf2; color: #1a4d4b; }
+html[data-tema="claro"] .ap-nav { color: #1a4d4b; border-color: rgba(26,77,75, .4); }
+html[data-tema="claro"] .ap-nav-sig { color: #070b10; }
 html[data-tema="claro"] .ap-puntos button::before { background: #c9d3e2; }
-html[data-tema="claro"] .ap-puntos button[aria-current="step"]::before { background: #0a6cff; }
+html[data-tema="claro"] .ap-puntos button[aria-current="step"]::before { background: #1a4d4b; }
 html[data-tema="claro"] .ap-qr { box-shadow: 0 0 0 1px #e2ddd3; }
 html[data-tema="claro"] .ap-telefono { box-shadow: 0 0 0 2px #cfc8bb, 0 30px 60px rgba(60, 50, 30, .25); }
 html[data-tema="claro"] .ap-caja, html[data-tema="claro"] .ap-preguntas details { box-shadow: 0 1px 2px rgba(60, 50, 30, .05); }

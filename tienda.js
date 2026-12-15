@@ -107,7 +107,11 @@
     return e;
   }
   function norm(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-  function precioFinal(p) { return p.precio_oferta || p.precio; }
+  // Oferta vigente: tiene precio de oferta y, si tiene fecha de fin (SQL 19), todavia no llega.
+  // La base la quita sola al vencer; esto cubre los minutos entre el vencimiento y esa limpieza.
+  function enOferta(p) { return !!p.precio_oferta && !(p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now()); }
+  function precioFinal(p) { return enOferta(p) ? p.precio_oferta : p.precio; }
+  function pctOff(p) { return Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'; }
   function urlSegura(u) { return typeof u === 'string' && /^https:\/\//i.test(u); }
 
   function imagen(url, alt) {
@@ -157,7 +161,7 @@
     pintarEstado('Cargando productos...', false);
     try {
       // El resumen de opiniones (SQL 14) llega junto con los productos; si falla, la tienda sigue sin estrellas
-      const res = await Promise.all([pedirCategorias(), pedir(Q_PRODUCTOS), cargarResumenOpiniones()]);
+      const res = await Promise.all([pedirCategorias(), pedirProductos(), cargarResumenOpiniones()]);
       procesar(res);
       estado.cargado = true;
       pintarTodo();
@@ -186,7 +190,17 @@
     }
     return pedir(Q_CATEGORIAS);
   }
-  const Q_PRODUCTOS = 'productos?select=id,categoria_id,codigo,nombre,descripcion_corta,marca,etiquetas,precio,precio_oferta,disponible,imagenes,destacado&order=nombre.asc&limit=1000';
+  const Q_PRODUCTOS = 'productos?select=id,categoria_id,codigo,nombre,descripcion_corta,marca,etiquetas,precio,precio_oferta,oferta_hasta,disponible,imagenes,destacado&order=nombre.asc&limit=1000';
+  const Q_PRODUCTOS_SIN_FIN = Q_PRODUCTOS.replace(',oferta_hasta', '');
+  // Si la base todavia no tiene la fecha de fin de las ofertas (SQL 19), la tienda sigue igual que antes
+  let conFinOferta = true;
+  async function pedirProductos() {
+    if (conFinOferta) {
+      try { return await pedir(Q_PRODUCTOS); }
+      catch (e) { if (!/^HTTP 4/.test(e.message)) throw e; conFinOferta = false; }
+    }
+    return pedir(Q_PRODUCTOS_SIN_FIN);
+  }
   const Q_FIRMA = 'productos?select=id,categoria_id&order=id.asc&limit=1000';
   let firmaActual = '';
   // "Huella" de lo que arma el menu: categorias (nombre, orden, a cual pertenece) y en que
@@ -390,7 +404,7 @@
     try {
       const res = await Promise.all([pedirCategorias(), pedir(Q_FIRMA)]);
       if (firma(res[0], res[1]) !== firmaActual) {
-        const prods = await pedir(Q_PRODUCTOS);
+        const prods = await pedirProductos();
         procesar([res[0], prods]);
         const existe = function (id) { return id === null || estado.categorias.some(function (c) { return c.id === id; }); };
         if (!existe(estado.cat)) { estado.cat = null; estado.sub = null; }
@@ -539,11 +553,13 @@
     // opiniones aprobadas (nunca se inventan). Asi todas las tarjetas miden lo mismo y los precios alinean.
     if (opiniones.activa) info.appendChild(lineaCalificacion(opiniones.mapa[p.id] || { total: 0, promedio: 0 }, 't-cal'));
 
-    if (p.precio_oferta) info.appendChild(el('s', 't-antes', peso.format(p.precio)));
+    if (enOferta(p)) info.appendChild(el('s', 't-antes', peso.format(p.precio)));
     const pr = el('div', 't-precio');
     pr.appendChild(el('strong', '', peso.format(precioFinal(p))));
-    if (p.precio_oferta) pr.appendChild(el('span', 't-off', Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'));
+    if (enOferta(p)) pr.appendChild(el('span', 't-off', pctOff(p)));
     info.appendChild(pr);
+    const venceCard = cuentaRegresiva(p);
+    if (venceCard) info.appendChild(venceCard);
 
     if (!p.disponible) info.appendChild(el('p', 't-sin', 'Sin unidades por ahora'));
     else if (precioFinal(p) >= ENVIO_GRATIS) info.appendChild(el('p', 't-envio', 'Env\u00edo gratis en Cartagena'));
@@ -841,6 +857,58 @@
   }
 
   function pintarTodo() { pintarLateral(); pintarChips(); pintarPrecios(); pintarGrid(); }
+
+  // ---------- Cuenta regresiva de las ofertas con fecha de fin ----------
+  // Un solo reloj para toda la pagina, cada 30 s y solo si hay contadores a la vista.
+  // Cuando una oferta vence mientras el cliente mira, la tienda se vuelve a pintar con el precio normal.
+  // La fecha es real (la pone Davier en /admin): nunca se reinicia para "apurar" al cliente.
+  const FECHA_FIN = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' });
+  function textoRestante(ms) {
+    const min = Math.max(1, Math.ceil(ms / 60000));
+    const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
+    if (d >= 3) return d + ' días';
+    if (d >= 1) return d + ' d ' + h + ' h';
+    if (h >= 1) return h + ' h ' + m + ' min';
+    return m + ' min';
+  }
+  function cuentaRegresiva(p, largo) {
+    if (!enOferta(p) || !p.oferta_hasta) return null;
+    const fin = Date.parse(p.oferta_hasta);
+    if (!isFinite(fin)) return null;
+    const c = el('p', 't-vence' + (fin - Date.now() < 86400000 ? ' pronto' : ''));
+    c.dataset.fin = String(fin);
+    c.appendChild(el('span', 't-vence-txt', 'Termina en ' + textoRestante(fin - Date.now())));
+    if (largo) c.appendChild(el('span', 't-vence-fecha', 'Oferta válida hasta el ' + FECHA_FIN.format(new Date(fin))));
+    else c.title = 'Oferta válida hasta el ' + FECHA_FIN.format(new Date(fin));
+    relojOfertas();
+    return c;
+  }
+  let relojId = null;
+  function relojOfertas() {
+    if (relojId) return;
+    relojId = setInterval(function () {
+      const marcas = document.querySelectorAll('.t-vence[data-fin]');
+      if (!marcas.length) { clearInterval(relojId); relojId = null; return; }
+      if (document.hidden) return;
+      let vencio = false;
+      marcas.forEach(function (c) {
+        const falta = Number(c.dataset.fin) - Date.now();
+        if (falta <= 0) { vencio = true; return; }
+        c.classList.toggle('pronto', falta < 86400000);
+        const t = c.querySelector('.t-vence-txt');
+        if (t) t.textContent = 'Termina en ' + textoRestante(falta);
+      });
+      if (vencio) {
+        pintarTodo();
+        const det = document.querySelector('#t-modal .t-vence[data-fin]');
+        if (det && Number(det.dataset.fin) <= Date.now()) {
+          const pr = det.parentNode.querySelector('.tm-precio');
+          det.remove();
+          if (pr) { const s = pr.querySelector('s.antes'), o = pr.querySelector('.t-off'); if (s) s.remove(); if (o) o.remove(); }
+        }
+      }
+    }, 30000);
+  }
 
   // Zoom con el cursor: la imagen se agranda y se desplaza siguiendo el mouse (o el dedo)
   function activarZoom(caja, img, base, tactil, rueda) {
@@ -1488,11 +1556,13 @@
     }
     const precio = el('div', 'tm-precio');
     precio.appendChild(el('strong', 'ahora', peso.format(precioFinal(p))));
-    if (p.precio_oferta) {
+    if (enOferta(p)) {
       precio.appendChild(el('s', 'antes', peso.format(p.precio)));
-      precio.appendChild(el('span', 't-off', Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'));
+      precio.appendChild(el('span', 't-off', pctOff(p)));
     }
     info.appendChild(precio);
+    const venceDetalle = cuentaRegresiva(p, true);
+    if (venceDetalle) info.appendChild(venceDetalle);
     if (p.disponible) {
       info.appendChild(precioFinal(p) >= ENVIO_GRATIS
         ? el('p', 't-envio', 'Envío gratis en Cartagena')
@@ -2575,7 +2645,7 @@
       const lista = r.tipo === 'todo' ? [] : r.lista.slice().sort(function (a, b) {
         return (b.disponible ? 1 : 0) - (a.disponible ? 1 : 0) || b.pts - a.pts;
       }).slice(0, cuantos || 4).map(function (p) {
-        return { codigo: p.codigo, nombre: p.nombre, precio: precioFinal(p), antes: p.precio_oferta ? p.precio : null, disponible: !!p.disponible, imagen: urlSegura((p.imagenes || [])[0]) ? p.imagenes[0] : SIN_FOTO };
+        return { codigo: p.codigo, nombre: p.nombre, precio: precioFinal(p), antes: enOferta(p) ? p.precio : null, disponible: !!p.disponible, imagen: urlSegura((p.imagenes || [])[0]) ? p.imagenes[0] : SIN_FOTO };
       });
       estado.productos.forEach(function (p, i) { p.pts = antes[i]; });
       return { tipo: r.tipo, lista: lista };

@@ -1,23 +1,23 @@
 /* CALIFICACIONES - tarjetas con fondo propio. Oscuro por defecto; el tema claro cambia las variables */
 #calificaciones {
   --deco: 300px; --deco-opacidad: .35;
-  --c-fondo: radial-gradient(900px 420px at 50% 0%, #0b2a5c, transparent 70%), #050d1f;
-  --c-tarjeta: rgba(7,22,52,.94); --c-tarjeta-2: rgba(7,22,52,.94); --c-borde: rgba(0,170,255,.35); --c-sombra: 0 0 24px rgba(0,120,255,.22);
-  --c-titulo: #fff; --c-texto: #dce9ff; --c-suave: #9db4d6; --c-acento: #19c8ff;
-  --c-estrella: #ffc83d; --c-estrella-off: #5a6f94; --c-pill: rgba(25,200,255,.14); --c-comilla: rgba(25,200,255,.3);
-  --c-campo: rgba(5,13,31,.85); --c-campo-borde: rgba(0,170,255,.45); --c-icono: #7fa6d6; --c-foco: rgba(25,200,255,.25);
-  --c-boton: linear-gradient(90deg, #0a84ff, #19c8ff); --c-boton-texto: #04122b; --c-boton-sombra: 0 8px 20px rgba(10,132,255,.3);
-  --c-avatar: linear-gradient(135deg, #0a84ff, #19c8ff); --c-avatar-texto: #04122b; --c-linea: linear-gradient(90deg, #0a84ff, #19c8ff);
+  --c-fondo: radial-gradient(900px 420px at 50% 0%, #16302a, transparent 70%), #0d141a;
+  --c-tarjeta: rgba(20,30,39,.94); --c-tarjeta-2: rgba(20,30,39,.94); --c-borde: rgba(143,213,197,.35); --c-sombra: 0 0 24px rgba(79,176,163,.22);
+  --c-titulo: #fff; --c-texto: #eaf1ee; --c-suave: #a3b0bd; --c-acento: #8fd5c5;
+  --c-estrella: #ffc83d; --c-estrella-off: #5a6f94; --c-pill: rgba(143,213,197,.14); --c-comilla: rgba(143,213,197,.3);
+  --c-campo: rgba(13,20,26,.85); --c-campo-borde: rgba(143,213,197,.45); --c-icono: #8acbc2; --c-foco: rgba(143,213,197,.25);
+  --c-boton: linear-gradient(90deg, #2b766f, #8fd5c5); --c-boton-texto: #070b10; --c-boton-sombra: 0 8px 20px rgba(43,118,111,.3);
+  --c-avatar: linear-gradient(135deg, #2b766f, #8fd5c5); --c-avatar-texto: #070b10; --c-linea: linear-gradient(90deg, #2b766f, #8fd5c5);
 }
 html[data-tema="claro"] #calificaciones {
   --deco-opacidad: 1;
-  --c-fondo: radial-gradient(900px 420px at 50% 0%, #f4f9ff, transparent 70%), linear-gradient(180deg, #e6f1ff 0%, #d6e8ff 55%, #cde2ff 100%);
-  --c-tarjeta: #fff; --c-tarjeta-2: linear-gradient(135deg, #fff, #f1f7ff); --c-borde: rgba(40,120,255,.14); --c-sombra: 0 10px 30px rgba(20,80,180,.12);
-  --c-titulo: #0b1d3f; --c-texto: #1f3358; --c-suave: #5d6f8f; --c-acento: #1672f2;
-  --c-estrella: #f5a900; --c-estrella-off: #f6d98a; --c-pill: #e3efff; --c-comilla: #b9d4fb;
-  --c-campo: #fff; --c-campo-borde: #c3d4ee; --c-icono: #5d78a6; --c-foco: rgba(22,114,242,.18);
-  --c-boton: linear-gradient(90deg, #10c0ff, #0a6cff); --c-boton-texto: #fff; --c-boton-sombra: 0 8px 20px rgba(10,108,255,.3);
-  --c-avatar: linear-gradient(135deg, #0a84ff, #1672f2); --c-avatar-texto: #fff; --c-linea: linear-gradient(90deg, #10c0ff, #0a84ff);
+  --c-fondo: radial-gradient(900px 420px at 50% 0%, #f4f9ff, transparent 70%), linear-gradient(180deg, #e6f1ff 0%, #e6efeb 55%, #e0ece6 100%);
+  --c-tarjeta: #fff; --c-tarjeta-2: linear-gradient(135deg, #fff, #f1f7ff); --c-borde: rgba(107,188,177,.14); --c-sombra: 0 10px 30px rgba(62,138,128,.12);
+  --c-titulo: #14202b; --c-texto: #283d4f; --c-suave: #5d6f8f; --c-acento: #55b3a6;
+  --c-estrella: #f5a900; --c-estrella-off: #f6d98a; --c-pill: #e3efff; --c-comilla: #d2e2da;
+  --c-campo: #fff; --c-campo-borde: #d0e1d8; --c-icono: #5d78a6; --c-foco: rgba(85,179,166,.18);
+  --c-boton: linear-gradient(90deg, #5ab5a9, #1a4d4b); --c-boton-texto: #fff; --c-boton-sombra: 0 8px 20px rgba(26,77,75,.3);
+  --c-avatar: linear-gradient(135deg, #2b766f, #55b3a6); --c-avatar-texto: #fff; --c-linea: linear-gradient(90deg, #5ab5a9, #2b766f);
 }
 
 #calificaciones { position: relative; overflow: hidden; color: var(--c-texto); background: var(--c-fondo); }
@@ -26,11 +26,6 @@ html[data-tema="claro"] #calificaciones {
     url('img/cal-celular-atras.svg') right -2% top 6px / var(--deco) auto no-repeat,
     url('img/cal-celular-frente.svg') left -3% bottom -30px / var(--deco) auto no-repeat,
     url('img/cal-herramientas.svg') right 2% bottom 6px / var(--deco) auto no-repeat; }
-#calificaciones .cal-wrap { position: relative; z-index: 1; text-align: center; padding-top: 34px; padding-bottom: 56px; }
-
-#calificaciones .cal-wrap h2 { margin: 4px 0 8px; color: var(--c-titulo); font-size: clamp(2.4rem, 5.4vw, 4.2rem); font-weight: 800; line-height: 1.05; }
-#calificaciones .cal-wrap > p { position: relative; max-width: none; margin: 0 auto 22px; padding-bottom: 20px; color: var(--c-texto); font-size: clamp(1rem, 1.6vw, 1.3rem); }
-#calificaciones .cal-wrap > p::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 100px; height: 5px; margin-left: -50px; border-radius: 99px; background: var(--c-linea); }
 
 /* Resumen y opiniones */
 #calificaciones .cal-grid { display: flex; align-items: stretch; gap: 16px; max-width: 1380px; margin: 0 auto; text-align: left; }
@@ -53,21 +48,13 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones .bloque-calificacion h3 { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0; color: var(--c-acento); font-size: 1.7rem; font-weight: 800; letter-spacing: .5px; }
 #calificaciones .bloque-calificacion h3::before, #calificaciones .bloque-calificacion h3::after { content: ""; flex: 1; max-width: 190px; height: 2px; background: var(--c-acento); }
 #calificaciones #form-calificacion { gap: 0; margin-top: 4px; }
-#calificaciones .cal-titulo { margin: 0; color: var(--c-titulo); font-size: clamp(1.7rem, 3.4vw, 2.4rem); font-weight: 800; }
+
 #calificaciones .estrellas-calificacion { gap: clamp(10px, 2.6vw, 26px); margin: 8px 0 16px; }
 #calificaciones .estrellas-calificacion i { color: var(--c-estrella-off); font-size: clamp(2.2rem, 5vw, 3.2rem); filter: drop-shadow(0 2px 3px rgba(245,169,0,.25)); transition: color .2s, transform .2s; }
 #calificaciones .estrellas-calificacion i.activo { color: var(--c-estrella); }
 #calificaciones .estrellas-calificacion:hover i { color: var(--c-estrella); }
 #calificaciones .estrellas-calificacion i:hover ~ i { color: var(--c-estrella-off); }
 #calificaciones .estrellas-calificacion i:hover { transform: scale(1.12); }
-
-#calificaciones .cal-campo { position: relative; margin-bottom: 14px; text-align: left; }
-#calificaciones .cal-campo i { position: absolute; top: 19px; left: 18px; color: var(--c-icono); font-size: 1.15rem; pointer-events: none; }
-#calificaciones .cal-campo input, #calificaciones .cal-campo textarea { display: block; width: 100%; margin: 0; padding: 16px 18px 16px 52px; color: var(--c-titulo); font: inherit; font-size: 1.05rem;
-  background: var(--c-campo); border: 1.5px solid var(--c-campo-borde); border-radius: 12px; box-shadow: none; outline: none; transition: border-color .2s, box-shadow .2s; }
-#calificaciones .cal-campo textarea { min-height: 92px; resize: vertical; }
-#calificaciones .cal-campo input::placeholder, #calificaciones .cal-campo textarea::placeholder { color: var(--c-suave); opacity: 1; }
-#calificaciones .cal-campo input:focus, #calificaciones .cal-campo textarea:focus { border-color: var(--c-acento); box-shadow: 0 0 0 3px var(--c-foco); }
 
 #calificaciones #boton-enviar-calificacion { display: flex !important; align-items: center; justify-content: center; gap: 12px; width: 100%; margin: 4px 0 0; padding: 17px 20px;
   color: var(--c-boton-texto); font: inherit; font-size: 1.25rem; font-weight: 700; cursor: pointer; background: var(--c-boton); border: 0; border-radius: 14px; box-shadow: var(--c-boton-sombra); }
@@ -100,31 +87,23 @@ html[data-tema="claro"] #calificaciones .cal-aviso { color: #b42318; background:
 #calificaciones {
   --c-fondo: transparent;
   --c-tarjeta: #191e25; --c-tarjeta-2: #191e25; --c-borde: rgba(255,255,255,.08); --c-sombra: 0 1px 2px rgba(0,0,0,.25);
-  --c-titulo: #fff; --c-texto: #b3c1d4; --c-suave: #8e9aab; --c-acento: #19c8ff;
+  --c-titulo: #fff; --c-texto: #b3c1d4; --c-suave: #8e9aab; --c-acento: #8fd5c5;
   --c-estrella: #f5b400; --c-estrella-off: #3a4350; --c-pill: #1f252d; --c-comilla: rgba(255,255,255,.07);
-  --c-campo: #0f1318; --c-campo-borde: rgba(255,255,255,.14); --c-icono: #8e9aab; --c-foco: rgba(25,200,255,.16);
-  --c-boton: linear-gradient(180deg, #2192ff, #0a5ee8); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(10,92,255,.18);
-  --c-avatar: #22324a; --c-avatar-texto: #cfe0ff; --c-linea: #19c8ff;
+  --c-campo: #0f1318; --c-campo-borde: rgba(255,255,255,.14); --c-icono: #8e9aab; --c-foco: rgba(143,213,197,.16);
+  --c-boton: linear-gradient(180deg, #66baaf, #4ba79b); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(26,77,75,.18);
+  --c-avatar: #253747; --c-avatar-texto: #e2ece7; --c-linea: #8fd5c5;
 }
 html[data-tema="claro"] #calificaciones {
   --c-fondo: transparent;
   --c-tarjeta: #fbfaf7; --c-tarjeta-2: #fbfaf7; --c-borde: #e2ddd3; --c-sombra: 0 1px 2px rgba(60,50,30,.05);
-  --c-titulo: #0b1d3f; --c-texto: #4a5873; --c-suave: #7a8496; --c-acento: #0a6cff;
+  --c-titulo: #14202b; --c-texto: #4a5873; --c-suave: #7a8496; --c-acento: #1a4d4b;
   --c-estrella: #f2a900; --c-estrella-off: #ddd5c6; --c-pill: #f3f1ec; --c-comilla: #e9e4db;
-  --c-campo: #fff; --c-campo-borde: #d8d2c7; --c-icono: #7a8496; --c-foco: rgba(10,108,255,.12);
-  --c-boton: linear-gradient(180deg, #2192ff, #0a5ee8); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(10,60,180,.16);
-  --c-avatar: #e3ecfb; --c-avatar-texto: #1655d8; --c-linea: #0a6cff;
+  --c-campo: #fff; --c-campo-borde: #d8d2c7; --c-icono: #7a8496; --c-foco: rgba(26,77,75,.12);
+  --c-boton: linear-gradient(180deg, #66baaf, #4ba79b); --c-boton-texto: #fff; --c-boton-sombra: 0 4px 12px rgba(26,77,75,.16);
+  --c-avatar: #e3ecfb; --c-avatar-texto: #173f3d; --c-linea: #1a4d4b;
 }
 #calificaciones { background: transparent; overflow: visible; }
 #calificaciones::before { display: none; }
-#calificaciones .cal-wrap { padding-top: 14px; padding-bottom: 60px; }
-
-/* Encabezado: pastilla con foto real (Pexels 36763587, cliente feliz) como las demas secciones */
-#calificaciones .cal-pill-tit { padding: 5px 20px 5px 5px; gap: 12px; }
-html[data-tema="claro"] #calificaciones .cal-pill-tit { background: #fff; border-color: #e2ddd3; color: #0a6cff; }
-#calificaciones .cal-wrap h2 { margin: 20px 0 8px; font-size: clamp(2rem, 3.5vw, 3.6rem); font-weight: 700; letter-spacing: -.02em; }
-#calificaciones .cal-wrap > p { margin-bottom: 26px; padding-bottom: 18px; }
-#calificaciones .cal-wrap > p::after { width: 64px; height: 3px; margin-left: -32px; }
 
 /* Resumen y opiniones */
 #calificaciones .cal-score, #calificaciones .cal-card { border-radius: 16px; }
@@ -138,7 +117,7 @@ html[data-tema="claro"] #calificaciones .cal-pill-tit { background: #fff; border
 #calificaciones .bloque-calificacion h3 { font-size: 1.35rem; letter-spacing: .08em; }
 #calificaciones .bloque-calificacion h3::before, #calificaciones .bloque-calificacion h3::after { height: 1px; background: var(--c-borde); max-width: 160px; }
 html[data-tema="claro"] #calificaciones .bloque-calificacion h3::before, html[data-tema="claro"] #calificaciones .bloque-calificacion h3::after { background: #d8d2c7; }
-#calificaciones .cal-titulo { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 700; }
+
 #calificaciones .estrellas-calificacion i { filter: none; cursor: pointer; }
 #calificaciones #boton-enviar-calificacion { font-size: 1.12rem; font-weight: 600; transition: filter .2s; }
 #calificaciones #boton-enviar-calificacion:hover { filter: brightness(1.06); }
@@ -206,40 +185,17 @@ html[data-tema="claro"] #calificaciones .cal-punto.activo { background: var(--c-
   max-width: 1180px; margin: 46px auto 0; padding: 46px 0 0; text-align: left; background: none; border: 0; border-top: 1px solid var(--c-borde); border-radius: 0; box-shadow: none; overflow: visible; }
 html[data-tema="claro"] #calificaciones .bloque-calificacion { background: none; border-color: #e2ddd3; box-shadow: none; }
 
-#calificaciones .cal-invita h3 { display: flex; justify-content: flex-start; gap: 12px; margin: 0 0 10px; font-size: .95rem; letter-spacing: .16em; }
-#calificaciones .cal-invita h3::before { flex: 0 0 34px; max-width: 34px; height: 2px; background: var(--c-acento); }
-#calificaciones .cal-invita h3::after { display: none; }
-#calificaciones .cal-invita .cal-titulo { margin: 0 0 14px; font-size: clamp(2rem, 3.4vw, 3rem); font-weight: 700; line-height: 1.08; letter-spacing: -.02em; }
-#calificaciones .cal-invita-sub { max-width: 44ch; margin: 0 0 26px; color: var(--c-texto); font-size: clamp(1rem, 1.2vw, 1.15rem); line-height: 1.55; }
-#calificaciones .cal-invita ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 18px; }
-#calificaciones .cal-invita li { display: grid; grid-template-columns: 46px 1fr; align-items: center; gap: 14px; }
 /* Foto real redonda en vez de icono (mano con el celular, el taller revisando, apreton de manos) */
-#calificaciones .cal-invita li .cal-v-foto { display: block; width: 46px; height: 46px; border-radius: 50%; overflow: hidden;
-  border: 2px solid var(--c-acento); box-shadow: 0 2px 6px rgba(0,0,0,.22); }
-#calificaciones .cal-invita li .cal-v-foto img { display: block; width: 100%; height: 100%; object-fit: cover; }
-#calificaciones .cal-invita li strong { display: block; color: var(--c-titulo); font-size: 1.05rem; font-weight: 700; }
-#calificaciones .cal-invita li span { display: block; color: var(--c-suave); font-size: .92rem; }
-
-#calificaciones .cal-form-lado { padding: 0; text-align: center; }
-#calificaciones .cal-form-lado .estrellas-calificacion { margin-top: 0; }
-#calificaciones .cal-form-lado .cal-campo input, #calificaciones .cal-form-lado .cal-campo textarea { background: var(--c-tarjeta); }
-html[data-tema="claro"] #calificaciones .cal-form-lado .cal-campo input, html[data-tema="claro"] #calificaciones .cal-form-lado .cal-campo textarea { background: #fff; }
 
 @media (max-width: 899px) {
   #calificaciones .cal-grid { grid-template-columns: 1fr; }
   #calificaciones .bloque-calificacion { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; padding-top: 36px; }
-  #calificaciones .cal-invita { text-align: center; }
-  #calificaciones .cal-invita h3 { justify-content: center; }
-  #calificaciones .cal-invita h3::after { display: block; flex: 0 0 34px; max-width: 34px; height: 2px; background: var(--c-acento); }
-  #calificaciones .cal-invita-sub { margin-left: auto; margin-right: auto; }
-  #calificaciones .cal-invita ul { max-width: 360px; margin: 0 auto; text-align: left; }
+
 }
 @media (max-width: 600px) {
   #calificaciones .cal-card.cal-slide { min-height: 200px; }
 }
 @media (prefers-reduced-motion: reduce) { #calificaciones .cal-pista { transition: none; } }
-html[data-tema="claro"] #calificaciones .cal-invita h3::before, html[data-tema="claro"] #calificaciones .cal-invita h3::after { background: var(--c-acento); }
-#calificaciones .cal-invita .cal-invita-sub { font-weight: 400; }
 
 /* Resumen y opiniones del mismo alto (tablet y computador): el carrusel ocupa dos filas
    de la cuadricula (subgrid); en la primera van las tarjetas, a la par del resumen,

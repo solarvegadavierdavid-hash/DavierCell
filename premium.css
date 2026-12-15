@@ -1,0 +1,175 @@
+/* =============================================
+   DAVIERCELL - Diseno premium (2026-12)
+   Se carga AL FINAL (despues de app-movil.css). No borra nada de las otras hojas: solo ajusta
+   letra (IBM Plex Sans + Plex Mono), colores (verde profundo, porcelana, tinta, pasteles suaves),
+   encabezado, etiquetas tipo "codigo", botones y pie. Claro es el modo por defecto (tema.js).
+   La tienda (body[data-vista="tienda"]) sigue siempre clara.
+============================================= */
+
+/* ---------- Colores (claro por defecto) ---------- */
+body {
+  --pm-fondo: #f7f4ee; --pm-sup: #ffffff; --pm-inv: #14202b; --pm-pri: #1a4d4b; --pm-pri-h: #0f3331;
+  --pm-salvia: #dfe9e2; --pm-niebla: #e4ecf4; --pm-durazno: #f6dccb; --pm-lavanda: #e8e4f2;
+  --pm-campo: #fbfaf7; --pm-slot: #efe9df; --pm-linea: #e6e0d5; --pm-linea2: #d5dde6; --pm-linea3: #eee8de;
+  --pm-tx: #14202b; --pm-tx2: #56616d; --pm-tx3: #3d4853; --pm-acc: #1a4d4b; --pm-acc-h: #0f3331;
+  --pm-t-salvia: #2f5d43; --pm-wa: #1b7f4c; --pm-sombra: 0 18px 48px rgba(20,32,43,.16);
+  --pm-header: rgba(247,244,238,.94); --pm-boton-tx: #ffffff;
+}
+html[data-tema="oscuro"] body:not([data-vista="tienda"], [data-vista="vender"]) {
+  --pm-fondo: #0d141a; --pm-sup: #151f28; --pm-inv: #070b10; --pm-pri: #2b766f; --pm-pri-h: #34887f;
+  --pm-salvia: #16302a; --pm-niebla: #162536; --pm-durazno: #33241a; --pm-lavanda: #241f38;
+  --pm-campo: #101a23; --pm-slot: #1b2631; --pm-linea: #24303b; --pm-linea2: #33414e; --pm-linea3: #1f2a34;
+  --pm-tx: #e8edf2; --pm-tx2: #a3b0bd; --pm-tx3: #c2cbd4; --pm-acc: #8fd5c5; --pm-acc-h: #b8e8dc;
+  --pm-t-salvia: #a3d8b8; --pm-wa: #1f8a53; --pm-sombra: 0 18px 48px rgba(0,0,0,.55);
+  --pm-header: rgba(13,20,26,.94); --pm-boton-tx: #ffffff;
+}
+/* Fondo liso porcelana en claro (sin el degradado anterior) */
+html[data-tema="claro"]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) { background: var(--pm-fondo); }
+html[data-tema="oscuro"] body:not([data-vista="tienda"], [data-vista="vender"]) { background: var(--pm-fondo); }
+
+/* ---------- Letra ---------- */
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]), html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) button, html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) input, html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) select, html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) textarea { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(section, footer, header, .barra-estado) :is(h1, h2) { font-weight: 600; letter-spacing: -.025em; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(section) h3 { font-weight: 600; letter-spacing: -.01em; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .pm-mono { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; }
+
+/* ---------- Barra de arriba (estado del taller) ---------- */
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado { background: var(--pm-inv); color: #d5dde5; font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size: 12px; letter-spacing: .4px; text-transform: uppercase; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado-fila { max-width: var(--ancho-max, 1280px); margin: 0 auto; padding: 8px var(--margen, 20px);
+  display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 24px; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado p { margin: 0; display: flex; align-items: center; gap: 8px; color: inherit; font-size: inherit; line-height: 1.4; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .be-punto { flex: none; width: 7px; height: 7px; border-radius: 50%; background: #c9bfae; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado.abierto .be-punto { background: #5fd18f; box-shadow: 0 0 0 3px rgba(95,209,143,.18); }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado.cerrado .be-punto { background: #f4a593; }
+@media (max-width: 899px) { html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .be-dir { display: none !important; } }
+/* En la app instalada / vista app la barra no aporta: ya hay barra de abajo */
+html.dc-vista-app:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado { display: none; }
+
+/* ---------- Encabezado ---------- */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { background: var(--pm-header); color: var(--pm-tx); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header::after { background: var(--pm-linea); height: 1px; }
+html.dc-liviano:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { backdrop-filter: none; background: var(--pm-fondo); }
+
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto { display: inline-flex; align-items: center; gap: 11px; color: var(--pm-tx); font-size: 18px; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { flex: none; width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }  /* el "DC" de la marca en verde y durazno */
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-txt { display: flex; flex-direction: column; line-height: 1.1; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre { color: var(--pm-tx); font-weight: 700; font-size: 18px; letter-spacing: 2.4px; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre span { color: var(--pm-acc); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-sub { color: var(--pm-tx2); font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size: 11px; font-weight: 400; letter-spacing: .6px; }
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto:focus-visible { outline-color: var(--pm-acc); }
+@media (min-width: 1200px) { html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { width: 42px; height: 42px; } html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre { font-size: 19px; } }
+
+/* Boton de tema y hamburguesa: cuadrados suaves */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--pm-linea2);
+  background: var(--pm-sup); color: var(--pm-tx); font-size: 1rem; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema:hover { background: var(--pm-salvia); color: var(--pm-acc); transform: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema:focus-visible { outline: 2px solid var(--pm-acc); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .menu-hamburguesa { color: var(--pm-tx); width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--pm-linea2);
+  background: var(--pm-sup); font-size: 1.15rem; padding: 0; display: inline-flex; align-items: center; justify-content: center; }
+
+/* Menu: letra tipo codigo, el activo en pastilla verde salvia */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; text-transform: uppercase;
+  letter-spacing: .6px; font-weight: 500; color: var(--pm-tx3); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a:hover { color: var(--pm-acc); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.activo { color: var(--pm-acc); font-weight: 600; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.nav-tel { color: var(--pm-tx3); font-weight: 500; letter-spacing: .4px; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.nav-tel i { color: var(--pm-acc); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { font-family: 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif; text-transform: none;
+  letter-spacing: 0; background: var(--pm-pri); color: var(--pm-boton-tx) !important; border: 1px solid var(--pm-pri);
+  border-radius: 10px; font-weight: 600; box-shadow: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar:hover { background: var(--pm-pri-h); border-color: var(--pm-pri-h); color: #fff !important; }
+
+@media (min-width: 1024px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a:not(.nav-tel):not(.btn-contactar) { font-size: 13px; padding: 9px 12px; border-radius: 8px; border-bottom: 0; margin-bottom: 0; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.activo { background: var(--pm-salvia); padding-bottom: 9px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.nav-tel { font-size: 13.5px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { font-size: 14.5px; }
+}
+@media (min-width: 1200px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { padding-top: 16px; padding-bottom: 16px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu { gap: 2px 4px !important; border-left-color: var(--pm-linea) !important; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { padding: 12px 22px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar::before { border-left-color: var(--pm-linea); }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.nav-tel { margin-right: 14px; }
+}
+/* Portatil pequeno / tableta horizontal (1024-1199): todo en una sola linea */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { flex-wrap: nowrap; padding-left: 20px; padding-right: 20px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-sub { display: none; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu { flex-wrap: nowrap; gap: 0 2px !important; margin-left: auto; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a:not(.nav-tel):not(.btn-contactar) { font-size: 12px; padding: 8px 8px; letter-spacing: .3px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { padding: 10px 16px; margin-left: 8px; font-size: 14px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema { margin-left: 10px; }
+}
+@media (max-width: 1023px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu { background: var(--pm-fondo); border-top: 1px solid var(--pm-linea); padding: 10px 0 14px; gap: 2px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a { font-size: 14px; border-bottom: 0; padding: 13px 14px; border-radius: 10px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.activo { background: var(--pm-salvia); }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { padding: 14px; margin-top: 10px; }
+}
+
+/* ---------- Etiquetas de cada seccion (antes pastillas): estilo "codigo" ---------- */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(section, div) :is(.hero-pill, .tc-pill) { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
+  font-size: 12.5px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--pm-acc);
+  background: var(--pm-sup); border: 1px solid var(--pm-linea); box-shadow: none; padding: 5px 16px 5px 5px; gap: 10px; border-radius: 999px; }
+
+/* ---------- Botones principales ---------- */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-primario { background: var(--pm-pri); color: #fff; border: 1px solid var(--pm-pri); border-radius: 10px;
+  font-weight: 600; box-shadow: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-primario:hover { background: var(--pm-pri-h); border-color: var(--pm-pri-h); color: #fff; }
+
+/* ---------- Pie ---------- */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer.foot2 { background: var(--pm-inv); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer.foot2 h4 { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-weight: 500;
+  text-transform: uppercase; letter-spacing: 1.2px; font-size: 12.5px; color: #8fd5c5; }
+
+/* Botones grandes que tenian degradado menta: verde profundo liso */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) #calificaciones #boton-enviar-calificacion {
+  background: var(--pm-pri); color: #fff; border: 1px solid var(--pm-pri); border-radius: 10px; box-shadow: none; filter: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) #calificaciones #boton-enviar-calificacion:hover { background: var(--pm-pri-h); filter: none; }
+
+/* Logo del pie: el "DC DAVIERCELL" de la marca en los tonos de la pagina (verde, porcelana y durazno) */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer .logo-footer { display: block; width: 220px; max-width: 100%; height: auto; margin: 0 0 12px; }
+
+/* Burbuja del asistente: el robot pasa de azul a verde de la marca */
+html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .as-burbuja-foto { filter: hue-rotate(-38deg) saturate(.7); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .as-burbuja { border-color: var(--pm-acc); }
+
+/* ---------- Botones y detalles que tenian degradado menta: verde profundo liso ---------- */
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(#calificaciones, #condiciones) { --c-boton: var(--pm-pri); --c-boton-texto: #fff; --c-boton-sombra: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) #calificaciones { --c-linea: var(--pm-pri); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) #privacidad { --p-boton: var(--pm-pri); --p-boton-texto: #fff; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.tm-agregar, .cx-toast-btn, .ct-btn, .ap-btn, .t-ver, .tc-boton, .ap-nav-sig, .boton-aceptacion-enviar, .dc-consent-btn.principal) {
+  background: var(--pm-pri); color: #fff; border-color: transparent; box-shadow: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.tm-agregar, .cx-toast-btn, .ct-btn, .ap-btn, .t-ver, .tc-boton, .ap-nav-sig, .boton-aceptacion-enviar, .dc-consent-btn.principal):hover:not(:disabled) {
+  background: var(--pm-pri-h); color: #fff; filter: none; }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.t-cat.activo, .t-chip.activo) { background: var(--pm-pri); color: #fff; border-color: var(--pm-pri); }
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .pq-num { background: var(--pm-salvia); color: var(--pm-acc); box-shadow: none; }
+
+/* ---------- Respeta "menos movimiento" ---------- */
+@media (prefers-reduced-motion: reduce) { html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado.abierto .be-punto { box-shadow: none; } }
+
+/* Celulares muy angostos (320-374): cabecera y barra de horario en una sola linea */
+@media (max-width: 374px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { flex-wrap: nowrap; gap: 8px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-sub { display: none; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre { font-size: 16px; letter-spacing: 1.6px; }
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { width: 34px; height: 34px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.btn-tema, .menu-hamburguesa) { width: 40px; height: 40px; flex: none; }
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado { font-size: 10.5px; letter-spacing: .3px; }
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado p { white-space: nowrap; }
+}
+
+/* =============================================
+   TIENDA y VENDER: se ven tal como estaban publicadas (pedidos de Davier, 2026-12-13).
+   Todo lo de arriba aplica solo FUERA de esas dos vistas (html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"])).
+   Dentro mandan los estilos originales (style.css, tienda.css, tienda-ml.css, carrito.css, vender.css, app-movil.css) y, en las hojas
+   compartidas, las lineas marcadas "tienda y vender: estilo original" que devuelven los colores publicados justo debajo de su regla.
+   Aqui solo se acomoda el HTML nuevo del encabezado y del pie para que luzca como el original.
+   ============================================= */
+:is(html:is([data-ruta="tienda"], [data-ruta="vender"]) body, body:is([data-vista="tienda"], [data-vista="vender"])) .barra-estado { display: none; }
+:is(html:is([data-ruta="tienda"], [data-ruta="vender"]) body, body:is([data-vista="tienda"], [data-vista="vender"])) .logo-texto :is(.logo-marca, .logo-sub) { display: none; }
+:is(html:is([data-ruta="tienda"], [data-ruta="vender"]) body, body:is([data-vista="tienda"], [data-vista="vender"])) .logo-texto :is(.logo-txt, .logo-nombre) { color: inherit; font: inherit; letter-spacing: inherit; }
+:is(html:is([data-ruta="tienda"], [data-ruta="vender"]) body, body:is([data-vista="tienda"], [data-vista="vender"])) footer .logo-footer { content: url("/img/daviercell-pie.webp"); width: 240px; max-width: 100%; height: auto; margin-bottom: 12px; }

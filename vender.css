@@ -275,3 +275,21 @@ html[data-tema="claro"] #vender .pq-form button.vd-otra { background: none !impo
 #vender .vd-exito #vd-exito-wa { background: #25d366; border-color: #25d366; color: #06301a; }
 #vender .vd-exito #vd-exito-wa:hover { background: #1fbd5a; border-color: #1fbd5a; }
 #vender .vd-exito #vd-exito-wa i { color: #06301a; }
+
+/* ---------- Portada azul como la de la tienda (recuadro azul marino con linea celeste) ---------- */
+html[data-tema] #vender .pq-cabecera { box-sizing: border-box; width: min(1500px - 2 * var(--margen), 100% - 2 * var(--margen)); margin: clamp(14px, 1.6vw, 22px) auto 0;
+  padding: clamp(26px, 3.4vw, 50px) clamp(18px, 4vw, 56px) clamp(28px, 3.4vw, 46px); border-radius: 8px; border-left: 4px solid #17c5f6;
+  background: radial-gradient(900px 380px at 80% -20%, rgba(23,197,246,.16), transparent 60%), #0b1d3f;
+  box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 6px 18px rgba(3,18,48,.10); }
+html[data-tema] #vender .pq-cabecera .tc-pill { background: rgba(255,255,255,.07); border-color: rgba(23,197,246,.4); color: #fff; box-shadow: none; }
+html[data-tema] #vender .pq-cabecera h2 { color: #fff; }
+html[data-tema] #vender .pq-cabecera h2 span { background: linear-gradient(180deg, #6fe0ff, #17c5f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-tema] #vender .pq-cabecera p { color: #c3d2e8; }
+html[data-tema] #vender .pq-cabecera .vd-ventajas li { color: #e8f1ff; }
+html[data-tema] #vender .pq-cabecera .vd-v-foto { border-color: rgba(23,197,246,.55); box-shadow: none; }
+/* Franja celeste de arriba, igual a la barra de la tienda; "Volver a la tienda" en blanco como el buscador */
+html[data-tema] #vender .vd-barra { max-width: none; padding: 12px max(var(--margen), calc((100% - 1500px) / 2 + var(--margen)));
+  background: linear-gradient(180deg, #2fd0ff, #19c8ff); box-shadow: 0 1px 0 rgba(0,0,0,.1); }
+html[data-tema] #vender .vd-volver { min-height: 40px; background: #fff; border-color: transparent; color: #031230; box-shadow: 0 1px 2px rgba(0,0,0,.18); }
+html[data-tema] #vender .vd-volver:hover { background: #fff; border-color: transparent; color: #0a5cff; }
+html[data-tema] #vender .vd-volver:focus-visible { outline: 3px solid #031230; outline-offset: 2px; }
