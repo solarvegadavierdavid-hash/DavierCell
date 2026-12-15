@@ -576,7 +576,7 @@ html[data-tema] body #pqrs.pm-pag .pq-cabecera.pm-cabecera { display: flex; flex
   text-align: left; max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
 html[data-tema] body #pqrs.pm-pag .pq-cabecera :is(h2, p.pm-eti, .pm-cabecera-tit) { text-align: left; margin-left: 0; }
 html[data-tema] body #pqrs.pm-pag .pq-cabecera p.pm-cabecera-txt { margin: 0; text-align: left; color: var(--pm-tx2); max-width: 440px; }
-html[data-tema] body #pqrs.pm-pag :is(.pq-cuerpo, .pq-bloque) { max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
+html[data-tema] body #pqrs.pm-pag .pq-cuerpo { max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
 /* PQRS mas compacto arriba (pedido de Davier, 2026-12-14): menos aire sobre el titulo y entre el titulo y el formulario */
 html[data-tema] body #pqrs.pm-pag .pq-cabecera.pm-cabecera { padding-top: clamp(28px, 3.5vw, 44px); padding-bottom: clamp(16px, 2vw, 24px); }
 html[data-tema] body #pqrs.pm-pag .pq-cuerpo { padding-top: clamp(16px, 2vw, 24px); }
@@ -614,7 +614,7 @@ html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-urgente + .pq-caja, html[data-t
   html[data-tema] body #pqrs.pm-pag .pq-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
   html[data-tema] body #pqrs.pm-pag .pq-foto figcaption { margin-top: 12px; font-size: 14px; color: var(--pm-tx2); }
 }
-/* FAQ dentro del cuerpo: espacio arriba y abajo propio (antes lo daba .pq-bloque) */
+/* FAQ dentro del cuerpo: espacio arriba y abajo propio */
 html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-faq { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(32px, 4vw, 56px); }
 @media (max-width: 999px) {
   html[data-tema] body #pqrs.pm-pag .pq-lado { margin-top: 12px; padding-top: 28px; border-top: 1px solid var(--pm-linea); }
