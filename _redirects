@@ -4,6 +4,7 @@ https://daviercell.netlify.app/*  https://daviercell.com/:splat  301!
 
 # Archivos que nunca deben poder abrirse desde internet (respuesta 404 forzada)
 /.git/*       /404.html  404!
+/.gitignore   /404.html  404!
 /.github/*    /404.html  404!
 /.vscode/*    /404.html  404!
 /.env*        /404.html  404!
