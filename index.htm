@@ -33,8 +33,9 @@
   <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","name":"DAVIERCELL","alternateName":"Daviercell","url":"https://daviercell.com/"},{"@type":"MobilePhoneRepairShop","name":"DAVIERCELL","url":"https://daviercell.com/","image":"https://daviercell.com/img/og-daviercell.jpg","logo":"https://daviercell.com/img/app-icono-512.png","telephone":"+57 320 597 2997","email":"solarvegadavierdavid@gmail.com","address":{"@type":"PostalAddress","streetAddress":"Cra. 60 #3-18, 20 de Julio","addressLocality":"Cartagena de Indias","addressRegion":"Bolívar","addressCountry":"CO"},"areaServed":{"@type":"City","name":"Cartagena de Indias"},"openingHoursSpecification":[{"@type":"OpeningHoursSpecification","dayOfWeek":["Monday","Tuesday","Wednesday","Thursday","Friday","Sunday"],"opens":"09:00","closes":"19:00"}],"sameAs":["https://www.facebook.com/profile.php?id=61589917534078","https://www.instagram.com/daviercell/","https://www.youtube.com/channel/UCeSBLBEZMYw1h6n8QNp6Reg"]}]}</script>
   <link rel="icon" href="/favicon.ico" sizes="48x48">
   <link rel="icon" type="image/png" sizes="32x32" href="/img/favicon-32.png">
-  <!-- Icono de Navidad (diciembre). En enero volver a /img/apple-touch-icon.png y en manifest.webmanifest a app-icono-*.png -->
-  <link rel="apple-touch-icon" href="/img/apple-touch-icon-navidad.png">
+  <!-- Icono de Navidad (diciembre). En enero volver a /img/apple-touch-icon.png y en manifest.webmanifest a app-icono-*.png.
+       ?v=2: version del icono (subirla si cambia el dibujo, junto con ICONO en tema.js) para que ningun telefono use la copia vieja -->
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon-navidad.png?v=2">
   <!-- App instalable (PWA): manifest.webmanifest + sw.js + pwa.js -->
   <link rel="manifest" href="/manifest.webmanifest">
   <meta name="mobile-web-app-capable" content="yes">
@@ -54,6 +55,7 @@
   <link rel="stylesheet" href="/inicio.css">
   <link rel="stylesheet" href="/servicios.css">
   <link rel="stylesheet" href="/tienda-ml.css">
+  <link rel="stylesheet" href="/campanas.css">
   <link rel="stylesheet" href="/tecnico.css">
   <link rel="stylesheet" href="/pqrs.css">
   <link rel="stylesheet" href="/vender.css">
@@ -1479,6 +1481,7 @@
 <script src="/cuenta.js"></script>
 <script src="/categorias.js"></script>
 <script src="/tienda.js"></script>
+<script src="/campanas.js"></script>
 <script src="/vender.js"></script>
 <script src="/citas.js"></script>
 <script src="/premium.js"></script>

@@ -23,6 +23,8 @@
       <button type="button" class="ad-tab" data-tab="citas"><i class="fas fa-calendar-check" aria-hidden="true"></i> Citas <b id="ci-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="asistente"><i class="fas fa-comment-dots" aria-hidden="true"></i> Asistente <b id="as-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="videos"><i class="fas fa-film" aria-hidden="true"></i> Videos</button>
+      <button type="button" class="ad-tab" data-tab="campanas"><i class="fas fa-gift" aria-hidden="true"></i> Campañas</button>
+      <button type="button" class="ad-tab" data-tab="ganancias"><i class="fas fa-sack-dollar" aria-hidden="true"></i> Ganancias</button>
     </nav>
     <div class="ad-usuario">
       <a href="/" target="_blank" rel="noopener" class="ad-link"><i class="fas fa-store" aria-hidden="true"></i> Ver tienda</a>
@@ -243,6 +245,231 @@
         <datalist id="vd-productos"></datalist>
         <div id="vd-lista" class="vd-lista"></div>
       </div>
+
+      <!-- CAMPANAS (SQL 20): regalo gratis por compra y "Bajale el precio con tus amigos" + calculadora de ganancia -->
+      <div id="t-campanas" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Dos campañas para atraer clientes nuevos. <strong>Regalo gratis</strong>: por compras desde un monto, el cliente elige 1 regalo de tu canasta. <strong>Bájale el precio</strong>: el cliente comparte su enlace y cada amigo que entra con su cuenta le baja un poco, hasta el % que tú pongas. Las dos arrancan <strong>apagadas</strong>. Antes de prenderlas, haz tus cuentas en la calculadora de abajo.</p>
+          <button type="button" id="cp-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <div id="cp-falta" class="vd-falta" hidden>
+          <strong>Falta un paso en la base de datos para usar las campañas.</strong>
+          <p class="ad-nota">Hay que correr una sola vez el archivo <code>20_campanas_regalo_y_bajale_el_precio.sql</code> (carpeta DAVIERCELL_PRIVADO › migracion) en Supabase › SQL Editor. Después toca <strong>Actualizar</strong>. La calculadora funciona aunque falte este paso.</p>
+        </div>
+
+        <div class="cp-grid">
+          <!-- 1. Validar el codigo que llega por WhatsApp -->
+          <section class="cp-caja" id="cp-validar-caja" aria-labelledby="cp-validar-tit">
+            <h2 id="cp-validar-tit"><i class="fas fa-ticket" aria-hidden="true"></i> Validar un código de «Bájale el precio»</h2>
+            <p class="ad-nota">Cuando un cliente te pida por WhatsApp con su código (DC-XXXXX), escríbelo aquí para ver su precio real. Al venderle, toca <strong>Marcar como vendido</strong>: así el código no se usa dos veces.</p>
+            <form id="cp-validar" class="cp-fila-form" novalidate>
+              <label class="cp-oculto" for="cp-codigo">Código del cliente</label>
+              <input type="text" id="cp-codigo" maxlength="10" autocomplete="off" spellcheck="false" placeholder="DC-XXXXX o el código de 6 letras">
+              <button type="submit" class="ad-btn"><i class="fas fa-magnifying-glass" aria-hidden="true"></i> Ver</button>
+            </form>
+            <div id="cp-resultado" class="cp-resultado" aria-live="polite"></div>
+          </section>
+
+          <!-- 2. Resultados -->
+          <section class="cp-caja" aria-labelledby="cp-res-tit">
+            <h2 id="cp-res-tit"><i class="fas fa-chart-simple" aria-hidden="true"></i> Resultados</h2>
+            <label class="cp-en-linea">Últimos
+              <select id="cp-dias" aria-label="Periodo de los resultados">
+                <option value="7">7 días</option>
+                <option value="30" selected>30 días</option>
+                <option value="90">90 días</option>
+              </select>
+            </label>
+            <div id="cp-resumen" class="cp-resumen"></div>
+          </section>
+
+          <!-- 3. Ajustes de Bajale el precio -->
+          <section class="cp-caja" aria-labelledby="cp-reto-tit">
+            <h2 id="cp-reto-tit"><i class="fas fa-users" aria-hidden="true"></i> Bájale el precio con tus amigos</h2>
+            <form id="cp-reto-form" class="ad-form cp-ajustes" novalidate>
+              <label class="ad-check cp-prender"><input type="checkbox" id="cp-reto-activo"> Campaña prendida (se ve en la tienda)</label>
+              <div class="cp-campos">
+                <label>Descuento máximo (%)<input type="number" id="cp-reto-pct" min="1" max="30" step="0.5" inputmode="decimal"></label>
+                <label>Amigos que necesita<input type="number" id="cp-reto-ayudas" min="2" max="10" step="1" inputmode="numeric"></label>
+                <label>Horas para lograrlo<input type="number" id="cp-reto-horas" min="12" max="168" step="1" inputmode="numeric"></label>
+                <label>Solo productos desde<input type="text" id="cp-reto-minimo" inputmode="numeric" autocomplete="off" class="cp-pesos"></label>
+              </div>
+              <p id="cp-reto-ejemplo" class="cp-ejemplo"></p>
+              <p class="ad-nota">No participan los productos en oferta ni los que tengan apagada la casilla «Participa en Bájale el precio» (al crear un producto desde Ventas/consignación, la casilla sale apagada).</p>
+              <div class="ad-acciones"><button type="submit" class="ad-btn" id="cp-reto-guardar">Guardar</button></div>
+            </form>
+          </section>
+
+          <!-- 4. Regalo gratis -->
+          <section class="cp-caja" aria-labelledby="cp-regalo-tit">
+            <h2 id="cp-regalo-tit"><i class="fas fa-gift" aria-hidden="true"></i> Regalo gratis por compra</h2>
+            <form id="cp-regalo-form" class="ad-form cp-ajustes" novalidate>
+              <label class="ad-check cp-prender"><input type="checkbox" id="cp-regalo-activo"> Campaña prendida (se ve en la tienda)</label>
+              <div class="cp-campos">
+                <label>Compra mínima<input type="text" id="cp-regalo-minimo" inputmode="numeric" autocomplete="off" class="cp-pesos"></label>
+                <label>Regalos de hasta<input type="text" id="cp-regalo-tope" inputmode="numeric" autocomplete="off" class="cp-pesos"></label>
+                <label>Termina (opcional)<input type="date" id="cp-regalo-hasta"></label>
+              </div>
+              <p class="ad-nota">Para la compra mínima no cuentan los productos en oferta. Si el cliente bajó un precio con sus amigos, cuenta lo que paga.</p>
+              <p class="ad-nota">Mientras esté prendida: la tienda muestra una tarjeta «Regalo gratis con tu compra» (1 vez al día por visitante) y el correo de ofertas trae el regalo. Al prenderla, los clientes que aceptan ofertas reciben un aviso por correo (máximo 1 correo por semana).</p>
+              <div class="ad-acciones"><button type="submit" class="ad-btn" id="cp-regalo-guardar">Guardar</button></div>
+            </form>
+            <h3 class="cp-sub">Canasta de regalos</h3>
+            <form id="cp-canasta-form" class="cp-fila-form" novalidate>
+              <label class="cp-oculto" for="cp-canasta-prod">Producto para regalar</label>
+              <input type="text" id="cp-canasta-prod" list="cp-productos" maxlength="200" autocomplete="off" placeholder="Código o nombre del producto">
+              <label class="cp-oculto" for="cp-canasta-und">Unidades para regalar</label>
+              <input type="number" id="cp-canasta-und" min="1" max="999" step="1" value="5" inputmode="numeric" aria-describedby="cp-und-ayuda">
+              <button type="submit" class="ad-btn"><i class="fas fa-plus" aria-hidden="true"></i> Agregar</button>
+            </form>
+            <p id="cp-und-ayuda" class="ad-nota">El número es cuántas unidades vas a regalar de ese producto. Cuando se acaban, deja de salir.</p>
+            <datalist id="cp-productos"></datalist>
+            <div id="cp-canasta" class="cp-canasta"></div>
+          </section>
+
+          <!-- 5. Calculadora (no guarda nada) -->
+          <section class="cp-caja cp-ancha" aria-labelledby="cp-calc-tit">
+            <h2 id="cp-calc-tit"><i class="fas fa-calculator" aria-hidden="true"></i> Calculadora de ganancia</h2>
+            <p class="ad-nota">Haz tus cuentas antes de prender una campaña. <strong>Nada de lo que escribas aquí se guarda ni se envía</strong>: tu precio de compra (mayorista) se queda solo en esta pantalla y se borra al cerrarla.</p>
+            <form id="cp-calc" class="ad-form" novalidate>
+              <div class="cp-campos">
+                <label>Producto (opcional)<input type="text" id="cc-prod" list="cp-productos" maxlength="200" autocomplete="off" placeholder="Código o nombre"></label>
+                <label>Precio en la web<input type="text" id="cc-precio" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Ej.: 70.000"></label>
+                <label>Tu costo (mayorista)<input type="text" id="cc-costo" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Ej.: 30.000"></label>
+                <label>Descuento máximo (%)<input type="number" id="cc-pct" min="1" max="30" step="0.5" value="10" inputmode="decimal"></label>
+                <label>Amigos<input type="number" id="cc-amigos" min="2" max="10" step="1" value="5" inputmode="numeric"></label>
+                <label>Unidades que venderías así<input type="number" id="cc-und" min="1" max="999" step="1" value="3" inputmode="numeric"></label>
+                <label>Otros costos por venta (opcional)<input type="text" id="cc-otros" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Envío, empaque…"></label>
+                <label>Ganancia mínima que aceptas<input type="text" id="cc-minima" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Ej.: 25.000"></label>
+              </div>
+              <h3 class="cp-sub">Si además das un regalo (opcional)</h3>
+              <div class="cp-campos">
+                <label>Precio del regalo en la web<input type="text" id="cc-rprecio" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Ej.: 15.000"></label>
+                <label>Lo que te cuesta el regalo<input type="text" id="cc-rcosto" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Ej.: 4.000"></label>
+              </div>
+              <div class="ad-acciones"><button type="button" class="ad-btn sec" id="cc-limpiar">Borrar todo</button></div>
+            </form>
+            <div id="cc-salida" class="cp-calc-salida" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+      <!-- GANANCIAS (SQL 21): precios mayoristas, ventas registradas y lo que ganaste. Solo el administrador lo ve. -->
+      <div id="t-ganancias" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Tu control de ventas. Registra cada venta y aquí ves, producto por producto, a cuánto se vendió, qué descuento se aplicó (oferta, «Bájale el precio» o regalo) y cuánto te quedó. Tus precios mayoristas <strong>solo los ves tú</strong>: los clientes no tienen ningún acceso a ellos.</p>
+        </div>
+        <div class="gn-vistas" role="group" aria-label="Qué ver">
+          <button type="button" class="gn-vista activo" data-vista="ventas" aria-pressed="true"><i class="fas fa-receipt" aria-hidden="true"></i> Ventas y ganancias</button>
+          <button type="button" class="gn-vista" data-vista="registrar" aria-pressed="false"><i class="fas fa-plus" aria-hidden="true"></i> Registrar venta</button>
+          <button type="button" class="gn-vista" data-vista="precios" aria-pressed="false"><i class="fas fa-tags" aria-hidden="true"></i> Precios mayoristas</button>
+        </div>
+        <div id="gn-falta" class="vd-falta" hidden>
+          <strong>Falta un paso en la base de datos para el control de ganancias.</strong>
+          <p class="ad-nota">Hay que correr una sola vez el archivo <code>21_control_de_ventas_y_ganancias.sql</code> (carpeta DAVIERCELL_PRIVADO › migracion) en Supabase › SQL Editor, después del 20. Luego vuelve a abrir esta pestaña.</p>
+        </div>
+
+        <!-- 1) Ventas y ganancias -->
+        <section id="gn-v-ventas" class="gn-vista-cuerpo" aria-label="Ventas y ganancias">
+          <div class="ad-barra">
+            <label class="cp-en-linea">Ver
+              <select id="gn-periodo" aria-label="Periodo">
+                <option value="hoy">Hoy</option>
+                <option value="ayer">Ayer</option>
+                <option value="7" selected>Últimos 7 días</option>
+                <option value="mes">Este mes</option>
+                <option value="mespasado">Mes pasado</option>
+                <option value="90">Últimos 90 días</option>
+              </select>
+            </label>
+            <button type="button" id="gn-excel" class="ad-btn sec"><i class="fas fa-file-excel" aria-hidden="true"></i> Descargar para Excel</button>
+          </div>
+          <div id="gn-resumen" class="cp-cifras"></div>
+          <div id="gn-lista" class="gn-lista"></div>
+        </section>
+
+        <!-- 2) Registrar una venta -->
+        <section id="gn-v-registrar" class="gn-vista-cuerpo" aria-label="Registrar una venta" hidden>
+          <form id="gn-form" class="ad-form gn-form" novalidate>
+            <div class="cp-campos">
+              <label>Fecha de la venta<input type="date" id="gn-fecha" required></label>
+              <label>Cliente (opcional)<input type="text" id="gn-cliente" maxlength="80" autocomplete="off" placeholder="Nombre o celular"></label>
+              <label>Nota (opcional)<input type="text" id="gn-nota" maxlength="300" autocomplete="off" placeholder="Ej.: pagó por Nequi"></label>
+            </div>
+
+            <div class="gn-paso">
+              <h3 class="cp-sub"><span class="gn-num">1</span> ¿El cliente trae código de «Bájale el precio»?</h3>
+              <p class="ad-nota">Si te pidió por WhatsApp con un código DC-XXXXX, escríbelo: el precio lo pone el sistema y el código queda usado para que no se repita.</p>
+              <div class="cp-fila-form">
+                <label class="cp-oculto" for="gn-codigo">Código del cliente</label>
+                <input type="text" id="gn-codigo" maxlength="10" autocomplete="off" spellcheck="false" placeholder="DC-XXXXX (si no trae, déjalo vacío)">
+                <button type="button" id="gn-usar-codigo" class="ad-btn sec">Usar código</button>
+              </div>
+            </div>
+
+            <div class="gn-paso">
+              <h3 class="cp-sub"><span class="gn-num">2</span> Productos vendidos</h3>
+              <div class="cp-fila-form">
+                <label class="cp-oculto" for="gn-prod">Producto</label>
+                <input type="text" id="gn-prod" list="cp-productos" maxlength="200" autocomplete="off" placeholder="Código o nombre del producto">
+                <label class="cp-oculto" for="gn-cant">Cantidad</label>
+                <input type="number" id="gn-cant" min="1" max="999" step="1" value="1" inputmode="numeric" aria-label="Cantidad">
+                <button type="button" id="gn-agregar" class="ad-btn"><i class="fas fa-plus" aria-hidden="true"></i> Agregar</button>
+              </div>
+            </div>
+
+            <div class="gn-paso" id="gn-paso-regalo">
+              <h3 class="cp-sub"><span class="gn-num">3</span> ¿Le diste regalo gratis?</h3>
+              <div class="cp-fila-form">
+                <label class="cp-oculto" for="gn-regalo">Regalo entregado</label>
+                <select id="gn-regalo"></select>
+                <button type="button" id="gn-agregar-regalo" class="ad-btn sec"><i class="fas fa-gift" aria-hidden="true"></i> Agregar regalo</button>
+              </div>
+            </div>
+
+            <div id="gn-lineas" class="gn-lineas" aria-live="polite"></div>
+
+            <div class="cp-campos">
+              <label>Otros costos de esta venta (opcional)<input type="text" id="gn-otros" inputmode="numeric" autocomplete="off" class="cp-pesos" placeholder="Envío, empaque, domicilio…"></label>
+            </div>
+            <div id="gn-total" class="gn-total"></div>
+            <p id="gn-error" class="ad-error" role="alert" hidden></p>
+            <div class="ad-acciones">
+              <button type="button" class="ad-btn sec" id="gn-cancelar">Cancelar</button>
+              <button type="submit" class="ad-btn sv-aceptar" id="gn-guardar"><i class="fas fa-check" aria-hidden="true"></i> Guardar venta</button>
+            </div>
+          </form>
+        </section>
+
+        <!-- 3) Precios mayoristas y ganancia por producto -->
+        <section id="gn-v-precios" class="gn-vista-cuerpo" aria-label="Precios mayoristas" hidden>
+          <div class="ad-barra">
+            <div class="ad-buscar"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="gn-buscar" placeholder="Buscar por código o nombre" maxlength="60" aria-label="Buscar producto"></div>
+            <select id="gn-filtro" aria-label="Filtrar productos">
+              <option value="todos">Todos los productos</option>
+              <option value="sin">Sin precio mayorista</option>
+              <option value="baja">Ganancia baja (menos de 20 %)</option>
+              <option value="oferta">En oferta</option>
+              <option value="reto">Participan en «Bájale el precio»</option>
+              <option value="regalo">En la canasta de regalos</option>
+            </select>
+            <button type="button" id="gn-pegar-abrir" class="ad-btn sec"><i class="fas fa-paste" aria-hidden="true"></i> Pegar desde Excel</button>
+          </div>
+          <div id="gn-pegar" class="gn-pegar" hidden>
+            <p class="ad-nota">En tu Excel selecciona <strong>dos columnas</strong>: el código del producto (DC-4171) y tu precio mayorista. Cópialas (Ctrl + C) y pégalas aquí (Ctrl + V). Antes de guardar te muestro qué se va a cambiar.</p>
+            <label class="cp-oculto" for="gn-pegar-txt">Datos pegados desde Excel</label>
+            <textarea id="gn-pegar-txt" rows="6" spellcheck="false" placeholder="DC-4171	30000&#10;DC-4172	12500"></textarea>
+            <div id="gn-pegar-vista" class="ad-nota" aria-live="polite"></div>
+            <div class="ad-acciones">
+              <button type="button" class="ad-btn sec" id="gn-pegar-cerrar">Cerrar</button>
+              <button type="button" class="ad-btn" id="gn-pegar-guardar" disabled>Guardar precios</button>
+            </div>
+          </div>
+          <p id="gn-p-resumen" class="ad-resumen"></p>
+          <div id="gn-precios" class="gn-precios"></div>
+          <div class="ad-acciones"><button type="button" id="gn-mas" class="ad-btn sec" hidden>Ver más productos</button></div>
+        </section>
+      </div>
+
     </section>
   </main>
 
@@ -259,12 +486,13 @@
         <label>Marca<input type="text" id="e-marca" maxlength="60"></label>
         <label>Precio (COP)<input type="text" id="e-precio" required inputmode="numeric" autocomplete="off" placeholder="Ej.: 15.000"></label>
         <label>Precio de oferta (opcional)<input type="text" id="e-oferta" inputmode="numeric" autocomplete="off" placeholder="Precio final con descuento"></label>
-        <label id="e-dura-fila" hidden>Duración de la oferta<select id="e-dura"></select><small class="ad-ayuda">Al vencer, la oferta se quita sola y la tienda muestra la cuenta regresiva.</small></label>
+        <div id="e-dura-fila" class="e-tipo" hidden><span id="e-tipo-tit" class="e-tipo-tit">Tipo de oferta</span><div id="e-tipo-botones"></div><select id="e-dura" aria-label="Duración de la oferta"></select><small class="ad-ayuda" id="e-tipo-ayuda"></small></div>
         <label>Stock interno (opcional, no se muestra)<input type="text" id="e-stock" inputmode="numeric" autocomplete="off"></label>
         <div class="ad-checks ancho">
           <label class="ad-check"><input type="checkbox" id="e-disp"> Disponible (si no, sale "Agotado")</label>
           <label class="ad-check"><input type="checkbox" id="e-activo"> Visible en la tienda</label>
           <label class="ad-check"><input type="checkbox" id="e-dest"> Destacado</label>
+          <label class="ad-check" id="e-reto-fila" hidden><input type="checkbox" id="e-reto"> Participa en «Bájale el precio»</label>
         </div>
         <label class="ancho">Descripción corta (la ve el cliente)<textarea id="e-corta" rows="3" maxlength="400"></textarea></label>
         <label class="ancho">Descripción larga (opcional)<textarea id="e-larga" rows="4" maxlength="3000"></textarea></label>

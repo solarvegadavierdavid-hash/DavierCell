@@ -33,6 +33,8 @@
     return e;
   }
   function ico(c) { const i = el('i', c); i.setAttribute('aria-hidden', 'true'); return i; }
+  // "1 producto" / "3 productos"
+  function cuenta(n, uno, varios) { return n + ' ' + (n === 1 ? uno : varios); }
   function norm(s) { return (s || '').toString().toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
   function slug(s) { return norm(s).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60); }
 
@@ -43,7 +45,8 @@
     t.className = 'ad-toast' + (error ? ' error' : '');
     t.hidden = false;
     clearTimeout(tToast);
-    tToast = setTimeout(function () { t.hidden = true; }, error ? 6000 : 2500);
+    // Dura segun lo largo del texto (aprox. 55 ms por letra), entre 2,5 y 9 segundos
+    tToast = setTimeout(function () { t.hidden = true; }, Math.min(9000, Math.max(error ? 6000 : 2500, String(texto).length * 55)));
   }
   function falla(contexto, err) {
     console.error(contexto, err);
@@ -295,52 +298,154 @@
   }
 
   // ---------- Duracion de las ofertas (SQL 19: oferta_hasta). La base quita la oferta sola al vencer. ----------
+  // Dos tipos: CON TIEMPO (fecha de fin; la tienda muestra la cuenta regresiva en vivo y la oferta se quita sola)
+  // o FIJA (sin fecha de fin; queda hasta que la quites). En la base: fija = oferta_hasta vacio.
   // "N dias" = hasta las 11:59 p. m. (hora Colombia) del dia N, contando hoy como el dia 1.
-  const DURACIONES = [['', 'Sin fecha de fin'], ['1', 'Termina hoy'], ['3', '3 días'], ['7', '7 días'], ['15', '15 días'], ['30', '30 días']];
-  const DURA_NUEVA = '7';   // una oferta nueva dura 7 dias, salvo que se elija otra cosa
+  const DURACIONES = [['1', 'Termina hoy'], ['3', '3 días'], ['7', '7 días'], ['15', '15 días'], ['30', '30 días']];
+  const DURA_NUEVA = '7';   // una oferta con tiempo dura 7 dias, salvo que se elija otra cosa
+  const CLAVE_TIPO = 'dc-admin-tipo-oferta';   // ultimo tipo que elegiste: lo usan las ofertas nuevas
+  function tipoPreferido() { try { return localStorage.getItem(CLAVE_TIPO) === 'fija' ? 'fija' : 'tiempo'; } catch (e) { return 'tiempo'; } }
+  function recordarTipo(t) { try { localStorage.setItem(CLAVE_TIPO, t); } catch (e) { /* sin almacenamiento */ } }
+  function tipoDe(p) { return p && p.precio_oferta ? (p.oferta_hasta ? 'tiempo' : 'fija') : ((p && p._tipo) || tipoPreferido()); }
+  // Botones "Con tiempo" | "Fija" (los usa la fila del producto y el editor)
+  function botonesTipo(alElegir) {
+    const g = el('div', 'ad-tipo');
+    g.setAttribute('role', 'group');
+    [['tiempo', 'fas fa-stopwatch', 'Con tiempo'], ['fija', 'fas fa-thumbtack', 'Fija']].forEach(function (x) {
+      const b = el('button', 'ad-tipo-b');
+      b.type = 'button';
+      b.dataset.tipo = x[0];
+      b.appendChild(ico(x[1]));
+      b.appendChild(document.createTextNode(' ' + x[2]));
+      b.addEventListener('click', function () { if (!b.classList.contains('activo')) alElegir(x[0]); });
+      g.appendChild(b);
+    });
+    return g;
+  }
+  function marcarTipo(g, tipo, apagado) {
+    g.querySelectorAll('.ad-tipo-b').forEach(function (b) {
+      const on = b.dataset.tipo === tipo;
+      b.classList.toggle('activo', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      b.disabled = !!apagado;
+    });
+  }
   const FECHA_CORTA = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' });
+  // Casilla «Participa en Bájale el precio»: solo si ya se corrio el SQL 20 (columna sin_reto)
+  function hayReto() { return st.productos.length > 0 && Object.prototype.hasOwnProperty.call(st.productos[0], 'sin_reto'); }
   function hayFinOferta() { return st.productos.length > 0 && Object.prototype.hasOwnProperty.call(st.productos[0], 'oferta_hasta'); }
   function finOferta(dias) {
     const hoy = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
     return new Date(Date.parse(hoy + 'T23:59:59-05:00') + (Number(dias) - 1) * 86400000).toISOString();
   }
   function textoFin(iso) { return 'hasta el ' + FECHA_CORTA.format(new Date(iso)); }
+  // "mar 22 dic": corto para que quepa en la fila; la fecha completa queda en el title del selector
+  const FECHA_DIA = new Intl.DateTimeFormat('es-CO', { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'America/Bogota' });
+  function diaCorto(iso) {
+    const t = {};
+    FECHA_DIA.formatToParts(new Date(iso)).forEach(function (x) { t[x.type] = x.value; });
+    return (t.weekday + ' ' + t.day + ' ' + t.month).replace(/\./g, '');
+  }
   function armarDuracion(sel, p, nueva) {
     sel.innerHTML = '';
+    sel.title = '';
     if (!nueva && p && p.precio_oferta && p.oferta_hasta) {
-      const o = el('option', '', 'Vence el ' + FECHA_CORTA.format(new Date(p.oferta_hasta)));
+      const o = el('option', '', 'Hasta ' + diaCorto(p.oferta_hasta));
       o.value = 'actual';
+      sel.title = 'La oferta vence el ' + FECHA_CORTA.format(new Date(p.oferta_hasta));
       sel.appendChild(o);
     }
     DURACIONES.forEach(function (d) { const o = el('option', '', d[1]); o.value = d[0]; sel.appendChild(o); });
-    sel.value = nueva ? DURA_NUEVA : (p && p.precio_oferta && p.oferta_hasta ? 'actual' : '');
+    sel.value = !nueva && p && p.precio_oferta && p.oferta_hasta ? 'actual' : ((p && p._dias) || DURA_NUEVA);
   }
   function leerDuracion(sel, p) {
     if (sel.value === 'actual') return p ? p.oferta_hasta : null;
-    return sel.value ? finOferta(sel.value) : null;
+    return finOferta(sel.value || DURA_NUEVA);
   }
+  // Cuando sale el correo de ofertas (SQL 19): no es al instante; una vuelta de lunes a sabado a las 9:00 a. m.
+  // (hora Colombia), maximo 1 correo por semana a cada cliente. Festivos: la base los salta sola.
+  function avisoCorreo() {
+    const t = {};
+    new Intl.DateTimeFormat('en-US', { timeZone: 'America/Bogota', weekday: 'short', hour: 'numeric', hour12: false })
+      .formatToParts(new Date()).forEach(function (x) { t[x.type] = x.value; });
+    const dia = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].indexOf(t.weekday);   // 0 lunes ... 6 domingo
+    const hora = Number(t.hour) % 24;
+    let cuando;
+    if (dia < 6 && hora < 9) cuando = 'hoy a las 9:00 a. m.';
+    else if (dia === 5 || dia === 6) cuando = 'el lunes a las 9:00 a. m.';
+    else cuando = 'mañana a las 9:00 a. m.';
+    return 'Los clientes que aceptan ofertas la reciben por correo ' + cuando + ' (máximo 1 correo por semana a cada uno).';
+  }
+  // Fila del producto: "Tipo de oferta" = [Con tiempo | Fija] y, si es con tiempo, cuanto dura.
+  // Sin precio de oferta tambien se puede elegir: queda listo para cuando escribas la oferta.
   function campoDuracion(p) {
-    const w = el('label', 'ad-precio ad-dura');
-    w.appendChild(el('span', '', 'Dura'));
+    const w = el('div', 'ad-precio ad-dura');
+    const tit = el('span', '', 'Tipo de oferta');
+    tit.id = 'tipo-of-' + p.id;
+    w.appendChild(tit);
+    let ocupado = false;
+    const g = botonesTipo(elegir);
+    g.setAttribute('aria-labelledby', tit.id);
     const sel = el('select');
     sel.setAttribute('aria-label', 'Duración de la oferta de ' + p.nombre);
-    armarDuracion(sel, p, false);
-    sel.disabled = !p.precio_oferta;
-    sel.addEventListener('change', async function () {
-      const fin = leerDuracion(sel, p);
-      if (fin === p.oferta_hasta) return;
-      sel.disabled = true;
-      const r = await sb.from('productos').update({ oferta_hasta: fin }).eq('id', p.id).select().single();
-      sel.disabled = false;
-      if (r.error) { armarDuracion(sel, p, false); falla('Guardando duración', r.error); return; }
-      Object.assign(p, r.data);
-      armarDuracion(sel, p, false);
-      sel.disabled = !p.precio_oferta;
-      aviso(p.oferta_hasta ? 'La oferta va ' + textoFin(p.oferta_hasta) + '. Luego se quita sola.' : 'Oferta sin fecha de fin: queda hasta que la quites.');
-    });
+    const nota = el('small', 'ad-tipo-nota', 'Sin cuenta regresiva');
+    w.appendChild(g);
     w.appendChild(sel);
-    p._dura = sel;
+    w.appendChild(nota);
+    function pintar() {
+      const hay = !!p.precio_oferta;
+      const tipo = tipoDe(p);
+      marcarTipo(g, tipo, ocupado);
+      armarDuracion(sel, p, !hay);
+      sel.disabled = ocupado;
+      sel.hidden = tipo !== 'tiempo';
+      nota.hidden = tipo !== 'fija';
+      sel.title = hay && p.oferta_hasta ? 'La oferta vence el ' + FECHA_CORTA.format(new Date(p.oferta_hasta)) : (hay ? '' : 'Se aplica cuando escribas el precio de oferta');
+      // Etiqueta verde de la fila ("Oferta hasta 22 dic" / "Oferta fija"): aparece, cambia o se quita al momento
+      const filaP = w.parentNode && w.parentNode.parentNode;
+      const marcas = filaP ? filaP.querySelector('.ad-marcas') : null;
+      if (marcas) {
+        let chip = marcas.querySelector('.ad-chip-oferta');
+        if (hay && !chip) {
+          chip = el('span', 'ad-chip verde ad-chip-oferta');
+          // mismo orden que al pintar la fila: ... Agotado, Oferta, Destacado, Sin foto
+          const sig = [].find.call(marcas.children, function (c) { return c.classList.contains('azul') || c.textContent === 'Sin foto'; });
+          marcas.insertBefore(chip, sig || null);
+        }
+        if (chip && !hay) chip.remove();
+        else if (chip) chip.textContent = textoChip(p);
+      }
+    }
+    async function guardar(fin, mensaje) {
+      ocupado = true;
+      pintar();
+      const r = await sb.from('productos').update({ oferta_hasta: fin }).eq('id', p.id).select().single();
+      ocupado = false;
+      if (r.error) { pintar(); falla('Guardando el tipo de oferta', r.error); return; }
+      Object.assign(p, r.data);
+      pintar();
+      aviso(mensaje());
+    }
+    function msgTiempo() { return 'Oferta con tiempo: va ' + textoFin(p.oferta_hasta) + '. La tienda muestra la cuenta regresiva y al final se quita sola.'; }
+    function elegir(tipo) {
+      recordarTipo(tipo);
+      p._tipo = tipo;
+      if (!p.precio_oferta) { pintar(); return; }
+      if (tipo === 'fija') guardar(null, function () { return 'Oferta fija: sin cuenta regresiva. Queda hasta que la quites.'; });
+      else guardar(finOferta(p._dias || DURA_NUEVA), msgTiempo);
+    }
+    sel.addEventListener('change', function () {
+      if (sel.value !== 'actual') p._dias = sel.value;
+      if (!p.precio_oferta) return;
+      const fin = leerDuracion(sel, p);
+      if (fin !== p.oferta_hasta) guardar(fin, msgTiempo);
+    });
+    pintar();
+    p._dura = pintar;
     return w;
+  }
+  function textoChip(p) {
+    return p.oferta_hasta ? 'Oferta hasta ' + new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'America/Bogota' }).format(new Date(p.oferta_hasta)) : 'Oferta fija';
   }
 
   function campoPrecio(p, campo, etiqueta) {
@@ -365,16 +470,18 @@
       const cambio = {};
       cambio[campo] = v;
       const ofertaNueva = campo === 'precio_oferta' && v !== null && !p.precio_oferta && hayFinOferta();
-      if (ofertaNueva) cambio.oferta_hasta = finOferta(DURA_NUEVA);
+      if (ofertaNueva) cambio.oferta_hasta = tipoDe(p) === 'fija' ? null : finOferta(p._dias || DURA_NUEVA);
       i.disabled = true;
       const r = await sb.from('productos').update(cambio).eq('id', p.id).select().single();
       i.disabled = false;
       if (r.error) { ponerPesos(i, p[campo]); falla('Guardando precio', r.error); return; }
       Object.assign(p, r.data);
       ponerPesos(i, p[campo]);
-      if (p._dura) { armarDuracion(p._dura, p, false); p._dura.disabled = !p.precio_oferta; }
-      aviso(ofertaNueva && p.oferta_hasta
-        ? 'Oferta guardada: ' + peso.format(v) + ', ' + textoFin(p.oferta_hasta) + ' (7 días). Cámbialo en «Dura».'
+      if (p._dura) p._dura();
+      aviso(ofertaNueva
+        ? (p.oferta_hasta
+          ? 'Oferta con tiempo guardada: ' + peso.format(v) + ', ' + textoFin(p.oferta_hasta) + '. La tienda muestra la cuenta regresiva. '
+          : 'Oferta fija guardada: ' + peso.format(v) + ' (sin tiempo: queda hasta que la quites). ') + avisoCorreo()
         : 'Precio guardado: ' + (v ? peso.format(v) : 'sin oferta'));
       pintarResumen();
     }
@@ -399,7 +506,7 @@
     const marcas = el('div', 'ad-marcas');
     if (!p.activo) marcas.appendChild(el('span', 'ad-chip gris', 'Oculto'));
     if (!p.disponible) marcas.appendChild(el('span', 'ad-chip rojo', 'Agotado'));
-    if (p.precio_oferta) marcas.appendChild(el('span', 'ad-chip verde', p.oferta_hasta ? 'Oferta hasta ' + new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'short', timeZone: 'America/Bogota' }).format(new Date(p.oferta_hasta)) : 'Oferta'));
+    if (p.precio_oferta) marcas.appendChild(el('span', 'ad-chip verde ad-chip-oferta', textoChip(p)));
     if (p.destacado) marcas.appendChild(el('span', 'ad-chip azul', 'Destacado'));
     if (!(p.imagenes || []).length) marcas.appendChild(el('span', 'ad-chip gris', 'Sin foto'));
     info.appendChild(marcas);
@@ -452,8 +559,8 @@
   function pintarResumen() {
     const P = st.productos;
     const n = function (f) { return P.filter(f).length; };
-    $('p-resumen').textContent = P.length + ' productos · ' + n(function (p) { return p.activo; }) + ' visibles · ' +
-      n(function (p) { return !p.disponible; }) + ' agotados · ' + n(function (p) { return !p.activo; }) + ' ocultos · ' +
+    $('p-resumen').textContent = cuenta(P.length, 'producto', 'productos') + ' · ' + cuenta(n(function (p) { return p.activo; }), 'visible', 'visibles') + ' · ' +
+      cuenta(n(function (p) { return !p.disponible; }), 'agotado', 'agotados') + ' · ' + cuenta(n(function (p) { return !p.activo; }), 'oculto', 'ocultos') + ' · ' +
       n(function (p) { return !(p.imagenes || []).length; }) + ' sin foto';
   }
 
@@ -596,11 +703,15 @@
     ponerPesos($('e-precio'), p ? p.precio : '');
     ponerPesos($('e-oferta'), p ? p.precio_oferta : '');
     $('e-dura-fila').hidden = !hayFinOferta();
+    st.tipoEd = tipoDe(p);
     armarDuracion($('e-dura'), p, !(p && p.precio_oferta));
+    pintarTipoEditor();
     $('e-stock').value = p && p.stock !== null && p.stock !== undefined ? p.stock : '';
     $('e-disp').checked = p ? !!p.disponible : true;
     $('e-activo').checked = p ? !!p.activo : true;
     $('e-dest').checked = p ? !!p.destacado : false;
+    $('e-reto-fila').hidden = !hayReto();
+    $('e-reto').checked = p ? !p.sin_reto : true;
     $('e-corta').value = p && p.descripcion_corta ? p.descripcion_corta : '';
     $('e-larga').value = p && p.descripcion ? p.descripcion : '';
     $('e-tags').value = p && p.etiquetas ? p.etiquetas.join(', ') : '';
@@ -625,6 +736,19 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !$('ed').hidden) cerrarEditor(); });
 
   function errorEditor(t) { const x = $('e-error'); x.textContent = t; x.hidden = false; }
+
+  // Editor: "Tipo de oferta" [Con tiempo | Fija]
+  const tipoEditor = botonesTipo(function (t) { st.tipoEd = t; recordarTipo(t); pintarTipoEditor(); });
+  tipoEditor.setAttribute('aria-labelledby', 'e-tipo-tit');
+  $('e-tipo-botones').appendChild(tipoEditor);
+  function pintarTipoEditor() {
+    const t = st.tipoEd || tipoPreferido();
+    marcarTipo(tipoEditor, t, false);
+    $('e-dura').hidden = t !== 'tiempo';
+    $('e-tipo-ayuda').textContent = t === 'tiempo'
+      ? 'La tienda muestra la cuenta regresiva en vivo y, al vencer, la oferta se quita sola.'
+      : 'Sin cuenta regresiva: la oferta queda hasta que la quites.';
+  }
 
   $('f-ed').addEventListener('submit', async function (ev) {
     ev.preventDefault();
@@ -659,7 +783,8 @@
       etiquetas: $('e-tags').value.split(',').map(function (s) { return s.trim(); }).filter(Boolean).slice(0, 20),
       imagenes: st.fotos.map(function (f) { return f.url; })
     };
-    if (hayFinOferta()) datos.oferta_hasta = oferta === null ? null : leerDuracion($('e-dura'), st.editando);
+    if (hayReto()) datos.sin_reto = !$('e-reto').checked;
+    if (hayFinOferta()) datos.oferta_hasta = oferta === null || st.tipoEd === 'fija' ? null : leerDuracion($('e-dura'), st.editando);
     const b = $('e-guardar');
     b.disabled = true;
     try {
@@ -865,6 +990,7 @@
     $('e-disp').checked = true;
     $('e-activo').checked = false;
     $('e-dest').checked = false;
+    $('e-reto').checked = false;   // consignacion: el precio lo pone el dueno del equipo, no se le hace descuento
     $('e-corta').value = 'Usado · ' + (s.estado_equipo || '');
     $('e-larga').value = ['Estado: ' + (s.estado_equipo || ''), s.capacidad ? 'Capacidad: ' + s.capacidad : '', s.color ? 'Color: ' + s.color : '', s.detalles || '']
       .filter(Boolean).join('\n');
@@ -1020,7 +1146,7 @@
     f.appendChild(nombre);
     f.appendChild(orden);
     f.appendChild(lab);
-    f.appendChild(el('span', 'ad-meta', n + ' productos'));
+    f.appendChild(el('span', 'ad-meta', cuenta(n, 'producto', 'productos')));
     f.appendChild(guardar);
     if (!esHija) {
       const sub = el('button', 'ad-btn sec', '+ Subcategoría');
@@ -2586,16 +2712,937 @@
     t.querySelector('input').focus();
   });
 
+  // ---------------- campanas (SQL 20) ----------------
+  // Regalo gratis + "Bajale el precio con tus amigos". Las reglas viven en la base; aqui solo se ajustan y se ven.
+  // La calculadora NO guarda ni envia nada: el costo mayorista se queda en esta pantalla.
+  st.cp = { aj: null, regalos: [], falta: false, cargado: false };
+  const RE_CANJE_AD = /^DC-[A-Z2-9]{5}$/;
+  const RE_RETO_AD = /^[A-Z2-9]{6}$/;
+  // Mismos calculos de la base (reto_descuento): pesos meta+1 ... 2, acumulado redondeado a $50
+  function cpBajado(max, meta, n) {
+    if (n <= 0) return 0;
+    if (n >= meta) return max;
+    return Math.round(max * (n * (2 * meta + 3 - n)) / (meta * (meta + 3)) / 50) * 50;
+  }
+  function cpDescMax(precio, pct) { return Math.floor(precio * pct / 10000 + 1e-9) * 100; }
+  function cpPct(n) { return String(Math.round(n * 10) / 10).replace('.', ','); }
+  function cpErrorBase(e) { return /campanas_ajustes|regalos|reto_|campanas_resumen|does not exist|schema cache|PGRST20|42P01|42883/i.test(String((e && (e.message || e.code)) || '')); }
+
+  async function cargarCampanas() {
+    const r = await Promise.all([
+      sb.from('campanas_ajustes').select('*').eq('id', 1).maybeSingle(),
+      sb.from('regalos').select('*').order('creado', { ascending: true })
+    ]);
+    if ((r[0].error && cpErrorBase(r[0].error)) || (!r[0].error && !r[0].data)) {
+      st.cp.falta = true; st.cp.cargado = true;
+      $('cp-falta').hidden = false;
+      pintarCampanas();
+      return;
+    }
+    if (r[0].error || r[1].error) { falla('Cargando campañas', r[0].error || r[1].error); return; }
+    st.cp = { aj: r[0].data, regalos: r[1].data || [], falta: false, cargado: true };
+    $('cp-falta').hidden = true;
+    pintarCampanas();
+    cargarResumenCampanas();
+  }
+
+  function pintarCampanas() {
+    const aj = st.cp.aj, falta = st.cp.falta;
+    $('cp-validar-caja').classList.toggle('cp-apagada', falta);
+    ['cp-reto-form', 'cp-regalo-form', 'cp-canasta-form', 'cp-validar'].forEach(function (id) {
+      $(id).querySelectorAll('input, button, select').forEach(function (x) { x.disabled = falta; });
+    });
+    $('cp-dias').disabled = falta;
+    // lista de productos para elegir (canasta y calculadora)
+    const dl = $('cp-productos');
+    if (dl.childElementCount !== st.productos.length) {
+      dl.textContent = '';
+      st.productos.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); }).forEach(function (p) {
+        dl.appendChild(new Option(p.codigo + ' · ' + p.nombre));
+      });
+    }
+    if (!aj) { $('cp-canasta').textContent = ''; $('cp-reto-ejemplo').textContent = ''; $('cp-resumen').textContent = ''; return; }
+    $('cp-reto-activo').checked = !!aj.reto_activo;
+    $('cp-reto-pct').value = aj.reto_pct;
+    $('cp-reto-ayudas').value = aj.reto_ayudas;
+    $('cp-reto-horas').value = aj.reto_horas;
+    ponerPesos($('cp-reto-minimo'), aj.reto_minimo);
+    $('cp-regalo-activo').checked = !!aj.regalo_activo;
+    ponerPesos($('cp-regalo-minimo'), aj.regalo_minimo);
+    ponerPesos($('cp-regalo-tope'), aj.regalo_tope);
+    $('cp-regalo-hasta').value = aj.regalo_hasta ? new Intl.DateTimeFormat('en-CA', { timeZone: ZONA, year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(aj.regalo_hasta)) : '';
+    ejemploReto();
+    pintarCanasta();
+  }
+
+  // "Ejemplo: un producto de $70.000 baja hasta $63.000 ..."
+  function ejemploReto() {
+    const pct = Number($('cp-reto-pct').value), m = Math.round(Number($('cp-reto-ayudas').value));
+    const min = leerPesos($('cp-reto-minimo').value) || 0;
+    const out = $('cp-reto-ejemplo');
+    if (!(pct >= 1 && pct <= 30) || !(m >= 2 && m <= 10)) { out.textContent = 'Revisa el % (de 1 a 30) y los amigos (de 2 a 10).'; return; }
+    const precio = Math.max(70000, min);
+    const max = cpDescMax(precio, pct);
+    const pasos = [];
+    for (let i = 1; i <= m; i++) pasos.push('−\u2060' + peso.format(cpBajado(max, m, i) - cpBajado(max, m, i - 1)));
+    out.textContent = 'Ejemplo: un producto de ' + peso.format(precio) + ' baja hasta ' + peso.format(precio - max) + ' con ' + m + ' amigos. Cada amigo le baja: ' + pasos.join(' · ') + '.';
+  }
+  ['cp-reto-pct', 'cp-reto-ayudas', 'cp-reto-minimo'].forEach(function (id) { $(id).addEventListener('input', ejemploReto); });
+  // Los campos de pesos se ven con puntos de mil al salir del campo
+  document.querySelectorAll('.cp-pesos').forEach(function (i) {
+    i.addEventListener('blur', function () { ponerPesos(i, leerPesos(i.value)); });
+  });
+
+  async function guardarAjustes(datos, boton, que) {
+    boton.disabled = true;
+    try {
+      const r = await sb.from('campanas_ajustes').update(datos).eq('id', 1).select('*').single();
+      if (r.error) {
+        if (/check constraint/i.test(r.error.message || '')) aviso('Revisa los valores: alguno está fuera del rango permitido.', true);
+        else falla('Guardando ' + que, r.error);
+        return;
+      }
+      st.cp.aj = r.data;
+      pintarCampanas();
+      const prendida = datos.reto_activo === true || datos.regalo_activo === true;
+      aviso('«' + que + '»: guardado.' + (prendida ? ' Está prendida: ya se ve en la tienda (en los celulares que tenían la página abierta, en unos 5 minutos).' : ' Está apagada: no se ve en la tienda.'));
+    } finally { boton.disabled = st.cp.falta; }
+  }
+  $('cp-reto-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const pct = Number($('cp-reto-pct').value), m = Number($('cp-reto-ayudas').value), h = Number($('cp-reto-horas').value);
+    const min = leerPesos($('cp-reto-minimo').value);
+    if (!(pct >= 1 && pct <= 30)) { aviso('El descuento máximo va de 1 % a 30 %.', true); $('cp-reto-pct').focus(); return; }
+    if (!(Number.isInteger(m) && m >= 2 && m <= 10)) { aviso('Los amigos van de 2 a 10.', true); $('cp-reto-ayudas').focus(); return; }
+    if (!(Number.isInteger(h) && h >= 12 && h <= 168)) { aviso('Las horas van de 12 a 168 (7 días).', true); $('cp-reto-horas').focus(); return; }
+    if (!(min >= 10000)) { aviso('El precio mínimo de los productos que participan debe ser de al menos $10.000.', true); $('cp-reto-minimo').focus(); return; }
+    guardarAjustes({ reto_activo: $('cp-reto-activo').checked, reto_pct: pct, reto_ayudas: m, reto_horas: h, reto_minimo: min }, $('cp-reto-guardar'), 'Bájale el precio');
+  });
+  $('cp-regalo-form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    const min = leerPesos($('cp-regalo-minimo').value), tope = leerPesos($('cp-regalo-tope').value);
+    const hasta = $('cp-regalo-hasta').value;
+    if (!(min >= 10000)) { aviso('La compra mínima debe ser de al menos $10.000.', true); $('cp-regalo-minimo').focus(); return; }
+    if (!(tope >= 1000 && tope < min)) { aviso('El valor de los regalos debe ser menor que la compra mínima.', true); $('cp-regalo-tope').focus(); return; }
+    let fin = null;
+    if (hasta) {
+      fin = new Date(Date.parse(hasta + 'T23:59:59-05:00')).toISOString();
+      if (Date.parse(fin) <= Date.now()) { aviso('La fecha de fin ya pasó. Déjala vacía o pon una fecha de hoy en adelante.', true); $('cp-regalo-hasta').focus(); return; }
+    }
+    guardarAjustes({ regalo_activo: $('cp-regalo-activo').checked, regalo_minimo: min, regalo_tope: tope, regalo_hasta: fin }, $('cp-regalo-guardar'), 'Regalo gratis').then(function () {
+      if (st.cp.aj && st.cp.aj.regalo_activo && !st.cp.regalos.some(function (g) { return g.activo && g.unidades > g.entregados; })) {
+        aviso('Guardado, pero la canasta está vacía: agrega al menos un regalo. Sin regalos, la campaña no se muestra en la tienda.', true);
+      }
+    });
+  });
+
+  // ---- canasta de regalos ----
+  function pintarCanasta() {
+    const cont = $('cp-canasta');
+    cont.textContent = '';
+    const tope = st.cp.aj ? st.cp.aj.regalo_tope : 0;
+    if (!st.cp.regalos.length) { cont.appendChild(el('p', 'ad-nota', 'Todavía no hay regalos. Agrega productos de bajo costo para ti (de hasta ' + peso.format(tope) + ' en la web).')); return; }
+    st.cp.regalos.forEach(function (g) {
+      const p = st.productos.find(function (x) { return x.id === g.producto_id; });
+      const quedan = g.unidades - g.entregados;
+      const fila = el('div', 'cp-regalo-fila' + (!g.activo || quedan <= 0 ? ' apagado' : ''));
+      const img = el('img');
+      img.alt = '';
+      img.loading = 'lazy';
+      if (p && (p.imagenes || [])[0]) img.src = p.imagenes[0];
+      fila.appendChild(img);
+      const info = el('div', 'cp-regalo-info');
+      info.appendChild(el('strong', '', p ? p.nombre : 'Producto ' + g.producto_id));
+      const avisos = [];
+      if (!g.activo) avisos.push('en pausa');
+      if (p && p.precio > tope) avisos.push('vale más que el tope (' + peso.format(tope) + '): no sale');
+      if (p && (!p.disponible || !p.activo)) avisos.push('agotado u oculto en la tienda: no sale');
+      info.appendChild(el('span', 'ad-meta', (p ? p.codigo + ' · ' + peso.format(p.precio) + ' · ' : '') + 'Entregados ' + g.entregados + ' de ' + g.unidades + ' · ' + (quedan > 0 ? cuenta(quedan, 'queda', 'quedan') : 'se acabaron')));
+      if (avisos.length) info.appendChild(el('span', 'cp-alerta', avisos.join(' · ')));
+      fila.appendChild(info);
+      const acc = el('div', 'cp-regalo-acc');
+      const ent = el('button', 'ad-btn sec', 'Entregué 1');
+      ent.type = 'button';
+      ent.disabled = quedan <= 0;
+      ent.title = 'Suma 1 a los entregados (cuando lo entregues con un pedido)';
+      ent.addEventListener('click', function () { cambiarRegalo(g, { entregados: g.entregados + 1 }, ent); });
+      const mas = el('button', 'ad-btn sec', '+5 unidades');
+      mas.type = 'button';
+      mas.disabled = g.unidades >= 999;
+      mas.addEventListener('click', function () { cambiarRegalo(g, { unidades: Math.min(999, g.unidades + 5) }, mas); });
+      const act = el('button', 'ad-btn sec', g.activo ? 'Pausar' : 'Activar');
+      act.type = 'button';
+      act.addEventListener('click', function () { cambiarRegalo(g, { activo: !g.activo }, act); });
+      const del = el('button', 'ad-btn peligro', 'Quitar');
+      del.type = 'button';
+      let arm = false, tArm = null;
+      del.addEventListener('click', async function () {
+        if (!arm) { arm = true; del.textContent = 'Confirmar'; del.classList.add('armado'); tArm = setTimeout(function () { arm = false; del.textContent = 'Quitar'; del.classList.remove('armado'); }, 4000); return; }
+        clearTimeout(tArm);
+        del.disabled = true;
+        const r = await sb.from('regalos').delete().eq('producto_id', g.producto_id);
+        if (r.error) { falla('Quitando el regalo', r.error); del.disabled = false; return; }
+        st.cp.regalos = st.cp.regalos.filter(function (x) { return x !== g; });
+        pintarCanasta();
+        aviso('Regalo quitado de la canasta. El producto sigue en la tienda.');
+      });
+      [ent, mas, act, del].forEach(function (b) { acc.appendChild(b); });
+      fila.appendChild(acc);
+      cont.appendChild(fila);
+    });
+  }
+  async function cambiarRegalo(g, cambios, b) {
+    b.disabled = true;
+    const r = await sb.from('regalos').update(cambios).eq('producto_id', g.producto_id).select('*').single();
+    if (r.error) { falla('Cambiando el regalo', r.error); b.disabled = false; return; }
+    Object.assign(g, r.data);
+    pintarCanasta();
+  }
+  $('cp-canasta-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const p = productoEscrito($('cp-canasta-prod').value);
+    const und = Math.round(Number($('cp-canasta-und').value));
+    if (!p) { aviso('Elige el producto de la lista (escribe el código o el nombre).', true); $('cp-canasta-prod').focus(); return; }
+    if (!(und >= 1 && und <= 999)) { aviso('Las unidades van de 1 a 999.', true); $('cp-canasta-und').focus(); return; }
+    if (st.cp.aj && p.precio > st.cp.aj.regalo_tope) { aviso('Ese producto vale ' + peso.format(p.precio) + ' en la web y el tope de los regalos es ' + peso.format(st.cp.aj.regalo_tope) + '. Elige uno más económico o sube el tope.', true); return; }
+    if (st.cp.regalos.some(function (g) { return g.producto_id === p.id; })) { aviso('Ese producto ya está en la canasta. Usa «+5 unidades» en su fila.', true); return; }
+    const b = this.querySelector('button[type=submit]');
+    b.disabled = true;
+    const r = await sb.from('regalos').insert({ producto_id: p.id, unidades: und }).select('*').single();
+    b.disabled = false;
+    if (r.error) { falla('Agregando el regalo', r.error); return; }
+    st.cp.regalos.push(r.data);
+    $('cp-canasta-prod').value = '';
+    pintarCanasta();
+    aviso('Agregado a la canasta: ' + p.nombre + ' (' + cuenta(und, 'unidad', 'unidades') + ').');
+  });
+
+  // ---- validar el codigo que llega por WhatsApp ----
+  const CP_ERR = { sin_permiso: 'Sin permiso o sesión vencida. Vuelve a entrar.', formato: 'Escribe el código como llega: DC-XXXXX (o las 6 letras del enlace).', no_existe: 'No existe ningún reto con ese código. Revísalo letra por letra.', ya_canjeado: 'Ese código ya se usó en una venta.' };
+  function pintarResultadoReto(r, okTexto) {
+    const cont = $('cp-resultado');
+    cont.textContent = '';
+    if (!r || r.error) { cont.appendChild(el('p', 'cp-alerta', (r && CP_ERR[r.error]) || 'No se pudo revisar el código.')); return; }
+    const caja = el('div', 'cp-reto-ad estado-' + r.estado);
+    const est = { activo: 'Activo: todavía puede bajar', completo: 'Completo: llegó al precio más bajo', vencido: 'Terminado', canjeado: 'Ya vendido' }[r.estado] || r.estado;
+    caja.appendChild(el('span', 'cp-estado', est));
+    caja.appendChild(el('strong', 'cp-reto-nombre', r.producto.nombre + ' (' + r.producto.codigo + ')'));
+    const pr = el('p', 'cp-reto-precios');
+    pr.appendChild(el('span', 'cp-grande', peso.format(r.canjeado_at && r.precio_canje ? r.precio_canje : r.precio_actual)));
+    pr.appendChild(el('s', '', peso.format(r.precio_base)));
+    caja.appendChild(pr);
+    const l = [
+      'Cliente: ' + (r.cliente || 'sin nombre') + (r.telefono ? ' · ' + r.telefono : ''),
+      'Amigos: ' + r.ayudas + ' de ' + r.meta + ' · ' + cuenta(r.cuentas_nuevas || 0, 'cuenta nueva', 'cuentas nuevas') + ' gracias a este reto',
+      'Código ' + r.canje + ' · enlace ' + r.codigo + ' · empezó ' + fecha(r.creado) + ' · ' + (Date.parse(r.vence) > Date.now() ? 'termina ' : 'terminó ') + fecha(r.vence)
+    ];
+    if (r.canjeado_at) l.push('Vendido el ' + fecha(r.canjeado_at) + ' a ' + peso.format(r.precio_canje));
+    l.forEach(function (t) { caja.appendChild(el('p', 'ad-meta', t)); });
+    if (r.estado === 'vencido') caja.appendChild(el('p', 'cp-alerta', 'El reto ya terminó. Si el cliente te escribió antes de que terminara, puedes respetarle el precio.'));
+    if (okTexto) caja.appendChild(el('p', 'cp-ok', okTexto));
+    if (!r.canjeado_at) {
+      // Con el control de ganancias (SQL 21): se registra la venta completa y el codigo queda usado ahi mismo
+      const reg = el('button', 'ad-btn sv-aceptar', 'Registrar la venta (' + peso.format(r.precio_actual) + ')');
+      reg.type = 'button';
+      reg.addEventListener('click', async function () {
+        reg.disabled = true;
+        const listo = await registrarConCodigo(r.canje);
+        reg.disabled = false;
+        if (!listo) { aviso('Para registrar la venta con su ganancia falta correr el SQL 21. Mientras tanto usa «Solo marcar el código como usado».', true); }
+      });
+      caja.appendChild(reg);
+      const texto = 'Solo marcar el código como usado';
+      const b = el('button', 'ad-btn sec', texto);
+      b.type = 'button';
+      let arm = false, tArm = null;
+      b.addEventListener('click', async function () {
+        if (!arm) { arm = true; b.textContent = 'Confirmar: ya le vendí'; tArm = setTimeout(function () { arm = false; b.textContent = texto; }, 4000); return; }
+        clearTimeout(tArm);
+        b.disabled = true;
+        const x = await sb.rpc('reto_canjear', { p_canje: r.canje });
+        if (x.error) { falla('Marcando como vendido', x.error); b.disabled = false; return; }
+        pintarResultadoReto(x.data, x.data && !x.data.error ? 'Listo: quedó vendido. El código ya no se puede usar otra vez.' : null);
+        cargarResumenCampanas();
+      });
+      caja.appendChild(b);
+    }
+    cont.appendChild(caja);
+  }
+  $('cp-validar').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const c = $('cp-codigo').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!RE_CANJE_AD.test(c) && !RE_RETO_AD.test(c)) { pintarResultadoReto({ error: 'formato' }); return; }
+    const b = this.querySelector('button[type=submit]');
+    b.disabled = true;
+    const r = await sb.rpc('reto_admin', { p_codigo: c });
+    b.disabled = false;
+    if (r.error) { if (cpErrorBase(r.error)) { st.cp.falta = true; $('cp-falta').hidden = false; } else falla('Revisando el código', r.error); return; }
+    pintarResultadoReto(r.data);
+  });
+
+  // ---- resultados ----
+  async function cargarResumenCampanas() {
+    if (st.cp.falta) return;
+    const cont = $('cp-resumen');
+    const r = await sb.rpc('campanas_resumen', { p_dias: Number($('cp-dias').value) || 30 });
+    cont.textContent = '';
+    if (r.error || !r.data || r.data.error) { cont.appendChild(el('p', 'ad-nota', 'No se pudieron cargar los resultados.')); if (r.error) console.error(r.error); return; }
+    const d = r.data;
+    const cifras = el('div', 'cp-cifras');
+    [['Retos empezados', d.retos], ['Ayudas de amigos', d.ayudas], ['Cuentas nuevas', d.cuentas_nuevas], ['Retos completos', d.completos], ['Vendidos con reto', d.canjeados],
+      ['Vendido con reto', peso.format(d.vendido)], ['Descuento que diste', peso.format(d.descuento_dado)],
+      ['Costo por cuenta nueva', d.cuentas_nuevas ? peso.format(Math.round(d.descuento_dado / d.cuentas_nuevas)) : '—']].forEach(function (x) {
+      const c = el('div', 'cp-cifra');
+      c.appendChild(el('strong', '', String(x[1])));
+      c.appendChild(el('span', '', x[0]));
+      cifras.appendChild(c);
+    });
+    cont.appendChild(cifras);
+    const lista = (d.lista || []).slice(0, 12);
+    if (!lista.length) { cont.appendChild(el('p', 'ad-nota', 'Todavía no hay retos en este periodo.')); return; }
+    cont.appendChild(el('h3', 'cp-sub', 'Últimos retos'));
+    const ul = el('ul', 'cp-ultimos');
+    lista.forEach(function (x) {
+      const li = el('li');
+      const b = el('button', 'cp-link', x.canje);
+      b.type = 'button';
+      b.title = 'Ver este reto';
+      b.addEventListener('click', function () {
+        $('cp-codigo').value = x.canje;
+        $('cp-validar').requestSubmit();
+        $('cp-validar-caja').scrollIntoView({ block: 'start', behavior: 'smooth' });
+      });
+      li.appendChild(b);
+      li.appendChild(el('span', '', (x.cliente || 'Cliente') + ' · ' + x.producto.nombre + ' · ' + x.ayudas + '/' + x.meta + ' amigos · ' + peso.format(x.precio_actual) + ' · ' + ({ activo: 'activo', completo: 'completo', vencido: 'terminado', canjeado: 'vendido' }[x.estado] || x.estado)));
+      ul.appendChild(li);
+    });
+    cont.appendChild(ul);
+  }
+  $('cp-dias').addEventListener('change', cargarResumenCampanas);
+  $('cp-recargar').addEventListener('click', async function () { const b = this; b.disabled = true; await cargarCampanas(); b.disabled = false; });
+
+  // ---- calculadora de ganancia (no guarda nada) ----
+  function calcular() {
+    const out = $('cc-salida');
+    out.textContent = '';
+    const P = leerPesos($('cc-precio').value), C = leerPesos($('cc-costo').value);
+    const pct = Number($('cc-pct').value), m = Math.round(Number($('cc-amigos').value)), u = Math.max(1, Math.round(Number($('cc-und').value) || 1));
+    const O = leerPesos($('cc-otros').value) || 0, G = leerPesos($('cc-minima').value);
+    const rp = leerPesos($('cc-rprecio').value), rc = leerPesos($('cc-rcosto').value);
+    if (!P || C === null) { out.appendChild(el('p', 'ad-nota', 'Escribe el precio en la web y tu costo para ver las cuentas. Ejemplo: precio $70.000, costo $30.000, 10 %, 5 amigos.')); return; }
+    if (!(pct > 0 && pct <= 30) || !(m >= 2 && m <= 10)) { out.appendChild(el('p', 'cp-alerta', 'El % va de 1 a 30 y los amigos de 2 a 10.')); return; }
+    const max = cpDescMax(P, pct);
+    const base = P - C - O;
+    // Tabla: amigo por amigo
+    const tabla = el('table', 'cp-tabla');
+    tabla.appendChild(el('caption', '', 'Amigo por amigo (1 unidad)'));
+    const th = el('tr');
+    ['Amigos', 'Baja', 'Precio', 'Ganas', 'Margen'].forEach(function (t) { const c = el('th', '', t); c.scope = 'col'; th.appendChild(c); });
+    const thead = el('thead'); thead.appendChild(th); tabla.appendChild(thead);
+    const tb = el('tbody');
+    for (let n = 0; n <= m; n++) {
+      const b = cpBajado(max, m, n), precio = P - b, gan = precio - C - O;
+      const tr = el('tr', gan < 0 ? 'pierde' : G && gan < G ? 'bajo' : '');
+      [n === 0 ? 'Sin ayuda' : n + (n === m ? ' (máximo)' : ''), n === 0 ? '—' : '−\u2060' + peso.format(b - cpBajado(max, m, n - 1)), peso.format(precio), peso.format(gan), cpPct(gan / precio * 100) + ' %']
+        .forEach(function (t) { tr.appendChild(el('td', '', t)); });
+      tb.appendChild(tr);
+    }
+    tabla.appendChild(tb);
+    const envoltura = el('div', 'cp-tabla-env');
+    envoltura.appendChild(tabla);
+    out.appendChild(envoltura);
+
+    // Cifras clave
+    const ganMin = base - max;
+    const cifras = el('div', 'cp-cifras');
+    function cifra(v, t, cls) { const c = el('div', 'cp-cifra' + (cls ? ' ' + cls : '')); c.appendChild(el('strong', '', v)); c.appendChild(el('span', '', t)); cifras.appendChild(c); }
+    cifra(peso.format(base), 'Ganas sin campaña (por unidad)');
+    cifra(peso.format(ganMin), 'Ganas en el peor caso (llegan todos los amigos)', ganMin < 0 ? 'mala' : G && ganMin < G ? 'regular' : 'buena');
+    cifra(peso.format(max), 'Lo máximo que inviertes por unidad (' + cpPct(pct) + ' %)');
+    cifra(peso.format(max * u), 'Inversión máxima con ' + cuenta(u, 'unidad', 'unidades'));
+    cifra(String(m * u), 'Cuentas nuevas posibles (si todos los amigos son nuevos)');
+    cifra(peso.format(Math.round(max / m)), 'Te cuesta cada amigo que ayuda');
+    cifra(peso.format(ganMin * u), 'Ganancia total con ' + cuenta(u, 'unidad', 'unidades') + ' (peor caso)', ganMin < 0 ? 'mala' : '');
+    out.appendChild(cifras);
+
+    // Conclusion en palabras
+    const conc = el('div', 'cp-conclusion');
+    if (base <= 0) conc.appendChild(el('p', 'cp-alerta', 'Con ese costo ya pierdes sin descuento: revisa el precio antes de cualquier campaña.'));
+    else if (ganMin < 0) conc.appendChild(el('p', 'cp-alerta', 'Con ' + cpPct(pct) + ' % pierdes ' + peso.format(-ganMin) + ' por unidad si llegan todos los amigos. Baja el %.'));
+    else conc.appendChild(el('p', 'cp-ok', 'Aunque lleguen los ' + m + ' amigos, ganas ' + peso.format(ganMin) + ' por unidad (' + cpPct(ganMin / (P - max) * 100) + ' % de lo que paga el cliente).'));
+    if (G) {
+      const seguro = Math.max(0, base - G);
+      const pctSeguro = Math.floor(seguro / P * 1000) / 10;
+      conc.appendChild(el('p', seguro > 0 ? 'ad-nota' : 'cp-alerta', seguro > 0
+        ? 'Para ganar al menos ' + peso.format(G) + ' puedes dar hasta ' + peso.format(seguro) + ' de descuento (' + cpPct(Math.min(30, pctSeguro)) + ' %' + (pctSeguro > 30 ? '; el sistema permite máximo 30 %' : '') + ').'
+        : 'Con ese precio y ese costo no alcanzas la ganancia mínima de ' + peso.format(G) + ' ni sin descuento.'));
+    }
+    if (rc !== null && rc >= 0) {
+      const ganRegalo = base - rc;
+      conc.appendChild(el('p', 'ad-nota', 'Con regalo' + (rp ? ' de ' + peso.format(rp) + ' (para el cliente vale ' + cpPct(rp / P * 100) + ' % de su compra)' : '') + ': ganas ' + peso.format(ganRegalo) +
+        ' por venta. Con «Bájale el precio» al máximo: ' + peso.format(ganMin) + '. ' + (ganRegalo > ganMin ? 'El regalo te sale más barato' : ganRegalo < ganMin ? 'El reto te sale más barato' : 'Te cuestan lo mismo') +
+        ' (diferencia ' + peso.format(Math.abs(ganRegalo - ganMin)) + '). Ojo: el reto además te puede traer hasta ' + m + ' cuentas nuevas por venta.'));
+    }
+    out.appendChild(conc);
+  }
+  $('cp-calc').addEventListener('input', calcular);
+  $('cc-prod').addEventListener('change', function () {
+    const p = productoEscrito(this.value);
+    if (p) { ponerPesos($('cc-precio'), p.precio); if (st.gn && st.gn.costos.has(p.id)) ponerPesos($('cc-costo'), st.gn.costos.get(p.id)); calcular(); $('cc-costo').focus(); }
+  });
+  $('cc-limpiar').addEventListener('click', function () { $('cp-calc').reset(); calcular(); });
+  calcular();
+
+  // ---------------- ganancias (SQL 21): precios mayoristas, ventas y lo que ganaste ----------------
+  // Los costos viven en una tabla que solo ve el administrador con 2FA (RLS es_admin). Nada de esto llega a la tienda.
+  // Cada venta guarda lo que valia, lo que pago el cliente y tu costo de ese dia: la ganancia vieja no cambia si cambias precios.
+  st.gn = { costos: new Map(), ventas: [], falta: false, cargado: false, lineas: [], reto: null, vista: 'ventas', pagina: 1 };
+  const GN_TIPO = { normal: 'Precio normal', oferta: 'En oferta', reto: 'Bájale el precio', regalo: 'Regalo gratis', especial: 'Precio especial' };
+  const gnFmtDia = new Intl.DateTimeFormat('es-CO', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' });
+  const fmtHora = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, hour: 'numeric', minute: '2-digit' });
+  function gnOferta(p) { return !!p && p.precio_oferta !== null && p.precio_oferta !== undefined && p.precio_oferta < p.precio && !(p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now()); }
+  function gnPct(a, b) { return b > 0 ? cpPct(a / b * 100) + ' %' : '—'; }
+  function gnSumar(dias) { const d = new Date(hoyColombia() + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + dias); return d.toISOString().slice(0, 10); }
+  function gnDiaTexto(iso) {
+    const t = gnFmtDia.format(new Date(iso + 'T12:00:00Z'));
+    return iso === hoyColombia() ? 'Hoy, ' + t : iso === gnSumar(-1) ? 'Ayer, ' + t : t.charAt(0).toUpperCase() + t.slice(1);
+  }
+  function gnErrorBase(e) { return /costos|ventas|venta_lineas|registrar_venta|anular_venta|does not exist|schema cache|PGRST20|42P01|42883/i.test(String((e && (e.message || e.code)) || '')); }
+  function gnFalta() {
+    st.gn.falta = true; st.gn.cargado = true;
+    $('gn-falta').hidden = false;
+    pintarVentas2(); pintarPrecios(); gnVista(st.gn.vista);
+  }
+  // Ajustes de "Bajale el precio" para los calculos (si no hay SQL 20: 10 % y 5 amigos)
+  function gnReto() { const a = st.cp.aj; return { pct: a ? Number(a.reto_pct) : 10, m: a ? a.reto_ayudas : 5, min: a ? a.reto_minimo : 50000 }; }
+
+  // ---- datos ----
+  function gnRango() {
+    const v = $('gn-periodo').value, hoy = hoyColombia();
+    if (v === 'hoy') return [hoy, hoy];
+    if (v === 'ayer') return [gnSumar(-1), gnSumar(-1)];
+    if (v === 'mes') return [hoy.slice(0, 8) + '01', hoy];
+    if (v === 'mespasado') {
+      const d = new Date(hoy.slice(0, 8) + '01T12:00:00Z'); d.setUTCDate(0);
+      const fin = d.toISOString().slice(0, 10);
+      return [fin.slice(0, 8) + '01', fin];
+    }
+    return [gnSumar(-(Number(v) - 1)), hoy];
+  }
+  let gnCargando = null;
+  function cargarGanancias() {
+    if (!gnCargando) gnCargando = cargarGanancias0().finally(function () { gnCargando = null; });
+    return gnCargando;
+  }
+  async function cargarGanancias0() {
+    if (!st.cp.cargado) await cargarCampanas();   // ajustes de los retos y canasta de regalos
+    const r = await sb.from('costos').select('producto_id,costo');
+    if (r.error) { if (gnErrorBase(r.error)) { gnFalta(); return; } falla('Cargando precios mayoristas', r.error); return; }
+    st.gn.costos = new Map((r.data || []).map(function (c) { return [c.producto_id, c.costo]; }));
+    st.gn.falta = false; st.gn.cargado = true;
+    $('gn-falta').hidden = true;
+    gnVista(st.gn.vista);
+    await cargarVentas2();
+    pintarPrecios();
+    llenarRegalos();
+  }
+  async function cargarVentas2() {
+    const rg = gnRango();
+    const r = await sb.from('ventas').select('*, venta_lineas(*)').gte('fecha', rg[0]).lte('fecha', rg[1]).order('fecha', { ascending: false }).order('id', { ascending: false });
+    if (r.error) { if (gnErrorBase(r.error)) { gnFalta(); return; } falla('Cargando ventas', r.error); return; }
+    st.gn.ventas = (r.data || []).filter(function (v) { return v.fecha >= rg[0] && v.fecha <= rg[1]; });
+    pintarVentas2();
+  }
+
+  // ---- cuentas de una venta ----
+  function cuentasVenta(v) {
+    const L = v.venta_lineas || [];
+    const x = { cobrado: 0, costo: 0, descuento: 0, regalos: 0, unidades: 0, otros: v.otros_costos || 0 };
+    L.forEach(function (l) {
+      x.cobrado += l.precio_venta * l.cantidad;
+      if (l.tipo === 'regalo') x.regalos += l.costo * l.cantidad;
+      else { x.costo += l.costo * l.cantidad; x.descuento += Math.max(0, l.precio_web - l.precio_venta) * l.cantidad; x.unidades += l.cantidad; }
+    });
+    x.ganancia = x.cobrado - x.costo - x.regalos - x.otros;
+    return x;
+  }
+  // Explicacion en palabras de una linea: "Precio web $70.000 · Bajale el precio con 5 amigos: −$7.000 (10 %) → pagó $63.000 · mayorista $30.000 → ganaste $33.000"
+  function explicarLinea(l, codigo, pasado) {
+    const g = pasado ? 'ganaste ' : 'ganas ';
+    const cant = l.cantidad > 1 ? l.cantidad + ' × ' : '';
+    const desc = l.precio_web - l.precio_venta;
+    const costo = l.costo > 0 ? 'mayorista ' + peso.format(l.costo) : 'sin precio mayorista';
+    const gan = (l.precio_venta - l.costo) * l.cantidad;
+    if (l.tipo === 'regalo') return 'Regalo gratis (en la web vale ' + peso.format(l.precio_web) + ') · te costó ' + peso.format(l.costo * l.cantidad);
+    let antes = '';
+    if (l.tipo === 'reto') antes = 'Precio web ' + peso.format(l.precio_web) + ' · «Bájale el precio» con ' + cuenta(l.ayudas || 0, 'amigo', 'amigos') + (codigo ? ' (' + codigo + ')' : '') + ': −⁠' + peso.format(desc) + ' (' + gnPct(desc, l.precio_web) + ') → pagó ' + peso.format(l.precio_venta);
+    else if (l.tipo === 'oferta') antes = 'Precio web ' + peso.format(l.precio_web) + ' · en oferta: −⁠' + peso.format(desc) + ' (' + gnPct(desc, l.precio_web) + ') → ' + cant + peso.format(l.precio_venta);
+    else if (l.tipo === 'especial') antes = 'Precio web ' + peso.format(l.precio_web) + ' · precio especial ' + (desc >= 0 ? '−⁠' + peso.format(desc) : '+' + peso.format(-desc)) + ' → ' + cant + peso.format(l.precio_venta);
+    else antes = 'Precio normal ' + cant + peso.format(l.precio_venta);
+    return antes + ' · ' + costo + ' → ' + g + peso.format(gan) + (l.costo > 0 ? ' (' + gnPct(gan, l.precio_venta * l.cantidad) + ')' : '');
+  }
+
+  // ---- vista 1: ventas y ganancias ----
+  function pintarVentas2() {
+    const res = $('gn-resumen'), cont = $('gn-lista');
+    res.textContent = ''; cont.textContent = '';
+    if (st.gn.falta) return;
+    const V = st.gn.ventas;
+    const T = { cobrado: 0, costo: 0, descuento: 0, regalos: 0, otros: 0, ganancia: 0, unidades: 0, sinCosto: 0 };
+    V.forEach(function (v) {
+      const x = cuentasVenta(v);
+      Object.keys(T).forEach(function (k) { if (k in x) T[k] += x[k]; });
+      (v.venta_lineas || []).forEach(function (l) { if (!l.costo && l.tipo !== 'regalo') T.sinCosto++; });
+    });
+    function cifra(v, t, cls) { const c = el('div', 'cp-cifra' + (cls ? ' ' + cls : '')); c.appendChild(el('strong', '', v)); c.appendChild(el('span', '', t)); res.appendChild(c); }
+    cifra(String(V.length), V.length === 1 ? 'Venta' : 'Ventas');
+    cifra(String(T.unidades), 'Productos vendidos');
+    cifra(peso.format(T.cobrado), 'Lo que cobraste');
+    cifra(peso.format(T.costo), 'Te costó la mercancía');
+    cifra(peso.format(T.descuento), 'Descuentos que diste');
+    cifra(peso.format(T.regalos), 'Regalos (tu costo)');
+    if (T.otros) cifra(peso.format(T.otros), 'Otros costos');
+    cifra(peso.format(T.ganancia), 'Tu ganancia (' + gnPct(T.ganancia, T.cobrado) + ')', T.ganancia < 0 ? 'mala' : 'buena');
+    if (T.sinCosto) cont.appendChild(el('p', 'cp-alerta', 'Ojo: ' + cuenta(T.sinCosto, 'producto vendido no tenía', 'productos vendidos no tenían') + ' precio mayorista; su ganancia sale más alta de lo real. Ponlo en «Precios mayoristas» para las próximas ventas.'));
+    if (!V.length) { cont.appendChild(el('p', 'ad-centro', 'No hay ventas registradas en este periodo. Toca «Registrar venta» cuando vendas algo.')); return; }
+    // agrupadas por dia
+    const dias = [];
+    V.forEach(function (v) { let d = dias[dias.length - 1]; if (!d || d.fecha !== v.fecha) { d = { fecha: v.fecha, ventas: [] }; dias.push(d); } d.ventas.push(v); });
+    dias.forEach(function (d) {
+      const sec = el('section', 'gn-dia');
+      let gan = 0, cob = 0, und = 0;
+      d.ventas.forEach(function (v) { const x = cuentasVenta(v); gan += x.ganancia; cob += x.cobrado; und += x.unidades; });
+      const cab = el('h3', 'gn-dia-cab');
+      cab.appendChild(el('span', 'gn-dia-fecha', gnDiaTexto(d.fecha)));
+      cab.appendChild(el('span', 'gn-dia-res', 'vendiste ' + cuenta(und, 'producto', 'productos') + ' por ' + peso.format(cob) + ' · ganaste ' + peso.format(gan)));
+      sec.appendChild(cab);
+      d.ventas.forEach(function (v) { sec.appendChild(tarjetaVenta(v)); });
+      cont.appendChild(sec);
+    });
+  }
+  function tarjetaVenta(v) {
+    const x = cuentasVenta(v);
+    const c = el('article', 'gn-venta' + (x.ganancia < 0 ? ' pierde' : ''));
+    const cab = el('div', 'gn-venta-cab');
+    cab.appendChild(el('strong', '', 'Venta #' + v.id + (v.cliente ? ' · ' + v.cliente : '')));
+    cab.appendChild(el('span', 'ad-meta', 'Registrada ' + fmtHora.format(new Date(v.creado)) + (v.reto_canje ? ' · código ' + v.reto_canje + ' (ya usado)' : '')));
+    c.appendChild(cab);
+    const ul = el('ul', 'gn-venta-lineas');
+    (v.venta_lineas || []).slice().sort(function (a, b) { return (a.tipo === 'regalo') - (b.tipo === 'regalo') || a.id - b.id; }).forEach(function (l) {
+      const li = el('li', 'gn-l-' + l.tipo);
+      const t = el('div', 'gn-l-tit');
+      t.appendChild(el('span', 'gn-chip gn-chip-' + l.tipo, GN_TIPO[l.tipo] || l.tipo));
+      t.appendChild(el('strong', '', (l.cantidad > 1 ? l.cantidad + ' × ' : '') + l.nombre));
+      t.appendChild(el('span', 'ad-meta', l.codigo));
+      li.appendChild(t);
+      li.appendChild(el('p', 'gn-l-txt', explicarLinea(l, v.reto_canje, true)));
+      ul.appendChild(li);
+    });
+    c.appendChild(ul);
+    if (v.otros_costos) c.appendChild(el('p', 'ad-meta', 'Otros costos (envío, empaque…): ' + peso.format(v.otros_costos)));
+    if (v.nota) c.appendChild(el('p', 'ad-meta', 'Nota: ' + v.nota));
+    const pie = el('div', 'gn-venta-pie');
+    const tot = el('p', 'gn-venta-tot');
+    tot.appendChild(document.createTextNode('Cobraste ' + peso.format(x.cobrado) + ' − te costó ' + peso.format(x.costo + x.regalos + x.otros) + ' = '));
+    tot.appendChild(el('strong', x.ganancia < 0 ? 'gn-rojo' : 'gn-verde', 'ganaste ' + peso.format(x.ganancia)));
+    pie.appendChild(tot);
+    const an = el('button', 'ad-btn peligro', 'Anular');
+    an.type = 'button';
+    an.title = 'Borra esta venta (si tenía código o regalo, vuelven a quedar como estaban)';
+    let arm = false, tArm = null;
+    an.addEventListener('click', async function () {
+      if (!arm) { arm = true; an.textContent = 'Confirmar: anular'; an.classList.add('armado'); tArm = setTimeout(function () { arm = false; an.textContent = 'Anular'; an.classList.remove('armado'); }, 4000); return; }
+      clearTimeout(tArm);
+      an.disabled = true;
+      const r = await sb.rpc('anular_venta', { p_id: v.id });
+      if (r.error || (r.data && r.data.error)) { falla('Anulando la venta', r.error || { message: r.data.error }); an.disabled = false; return; }
+      aviso('Venta #' + v.id + ' anulada.' + (v.reto_canje ? ' El código ' + v.reto_canje + ' quedó libre otra vez.' : ''));
+      await cargarVentas2();
+      if (st.cp.cargado && !st.cp.falta) cargarCampanas();
+    });
+    pie.appendChild(an);
+    c.appendChild(pie);
+    return c;
+  }
+  $('gn-periodo').addEventListener('change', cargarVentas2);
+  // Descargar para Excel (CSV con ; y BOM, como lo abre Excel en Colombia)
+  $('gn-excel').addEventListener('click', function () {
+    if (!st.gn.ventas.length) { aviso('No hay ventas en este periodo para descargar.', true); return; }
+    const filas = [['Fecha', 'Venta', 'Cliente', 'Código reto', 'Código producto', 'Producto', 'Cómo se vendió', 'Cantidad', 'Precio web c/u', 'Pagó c/u', 'Mayorista c/u', 'Ganancia', 'Otros costos de la venta', 'Nota']];
+    st.gn.ventas.slice().reverse().forEach(function (v) {
+      (v.venta_lineas || []).forEach(function (l, i) {
+        const gan = l.tipo === 'regalo' ? -l.costo * l.cantidad : (l.precio_venta - l.costo) * l.cantidad;
+        filas.push([v.fecha, v.id, v.cliente || '', v.reto_canje || '', l.codigo, l.nombre, GN_TIPO[l.tipo] || l.tipo, l.cantidad, l.precio_web, l.precio_venta, l.costo, gan, i === 0 ? (v.otros_costos || 0) : '', i === 0 ? (v.nota || '') : '']);
+      });
+    });
+    // Celdas que empiezan con = + - @ se protegen (Excel no las ejecuta como formula)
+    const csv = filas.map(function (f) { return f.map(function (x) { let s = String(x); if (/^[=+\-@]/.test(s) && isNaN(Number(s))) s = "'" + s; return /[;"\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(';'); }).join('\r\n');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' }));
+    const rg = gnRango();
+    a.download = 'ventas_' + rg[0] + (rg[1] !== rg[0] ? '_a_' + rg[1] : '') + '.csv';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+
+  // ---- vista 2: registrar venta ----
+  function llenarRegalos() {
+    const s = $('gn-regalo');
+    s.textContent = '';
+    s.appendChild(new Option('No, sin regalo', ''));
+    (st.cp.regalos || []).forEach(function (g) {
+      const p = st.productos.find(function (x) { return x.id === g.producto_id; });
+      if (p) s.appendChild(new Option(p.nombre + ' (' + p.codigo + ')' + (g.unidades - g.entregados > 0 ? '' : ' · ya no quedan en la canasta'), String(p.id)));
+    });
+    $('gn-paso-regalo').hidden = s.options.length <= 1;
+  }
+  function nuevaVenta() {
+    st.gn.lineas = []; st.gn.reto = null;
+    $('gn-fecha').value = hoyColombia();
+    $('gn-fecha').max = hoyColombia();
+    $('gn-fecha').min = gnSumar(-90);
+    ['gn-cliente', 'gn-nota', 'gn-codigo', 'gn-prod', 'gn-otros'].forEach(function (id) { $(id).value = ''; });
+    $('gn-cant').value = '1';
+    $('gn-codigo').disabled = false;
+    $('gn-error').hidden = true;
+    llenarRegalos();
+    pintarLineas();
+  }
+  function lineaDeProducto(p, cant) {
+    const of = gnOferta(p);
+    return { producto_id: p.id, codigo: p.codigo, nombre: p.nombre, tipo: of ? 'oferta' : 'normal', cantidad: cant, precio_web: p.precio,
+      precio_venta: of ? p.precio_oferta : p.precio, costo: st.gn.costos.has(p.id) ? st.gn.costos.get(p.id) : null, sinCostoGuardado: !st.gn.costos.has(p.id) };
+  }
+  function pintarLineas() {
+    const cont = $('gn-lineas');
+    cont.textContent = '';
+    if (!st.gn.lineas.length) cont.appendChild(el('p', 'ad-nota gn-vacio', 'Todavía no hay productos en esta venta.'));
+    st.gn.lineas.forEach(function (l, i) {
+      const c = el('div', 'gn-linea gn-l-' + l.tipo);
+      const t = el('div', 'gn-l-tit');
+      t.appendChild(el('span', 'gn-chip gn-chip-' + l.tipo, GN_TIPO[l.tipo]));
+      t.appendChild(el('strong', '', l.nombre));
+      t.appendChild(el('span', 'ad-meta', l.codigo));
+      c.appendChild(t);
+      const campos = el('div', 'gn-l-campos');
+      function campo(txt, valor, fn, opc) {
+        const lab = el('label', 'gn-l-campo', txt);
+        const inp = el('input');
+        inp.type = 'text';
+        inp.inputMode = 'numeric';
+        inp.autocomplete = 'off';
+        if (opc && opc.numero) inp.value = String(valor); else ponerPesos(inp, valor);
+        if (opc && opc.fijo) { inp.readOnly = true; inp.title = opc.fijo; }
+        inp.addEventListener('change', function () { fn(opc && opc.numero ? Math.round(Number(inp.value)) : leerPesos(inp.value)); pintarLineas(); });
+        lab.appendChild(inp);
+        campos.appendChild(lab);
+        return inp;
+      }
+      campo('Cantidad', l.cantidad, function (v) { if (v >= 1 && v <= 999) l.cantidad = v; }, { numero: true, fijo: l.tipo === 'reto' ? 'El precio del reto es para 1 unidad' : null });
+      if (l.tipo !== 'regalo') {
+        campo('Pagó c/u', l.precio_venta, function (v) {
+          if (v === null || v < 0) return;
+          l.precio_venta = v;
+          const p = st.productos.find(function (x) { return x.id === l.producto_id; });
+          l.tipo = v === l.precio_web ? 'normal' : (p && gnOferta(p) && v === p.precio_oferta) ? 'oferta' : 'especial';
+        }, { fijo: l.tipo === 'reto' ? 'Lo pone el sistema según los amigos que ayudaron' : null });
+      }
+      const ci = campo(l.tipo === 'regalo' ? 'Te costó' : 'Mayorista', l.costo, function (v) { l.costo = v; });
+      if (l.costo === null) { ci.classList.add('gn-falta-costo'); ci.placeholder = 'Escríbelo'; }
+      c.appendChild(campos);
+      c.appendChild(el('p', 'gn-l-txt', l.costo === null ? 'Falta tu precio mayorista de este producto: escríbelo arriba (también queda guardado para las próximas ventas).' : explicarLinea(l, st.gn.reto && l.tipo === 'reto' ? st.gn.reto.canje : null, false)));
+      const q = el('button', 'ad-btn peligro gn-quitar', 'Quitar');
+      q.type = 'button';
+      q.addEventListener('click', function () {
+        if (l.tipo === 'reto') { st.gn.reto = null; $('gn-codigo').disabled = false; $('gn-codigo').value = ''; }
+        st.gn.lineas.splice(i, 1);
+        pintarLineas();
+      });
+      c.appendChild(q);
+      cont.appendChild(c);
+    });
+    pintarTotal();
+  }
+  function pintarTotal() {
+    const out = $('gn-total');
+    out.textContent = '';
+    if (!st.gn.lineas.length) return;
+    const v = { venta_lineas: st.gn.lineas.map(function (l) { return Object.assign({}, l, { costo: l.costo || 0, precio_venta: l.tipo === 'regalo' ? 0 : l.precio_venta }); }), otros_costos: leerPesos($('gn-otros').value) || 0 };
+    const x = cuentasVenta(v);
+    const lista = el('dl', 'gn-cuentas');
+    function fila(t, val, cls) { lista.appendChild(el('dt', cls || '', t)); lista.appendChild(el('dd', cls || '', val)); }
+    fila('El cliente paga', peso.format(x.cobrado));
+    fila('Te cuesta la mercancía', '−⁠' + peso.format(x.costo));
+    if (x.regalos) fila('Regalo (tu costo)', '−⁠' + peso.format(x.regalos));
+    if (x.otros) fila('Otros costos', '−⁠' + peso.format(x.otros));
+    if (x.descuento) fila('Descuento que diste', peso.format(x.descuento), 'gn-gris');
+    fila('Tu ganancia', peso.format(x.ganancia) + ' (' + gnPct(x.ganancia, x.cobrado) + ')', x.ganancia < 0 ? 'gn-final gn-rojo' : 'gn-final gn-verde');
+    out.appendChild(lista);
+    if (st.gn.lineas.some(function (l) { return l.costo === null; })) out.appendChild(el('p', 'cp-alerta', 'Falta el precio mayorista de algún producto: la ganancia todavía no es exacta.'));
+  }
+  $('gn-otros').addEventListener('input', pintarTotal);
+  $('gn-agregar').addEventListener('click', function () {
+    const p = productoEscrito($('gn-prod').value);
+    const cant = Math.round(Number($('gn-cant').value));
+    if (!p) { aviso('Elige el producto de la lista (escribe el código o el nombre).', true); $('gn-prod').focus(); return; }
+    if (!(cant >= 1 && cant <= 999)) { aviso('La cantidad va de 1 a 999.', true); $('gn-cant').focus(); return; }
+    const ya = st.gn.lineas.find(function (l) { return l.producto_id === p.id && l.tipo !== 'reto' && l.tipo !== 'regalo'; });
+    if (ya) ya.cantidad = Math.min(999, ya.cantidad + cant);
+    else st.gn.lineas.push(lineaDeProducto(p, cant));
+    $('gn-prod').value = ''; $('gn-cant').value = '1';
+    pintarLineas();
+    $('gn-prod').focus();
+  });
+  $('gn-prod').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); $('gn-agregar').click(); } });
+  $('gn-agregar-regalo').addEventListener('click', function () {
+    const id = Number($('gn-regalo').value);
+    const p = st.productos.find(function (x) { return x.id === id; });
+    if (!p) { aviso('Elige el regalo de la lista.', true); return; }
+    if (st.gn.lineas.some(function (l) { return l.tipo === 'regalo' && l.producto_id === id; })) { aviso('Ese regalo ya está en la venta.', true); return; }
+    const l = lineaDeProducto(p, 1);
+    l.tipo = 'regalo'; l.precio_venta = 0;
+    st.gn.lineas.push(l);
+    $('gn-regalo').value = '';
+    pintarLineas();
+  });
+  async function usarCodigo() {
+    const c = $('gn-codigo').value.trim().toUpperCase().replace(/\s+/g, '');
+    if (!c) return true;
+    if (!RE_CANJE_AD.test(c)) { aviso('El código se escribe así: DC-XXXXX (5 letras o números).', true); $('gn-codigo').focus(); return false; }
+    if (st.gn.reto && st.gn.reto.canje === c) return true;
+    const b = $('gn-usar-codigo');
+    b.disabled = true;
+    const r = await sb.rpc('reto_admin', { p_codigo: c });
+    b.disabled = false;
+    if (r.error) { falla('Revisando el código', r.error); return false; }
+    const d = r.data;
+    if (!d || d.error) { aviso((d && CP_ERR[d.error]) || 'No se pudo revisar el código.', true); return false; }
+    if (d.canjeado_at) { aviso('Ese código ya se usó en una venta el ' + fecha(d.canjeado_at) + '. No se puede repetir.', true); return false; }
+    if (d.estado === 'vencido') aviso('Ojo: ese reto ya terminó (' + fecha(d.vence) + '). Si el cliente te escribió antes, puedes respetarle el precio.', true);
+    st.gn.reto = d;
+    st.gn.lineas = st.gn.lineas.filter(function (l) { return l.tipo !== 'reto' && !(l.producto_id === d.producto.id && l.tipo !== 'regalo'); });
+    const p = st.productos.find(function (x) { return x.id === d.producto.id; });
+    st.gn.lineas.unshift({ producto_id: d.producto.id, codigo: d.producto.codigo, nombre: d.producto.nombre, tipo: 'reto', cantidad: 1, precio_web: d.precio_base,
+      precio_venta: d.precio_actual, ayudas: d.ayudas, costo: p && st.gn.costos.has(p.id) ? st.gn.costos.get(p.id) : null, sinCostoGuardado: !(p && st.gn.costos.has(p.id)) });
+    $('gn-codigo').value = c;
+    $('gn-codigo').disabled = true;
+    if (!$('gn-cliente').value && d.cliente) $('gn-cliente').value = d.cliente;
+    pintarLineas();
+    return true;
+  }
+  $('gn-usar-codigo').addEventListener('click', usarCodigo);
+  $('gn-codigo').addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); usarCodigo(); } });
+  $('gn-cancelar').addEventListener('click', function () { nuevaVenta(); gnVista('ventas'); });
+  $('gn-form').addEventListener('submit', async function (e) {
+    e.preventDefault();
+    const err = $('gn-error');
+    err.hidden = true;
+    if ($('gn-codigo').value.trim() && !st.gn.reto) { if (!(await usarCodigo())) return; }
+    const L = st.gn.lineas;
+    function mal(t) { err.textContent = t; err.hidden = false; err.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+    if (!L.some(function (l) { return l.tipo !== 'regalo'; })) { mal('Agrega al menos un producto vendido.'); return; }
+    if (L.some(function (l) { return l.costo === null; })) { mal('Falta el precio mayorista de algún producto. Escríbelo (si no lo sabes, pon 0 y corrígelo después en «Precios mayoristas»).'); return; }
+    const fechaV = $('gn-fecha').value || hoyColombia();
+    if (fechaV > hoyColombia() || fechaV < gnSumar(-90)) { mal('La fecha debe ser de hoy o de los últimos 90 días.'); return; }
+    const b = $('gn-guardar');
+    b.disabled = true;
+    const datos = { fecha: fechaV, cliente: $('gn-cliente').value.trim(), nota: $('gn-nota').value.trim(), otros_costos: leerPesos($('gn-otros').value) || 0,
+      reto_canje: st.gn.reto ? st.gn.reto.canje : null,
+      lineas: L.map(function (l) { return { producto_id: l.producto_id, codigo: l.codigo, nombre: l.nombre, tipo: l.tipo, cantidad: l.cantidad, precio_web: l.precio_web, precio_venta: l.tipo === 'regalo' ? 0 : l.precio_venta, costo: l.costo }; }) };
+    const r = await sb.rpc('registrar_venta', { p: datos });
+    b.disabled = false;
+    if (r.error) { if (gnErrorBase(r.error)) gnFalta(); else falla('Guardando la venta', r.error); return; }
+    const d = r.data || {};
+    if (d.error) {
+      mal({ ya_canjeado: 'Ese código ya se usó en otra venta: no se puede repetir.', no_existe: 'Ese código no existe.', reto_no_coincide: 'El código es de otro producto.', fecha: 'Revisa la fecha (hoy o los últimos 90 días).', datos: 'Revisa los valores: hay alguno que no es válido.', sin_productos: 'Agrega al menos un producto.', sin_permiso: 'Sin permiso o sesión vencida. Vuelve a entrar.' }[d.error] || 'No se pudo guardar la venta.');
+      return;
+    }
+    // Los mayoristas que escribiste aqui quedan guardados para las proximas ventas
+    const nuevos = L.filter(function (l) { return l.producto_id && l.sinCostoGuardado && l.costo !== null; }).map(function (l) { return { producto_id: l.producto_id, costo: l.costo }; });
+    if (nuevos.length) {
+      const g = await sb.from('costos').upsert(nuevos, { onConflict: 'producto_id' });
+      if (!g.error) nuevos.forEach(function (n) { st.gn.costos.set(n.producto_id, n.costo); });
+    }
+    const x = cuentasVenta({ venta_lineas: datos.lineas, otros_costos: datos.otros_costos });
+    aviso('Venta #' + d.id + ' guardada: ganaste ' + peso.format(x.ganancia) + '.' + (datos.reto_canje ? ' El código ' + datos.reto_canje + ' quedó usado.' : '') + (nuevos.length ? ' También guardé ' + cuenta(nuevos.length, 'precio mayorista', 'precios mayoristas') + '.' : ''));
+    if (fechaV < gnRango()[0] || fechaV > gnRango()[1]) $('gn-periodo').value = '7';
+    nuevaVenta();
+    gnVista('ventas');
+    await cargarVentas2();
+    pintarPrecios();
+    if (st.cp.cargado && !st.cp.falta) cargarCampanas();
+  });
+
+  // ---- vista 3: precios mayoristas y ganancia por producto ----
+  function gananciasDe(p) {
+    const costo = st.gn.costos.has(p.id) ? st.gn.costos.get(p.id) : null;
+    const R = gnReto();
+    const reto = !p.sin_reto && p.precio >= R.min && !gnOferta(p) ? p.precio - cpDescMax(p.precio, R.pct) : null;
+    return { costo: costo, normal: costo === null ? null : p.precio - costo, oferta: gnOferta(p) ? p.precio_oferta : null, reto: reto,
+      enCanasta: (st.cp.regalos || []).some(function (g) { return g.producto_id === p.id; }) };
+  }
+  function pintarPrecios() {
+    const cont = $('gn-precios'), res = $('gn-p-resumen');
+    cont.textContent = ''; res.textContent = '';
+    if (st.gn.falta) return;
+    const q = norm($('gn-buscar').value.trim()), f = $('gn-filtro').value, R = gnReto();
+    const P = st.productos.slice().sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es'); });
+    const conCosto = P.filter(function (p) { return st.gn.costos.has(p.id); }).length;
+    const lista = P.filter(function (p) {
+      if (q && norm(p.codigo + ' ' + p.nombre).indexOf(q) === -1) return false;
+      const g = gananciasDe(p);
+      if (f === 'sin') return g.costo === null;
+      if (f === 'baja') return g.costo !== null && (p.precio - g.costo) / p.precio < 0.2;
+      if (f === 'oferta') return g.oferta !== null;
+      if (f === 'reto') return g.reto !== null;
+      if (f === 'regalo') return g.enCanasta;
+      return true;
+    });
+    res.textContent = cuenta(P.length, 'producto', 'productos') + ' · ' + conCosto + ' con precio mayorista · ' + (P.length - conCosto) + ' sin precio mayorista' +
+      ' · «Bájale el precio»: ' + cpPct(R.pct) + ' % con ' + R.m + ' amigos, desde ' + peso.format(R.min) + (lista.length !== P.length ? ' · mostrando ' + lista.length : '');
+    if (!lista.length) { cont.appendChild(el('p', 'ad-centro', 'Ningún producto coincide.')); $('gn-mas').hidden = true; return; }
+    const ver = lista.slice(0, st.gn.pagina * 40);
+    ver.forEach(function (p) { cont.appendChild(filaPrecio(p)); });
+    $('gn-mas').hidden = ver.length >= lista.length;
+    $('gn-mas').textContent = 'Ver más productos (' + (lista.length - ver.length) + ' más)';
+  }
+  function filaPrecio(p) {
+    const g = gananciasDe(p);
+    const f = el('div', 'gn-prod' + (g.costo === null ? ' sin' : ''));
+    const info = el('div', 'gn-p-info');
+    info.appendChild(el('strong', '', p.nombre));
+    const meta = [p.codigo, 'Precio web ' + peso.format(p.precio)];
+    if (!p.activo) meta.push('oculto'); else if (!p.disponible) meta.push('agotado');
+    info.appendChild(el('span', 'ad-meta', meta.join(' · ')));
+    f.appendChild(info);
+    const lab = el('label', 'gn-p-costo', 'Mayorista');
+    const inp = el('input');
+    inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off'; inp.placeholder = 'Escríbelo';
+    inp.setAttribute('aria-label', 'Precio mayorista de ' + p.nombre);
+    ponerPesos(inp, g.costo);
+    const estado = el('span', 'gn-p-estado');
+    estado.setAttribute('aria-live', 'polite');
+    async function guardar() {
+      const v = leerPesos(inp.value);
+      if (v === g.costo) return;
+      if (v !== null && v > p.precio * 3 && !window.confirm('El mayorista (' + peso.format(v) + ') es mucho más alto que el precio web (' + peso.format(p.precio) + '). ¿Guardarlo así?')) { ponerPesos(inp, g.costo); return; }
+      inp.disabled = true;
+      const r = v === null ? await sb.from('costos').delete().eq('producto_id', p.id) : await sb.from('costos').upsert({ producto_id: p.id, costo: v }, { onConflict: 'producto_id' });
+      inp.disabled = false;
+      if (r.error) { falla('Guardando el precio mayorista', r.error); ponerPesos(inp, g.costo); return; }
+      if (v === null) st.gn.costos.delete(p.id); else st.gn.costos.set(p.id, v);
+      const nueva = filaPrecio(p);
+      f.replaceWith(nueva);
+      const ni = nueva.querySelector('input'); const ne = nueva.querySelector('.gn-p-estado');
+      ne.textContent = v === null ? 'Borrado' : '✓ Guardado';
+      if (ni && (document.activeElement === document.body || !document.activeElement)) ni.focus();
+    }
+    inp.addEventListener('change', guardar);
+    inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); inp.blur(); } });
+    lab.appendChild(inp);
+    lab.appendChild(estado);
+    f.appendChild(lab);
+    const cols = el('div', 'gn-p-cols');
+    function col(t, precio, cls, extra) {
+      const c = el('div', 'gn-p-col' + (cls ? ' ' + cls : ''));
+      c.appendChild(el('span', 'gn-p-col-tit', t));
+      if (precio === null) { c.appendChild(el('span', 'gn-p-col-v', extra || '—')); cols.appendChild(c); return; }
+      c.appendChild(el('span', 'gn-p-col-precio', peso.format(precio)));
+      if (g.costo !== null) {
+        const gan = precio - g.costo;
+        c.appendChild(el('strong', 'gn-p-col-v ' + (gan < 0 ? 'gn-rojo' : gan / precio < 0.2 ? 'gn-amarillo' : 'gn-verde'), 'ganas ' + peso.format(gan) + ' (' + gnPct(gan, precio) + ')'));
+      } else c.appendChild(el('span', 'gn-p-col-v ad-meta', 'falta el mayorista'));
+      cols.appendChild(c);
+    }
+    const R = gnReto();
+    col('Precio normal', p.precio);
+    col('En oferta', g.oferta, '', 'no está en oferta');
+    col('Bájale el precio (' + cpPct(R.pct) + ' %, ' + R.m + ' amigos)', g.reto, '', p.sin_reto ? 'no participa' : gnOferta(p) ? 'no aplica (está en oferta)' : 'no aplica (menos de ' + peso.format(R.min) + ')');
+    if (g.enCanasta) col('Como regalo', null, 'gn-regalo', g.costo !== null ? 'te cuesta ' + peso.format(g.costo) + ' cada uno' : 'en la canasta de regalos');
+    f.appendChild(cols);
+    return f;
+  }
+  let tBuscarGn;
+  $('gn-buscar').addEventListener('input', function () { clearTimeout(tBuscarGn); tBuscarGn = setTimeout(function () { st.gn.pagina = 1; pintarPrecios(); }, 200); });
+  $('gn-filtro').addEventListener('change', function () { st.gn.pagina = 1; pintarPrecios(); });
+  $('gn-mas').addEventListener('click', function () { st.gn.pagina++; pintarPrecios(); });
+
+  // Pegar desde Excel: dos columnas (codigo, mayorista)
+  let gnPegados = [];
+  $('gn-pegar-abrir').addEventListener('click', function () { $('gn-pegar').hidden = false; $('gn-pegar-txt').focus(); });
+  $('gn-pegar-cerrar').addEventListener('click', function () { $('gn-pegar').hidden = true; $('gn-pegar-txt').value = ''; $('gn-pegar-vista').textContent = ''; gnPegados = []; $('gn-pegar-guardar').disabled = true; });
+  $('gn-pegar-txt').addEventListener('input', function () {
+    const porCod = new Map(st.productos.map(function (p) { return [String(p.codigo).toUpperCase(), p]; }));
+    const malos = [], cambios = [];
+    this.value.split(/\r?\n/).forEach(function (fila) {
+      const c = fila.split(/\t|;/).map(function (x) { return x.trim(); }).filter(Boolean);
+      if (c.length < 2) return;
+      const p = porCod.get(c[0].toUpperCase());
+      const v = leerPesos(c[1].replace(/[,.]\d{1,2}$/, ''));   // "30.000,00" -> 30000
+      if (!p || v === null) { if (!/c[oó]digo|mayorista|costo/i.test(fila)) malos.push(c[0]); return; }
+      cambios.push({ producto_id: p.id, costo: v, p: p });
+    });
+    gnPegados = cambios;
+    const out = $('gn-pegar-vista');
+    out.textContent = '';
+    if (!cambios.length && !malos.length) return;
+    const nuevos = cambios.filter(function (x) { return !st.gn.costos.has(x.producto_id); }).length;
+    const cambian = cambios.filter(function (x) { return st.gn.costos.has(x.producto_id) && st.gn.costos.get(x.producto_id) !== x.costo; }).length;
+    out.appendChild(el('p', 'cp-ok', 'Listos para guardar: ' + cambios.length + ' (' + nuevos + ' nuevos, ' + cambian + ' que cambian, ' + (cambios.length - nuevos - cambian) + ' iguales).'));
+    if (malos.length) out.appendChild(el('p', 'cp-alerta', 'No encontré ' + cuenta(malos.length, 'código', 'códigos') + ' en la tienda: ' + malos.slice(0, 8).join(', ') + (malos.length > 8 ? '…' : '') + '. Esos no se guardan.'));
+    $('gn-pegar-guardar').disabled = !cambios.length;
+  });
+  $('gn-pegar-guardar').addEventListener('click', async function () {
+    if (!gnPegados.length) return;
+    const b = this;
+    b.disabled = true;
+    const filas = gnPegados.map(function (x) { return { producto_id: x.producto_id, costo: x.costo }; });
+    for (let i = 0; i < filas.length; i += 200) {
+      const r = await sb.from('costos').upsert(filas.slice(i, i + 200), { onConflict: 'producto_id' });
+      if (r.error) { falla('Guardando precios mayoristas', r.error); b.disabled = false; return; }
+    }
+    filas.forEach(function (x) { st.gn.costos.set(x.producto_id, x.costo); });
+    aviso('Guardé ' + cuenta(filas.length, 'precio mayorista', 'precios mayoristas') + '.');
+    $('gn-pegar-cerrar').click();
+    pintarPrecios();
+  });
+
+  // ---- cambiar de vista ----
+  function gnVista(v) {
+    st.gn.vista = v;
+    document.querySelectorAll('.gn-vista').forEach(function (b) { const si = b.dataset.vista === v; b.classList.toggle('activo', si); b.setAttribute('aria-pressed', si ? 'true' : 'false'); });
+    ['ventas', 'registrar', 'precios'].forEach(function (x) { $('gn-v-' + x).hidden = x !== v || st.gn.falta; });
+    if (v === 'registrar' && !st.gn.lineas.length && !$('gn-fecha').value) nuevaVenta();
+    if (v === 'precios') pintarPrecios();
+  }
+  document.querySelectorAll('.gn-vista').forEach(function (b) { b.addEventListener('click', function () { gnVista(b.dataset.vista); }); });
+  // Desde Campanas > Validar codigo: "Registrar la venta" abre el formulario con el codigo puesto
+  async function registrarConCodigo(canje) {
+    document.querySelector('.ad-tab[data-tab="ganancias"]').click();
+    if (!st.gn.cargado) await cargarGanancias();
+    if (st.gn.falta) return false;
+    nuevaVenta();
+    gnVista('registrar');
+    $('gn-codigo').value = canje;
+    await usarCodigo();
+    $('gn-prod').focus();
+    return true;
+  }
+
   // ---------------- pestanas ----------------
   $('ad-tabs').addEventListener('click', function (e) {
     const b = e.target.closest('[data-tab]');
     if (!b) return;
-    document.querySelectorAll('.ad-tab').forEach(function (x) { x.classList.toggle('activo', x === b); });
-    ['productos', 'categorias', 'resenas', 'opiniones', 'ventas', 'citas', 'asistente', 'videos'].forEach(function (t) { $('t-' + t).hidden = t !== b.dataset.tab; });
+    document.querySelectorAll('.ad-tab').forEach(function (x) { x.classList.toggle('activo', x === b); if (x === b) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });
+    // En celular y tablet las pestanas van en una sola tira que se desliza: dejar a la vista la elegida
+    try { b.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' }); } catch (e2) { /* navegador viejo */ }
+    ['productos', 'categorias', 'resenas', 'opiniones', 'ventas', 'citas', 'asistente', 'videos', 'campanas', 'ganancias'].forEach(function (t) { $('t-' + t).hidden = t !== b.dataset.tab; });
     if (b.dataset.tab === 'ventas') pintarVentas();
     if (b.dataset.tab === 'citas') pintarCitas();
     if (b.dataset.tab === 'asistente') pintarAsistente();
     if (b.dataset.tab === 'videos') cargarVideos();
+    if (b.dataset.tab === 'ganancias') { if (!st.gn.cargado) cargarGanancias(); else { cargarVentas2(); llenarRegalos(); } }
+    if (b.dataset.tab === 'campanas') { if (!st.cp.cargado) cargarCampanas(); else { pintarCampanas(); cargarResumenCampanas(); } }
   });
 
   // ---------------- arranque ----------------

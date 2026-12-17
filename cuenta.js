@@ -414,6 +414,7 @@
       form.appendChild(boton(modo === 'perfil' ? 'Guardar y continuar' : 'Guardar cambios'));
       if (modo === 'cuenta') {
         if (user && user.email) form.appendChild(el('p', 'ct-pie', 'Cuenta: ' + user.email));
+        if (window.DCCampanas) window.DCCampanas.seccionCuenta(form);   // "Mis retos" (SQL 20)
         const fila = el('div', 'ct-acciones');
         fila.appendChild(boton('Cerrar sesión', 'sec', cerrarSesion));
         const del = boton('Eliminar mi cuenta', 'peligro', null);

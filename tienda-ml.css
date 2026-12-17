@@ -217,6 +217,23 @@
 #tienda .t-vence.pronto, #t-modal .t-vence.pronto { background: rgba(214,84,0,.11); color: #c24e00; }
 #t-modal .t-vence { flex-wrap: wrap; margin-top: 8px; padding: 5px 12px 5px 10px; border-radius: 12px; font-size: .86rem; }
 #t-modal .t-vence-fecha { flex-basis: 100%; padding-left: 18px; color: var(--ml-gris); font-weight: 400; font-size: .8rem; }
+/* Reloj en vivo: en la tarjeta "Termina en 5d 08:14:32"; en la ficha, cajas de dias / horas / min / seg */
+#tienda .t-vence-reloj { font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: .01em; white-space: nowrap; }
+#t-modal .t-vence-grande { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: 7px; row-gap: 8px;
+  align-self: stretch; margin-top: 10px; padding: 10px 12px; border-radius: 12px; font-size: .88rem; }
+#t-modal .t-vence-grande .t-vence-cajas, #t-modal .t-vence-grande .t-vence-fecha { grid-column: 1 / -1; padding-left: 0; }
+#t-modal .t-vence-cajas { display: flex; flex-wrap: wrap; gap: 6px; }
+#t-modal .t-vence-caja { display: grid; justify-items: center; min-width: 54px; padding: 6px 6px 4px; border-radius: 9px; background: #fff;
+  box-shadow: inset 0 0 0 1px rgba(0,166,80,.28); }
+#t-modal .t-vence-caja[hidden] { display: none; }
+#t-modal .t-vence-caja b { font-size: 1.3rem; line-height: 1.1; font-weight: 800; font-variant-numeric: tabular-nums; }
+#t-modal .t-vence-caja small { color: var(--ml-gris); font-size: .64rem; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; }
+#t-modal .t-vence-grande.pronto .t-vence-caja { box-shadow: inset 0 0 0 1px rgba(214,84,0,.32); }
+/* Celular: en la tarjeta va solo el reloj (el icono ya dice que es tiempo); la frase completa queda para lectores de pantalla */
+@media (max-width: 480px) {
+  #tienda .t-vence:not(.t-vence-grande) .t-vence-txt { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  #t-modal .t-vence-caja { min-width: 50px; }
+}
 
 /* Boton "Agregar al carrito": ancho completo, azul suave, abajo de la tarjeta */
 #tienda .t-add { margin: auto 0 0; width: 100%; height: 38px; display: flex; align-items: center; justify-content: center; gap: 8px;

@@ -43,6 +43,27 @@
   // App instalada (abierta desde el icono): sin enlaces para instalarla y sin avisos del navegador
   if (appInstalada) raiz.classList.add('dc-app');
 
+  // Icono de la app en iPhone: Apple lo guarda al agregarla a inicio y NUNCA lo cambia. Si esta app se instalo
+  // antes del icono actual, pwa.js pregunta UNA vez si ya lo tiene y, si no, explica como ponerlo.
+  // Se mira aqui (antes que cualquier otro archivo guarde algo): una app recien instalada llega sin datos.
+  // Si algun dia cambia el icono: subir ICONO aqui y el ?v= del icono en index.htm y manifest.webmanifest.
+  var ICONO = '2';
+  var esIos = /iPhone|iPad|iPod/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (appInstalada && esIos) {
+    try {
+      var tiene = localStorage.getItem('dc-icono');
+      var luego = Number(localStorage.getItem('dc-icono-luego') || 0);
+      var usada = false;
+      for (var i = 0; i < localStorage.length; i++) {
+        var k = localStorage.key(i) || '';
+        if (k.indexOf('dc-icono') !== 0 && (k.indexOf('dc-') === 0 || k.indexOf('sb-') === 0)) { usada = true; break; }
+      }
+      if (tiene === ICONO) { /* ya tiene el actual */ }
+      else if (tiene === null && !usada) localStorage.setItem('dc-icono', ICONO);   // recien instalada: trae el icono nuevo
+      else if (Date.now() - luego > 7 * 864e5) raiz.setAttribute('data-icono', ICONO);   // pwa.js muestra la tarjeta
+    } catch (e) { /* sin almacenamiento: no se pregunta */ }
+  }
+
   // Vista app en el celular (barra de abajo, accesos, categorias arriba): app-movil.js + app-movil.css.
   // Sale en la app instalada. Para revisarla sin instalar: daviercell.com/tienda?vista=app (se quita con ?vista=web).
   try {

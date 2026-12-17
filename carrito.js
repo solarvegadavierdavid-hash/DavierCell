@@ -21,6 +21,7 @@
   const API = SUPABASE_URL + '/rest/v1/';
   const HEADERS = { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
   const RE_COD = /^[A-Za-z0-9-]{3,24}$/;
+  const RE_CANJE = /^DC-[A-Z2-9]{5}$/;   // codigo de canje de "Bajale el precio" (SQL 20)
   const peso = new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 });
   const SIN_FOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><rect width="120" height="120" fill="#e9eef6"/>' +
@@ -79,7 +80,10 @@
         const p = Number(x.p);
         if (!isFinite(p) || p <= 0 || p > 100000000) return;
         vistos[x.c] = 1;
-        out.push({ c: x.c, q: entero(x.q, 1, MAX_CANT), n: String(x.n || x.c).slice(0, 120), p: Math.round(p), i: urlSegura(x.i) ? x.i : '', d: x.d !== false });
+        const it = { c: x.c, q: entero(x.q, 1, MAX_CANT), n: String(x.n || x.c).slice(0, 120), p: Math.round(p), i: urlSegura(x.i) ? x.i : '', d: x.d !== false, o: x.o === true };
+        // Precio de "Bajale el precio" (campanas.js, SQL 20): codigo de canje, precio normal y 1 sola unidad
+        if (typeof x.r === 'string' && RE_CANJE.test(x.r) && Number(x.b) > p) { it.r = x.r; it.b = Math.round(Number(x.b)); it.q = 1; }
+        out.push(it);
       });
       return out;
     } catch (e) { return []; }
@@ -127,10 +131,21 @@
     if (e === 'cartagena') return 'Entrega: envío en Cartagena' + (dir ? ' - ' + dir : ' (les paso la dirección)');
     return 'Entrega: envío a otra ciudad' + (dir ? ' - ' + dir : ' (les paso la ciudad y la dirección)');
   }
+  // Lo que cuenta para el regalo gratis (campanas.js): sin productos en oferta; los retos cuentan a su precio
+  function ctxCampanas() {
+    const d = disponibles();
+    return {
+      base: d.filter(function (x) { return !x.o; }).reduce(function (s, x) { return s + x.p * x.q; }, 0),
+      excluidos: d.some(function (x) { return x.o; })
+    };
+  }
   function mensaje() {
     const lineas = disponibles().map(function (x, i) {
-      return (i + 1) + '. ' + x.n.slice(0, 55) + ' (Cód. ' + x.c + ') x' + x.q + ' - ' + peso.format(x.p * x.q);
+      return (i + 1) + '. ' + x.n.slice(0, 55) + ' (Cód. ' + x.c + ') x' + x.q + ' - ' + peso.format(x.p * x.q) +
+        (x.r ? '\n   Precio «Bájale el precio» con el código ' + x.r + ' (precio normal ' + peso.format(x.b) + ')' : '');
     });
+    const extra = window.DCCampanas ? window.DCCampanas.lineasMensaje(ctxCampanas()) : [];
+    if (extra.length) lineas.push('', extra.join('\n'));
     const e = entrega();
     const retiro = e === 'taller';
     const dc = datosCliente();
@@ -146,17 +161,30 @@
   }
 
   // ---------- agregar / quitar ----------
-  function agregar(p, boton) {
+  // extra (opcional, de campanas.js): { reto: 'DC-XXXXX', precio: precio del reto, base: precio normal }
+  function agregar(p, boton, extra) {
     if (!p || typeof p.codigo !== 'string' || !RE_COD.test(p.codigo)) return;
     if (p.disponible === false) { avisar('Producto agotado', 'Este producto no se puede agregar por ahora.', null, 'alerta'); return; }
     // Registro obligatorio: si el cliente no tiene cuenta con sus datos completos, primero se registra y luego se agrega solo
-    if (window.DCCuenta && window.DCCuenta.activo() && !window.DCCuenta.listo()) { window.DCCuenta.pedirRegistro(p); return; }
-    const precio = precioVigente(p);
+    // (con precio de reto no se guarda como pendiente: al volver se agregaria a precio normal; se le pide tocar otra vez)
+    if (window.DCCuenta && window.DCCuenta.activo() && !window.DCCuenta.listo()) {
+      if (extra && extra.reto) { window.DCCuenta.pedirRegistro(null); avisar('Completa tus datos de entrega', 'Luego vuelve a tocar «Comprar» en tu reto para llevarlo a tu precio.', null, 'alerta'); }
+      else window.DCCuenta.pedirRegistro(p);
+      return;
+    }
+    const conReto = !!(extra && RE_CANJE.test(extra.reto || '') && Number(extra.precio) > 0 && Number(extra.base) > Number(extra.precio));
+    const precio = conReto ? Math.round(Number(extra.precio)) : precioVigente(p);
     if (!isFinite(precio) || precio <= 0) return;
     const nombre = String(p.nombre || p.codigo).slice(0, 120);
     let it = items.filter(function (x) { return x.c === p.codigo; })[0];
 
-    if (it) {
+    if (it && conReto) {
+      // El precio del reto vale para 1 unidad: la linea pasa a ese precio
+      it.r = extra.reto; it.b = Math.round(Number(extra.base)); it.q = 1; it.d = true;
+    } else if (it && it.r) {
+      avisar('Ya está con tu precio de reto', 'El precio de «Bájale el precio» vale para 1 unidad. Si quieres más unidades, pídelas en el mensaje de WhatsApp.', { texto: 'Ver carrito', fn: abrir }, 'alerta');
+      return;
+    } else if (it) {
       if (it.q >= MAX_CANT) { avisar('Máximo por producto', 'Puedes pedir hasta ' + MAX_CANT + ' unidades de cada producto.', null, 'alerta'); return; }
       it.q += 1;
       it.d = true;
@@ -167,9 +195,11 @@
       }
       const img = (p.imagenes || []).filter(urlSegura)[0] || '';
       it = { c: p.codigo, q: 1, n: nombre, p: precio, i: img, d: true };
+      if (conReto) { it.r = extra.reto; it.b = Math.round(Number(extra.base)); }
       items.push(it);
     }
     it.p = precio;
+    it.o = !conReto && enOfertaVigente(p);
     guardar();
     actualizar(true);
     const n = unidades();
@@ -189,6 +219,7 @@
     const q = it.q + delta;
     if (q < 1) { quitar(codigo); return; }
     if (q > MAX_CANT) return;
+    if (it.r && q > 1) return;   // el precio del reto es para 1 unidad
     it.q = q;
     guardar();
     actualizar(false);
@@ -207,6 +238,9 @@
 
   // ---------- precios al dia ----------
   // Precio que paga el cliente: el de oferta solo si la oferta no ha vencido (fecha de fin, SQL 19)
+  function enOfertaVigente(p) {
+    return !!p.precio_oferta && Number(p.precio_oferta) < Number(p.precio) && !(p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now());
+  }
   function precioVigente(p) {
     const vencida = p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now();
     return Math.round(Number((!vencida && p.precio_oferta) || p.precio));
@@ -228,7 +262,9 @@
         const d = mapa[x.c];
         if (!d || d.activo === false) { quitados++; return false; }
         const precio = precioVigente(d);
-        if (isFinite(precio) && precio > 0) x.p = precio;
+        // Con precio de reto (SQL 20) se respeta ese precio: Davier lo valida con el codigo en /admin
+        if (!x.r && isFinite(precio) && precio > 0) x.p = precio;
+        x.o = !x.r && enOfertaVigente(d);
         if (d.nombre) x.n = String(d.nombre).slice(0, 120);
         x.d = d.disponible !== false;
         const img = (d.imagenes || []).filter(urlSegura)[0];
@@ -386,6 +422,7 @@
       info.appendChild(el('span', 'cx-agot', 'Agotado: no se incluirá en el pedido'));
     } else {
       info.appendChild(el('span', 'cx-unit', peso.format(x.p) + ' c/u'));
+      if (x.r) info.appendChild(el('span', 'cx-reto', 'Bájale el precio · ' + x.r + ' · antes ' + peso.format(x.b)));
     }
     const ctl = el('div', 'cx-ctl');
     if (x.d) {
@@ -399,7 +436,8 @@
       const mas = el('button', 'cx-q');
       mas.type = 'button';
       mas.setAttribute('aria-label', 'Agregar una unidad de ' + x.n);
-      mas.disabled = x.q >= MAX_CANT;
+      mas.disabled = x.q >= MAX_CANT || !!x.r;
+      if (x.r) mas.title = 'El precio del reto es para 1 unidad';
       mas.appendChild(icono('fas fa-plus'));
       mas.addEventListener('click', function () { cambiar(x.c, 1); });
       ctl.appendChild(menos); ctl.appendChild(cant); ctl.appendChild(mas);
@@ -516,6 +554,8 @@
         : ' Sin pedido mínimo en Cartagena. Te faltan ' + peso.format(ENVIO_GRATIS - t) + ' para envío gratis.'));
       pie.appendChild(envio);
     }
+    // Campanas (SQL 20): regalo gratis por compra minima; campanas.js lo pinta si esta activo
+    if (n && window.DCCampanas) window.DCCampanas.carrito(pie, ctxCampanas());
     if (n && !e) {
       // Todavia no eligio: el boton espera la respuesta
       const espera = el('button', 'cx-btn whatsapp espera', 'Elige arriba dónde recibes tu pedido');
@@ -617,7 +657,15 @@
     }
   }
 
-  window.DCCarrito = { agregar: agregar, abrir: abrir, cerrar: cerrar, unidades: unidades, imagen: imgCarrito, avisar: avisar };
+  window.DCCarrito = { agregar: agregar, abrir: abrir, cerrar: cerrar, unidades: unidades, imagen: imgCarrito, avisar: avisar,
+    // Lo usa campanas.js cuando cambia el regalo: se repinta y se devuelve el foco a la opcion de entrega si estaba ahi
+    repintar: function () {
+      if (!drawer || drawer.hidden) return;
+      const a = document.activeElement;
+      const radio = a && a.name === 'cx-entrega' && pie.contains(a) ? a.value : null;
+      pintar();
+      if (radio) enfocarEntrega(radio);
+    } };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();

@@ -219,6 +219,81 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', iniciar);
   else iniciar();
 
+  // ---- iPhone: la app se instalo con un icono anterior (lo marca tema.js con data-icono) ----
+  // Apple no deja cambiar el icono de la pantalla de inicio: solo se cambia quitando la app y agregandola otra vez.
+  // Se pregunta UNA vez mostrando el icono nuevo (quien ya lo tiene toca "Si"). "Ahora no" vuelve a preguntar en 7 dias.
+  let icono = null, iconoTimer = null, iconoIntentos = 0;
+  function otroAviso() {
+    const vis = function (sel) { const n = document.querySelector(sel); return !!n && !n.hidden && getComputedStyle(n).display !== 'none'; };
+    return vis('.dc-consent') || vis('.dc-compra') || vis('.cp-bienv') || vis('.cp-modal') || vis('.ct-modal') || vis('.t-modal') || vis('.cx-drawer');
+  }
+  function cerrarIcono(como) {
+    clearTimeout(iconoTimer);
+    try {
+      if (como === 'listo') { localStorage.setItem('dc-icono', raiz.getAttribute('data-icono')); localStorage.removeItem('dc-icono-luego'); }
+      else localStorage.setItem('dc-icono-luego', String(Date.now()));
+    } catch (e) { /* sin almacenamiento */ }
+    raiz.removeAttribute('data-icono');
+    if (!icono) return;
+    const a = icono;
+    icono = null;
+    document.removeEventListener('keydown', escIcono);
+    a.classList.remove('visible');
+    setTimeout(function () { a.remove(); }, 300);
+  }
+  function escIcono(e) { if (e.key === 'Escape') cerrarIcono('luego'); }
+  function nodo(tag, clase, texto) { const n = document.createElement(tag); if (clase) n.className = clase; if (texto) n.textContent = texto; return n; }
+  function botonIcono(texto, clase, fn) { const b = nodo('button', clase, texto); b.type = 'button'; b.addEventListener('click', fn); return b; }
+  function avisoIcono() {
+    if (!enApp || !raiz.getAttribute('data-icono') || icono) return;
+    if (otroAviso()) { if (++iconoIntentos < 60) iconoTimer = setTimeout(avisoIcono, 4000); return; }
+    const link = document.querySelector('link[rel="apple-touch-icon"]');
+    const a = nodo('aside', 'ap-icono');
+    a.setAttribute('role', 'dialog');
+    a.setAttribute('aria-modal', 'false');
+    a.setAttribute('aria-labelledby', 'ap-icono-tit');
+    const x = botonIcono('', 'ap-icono-x', function () { cerrarIcono('luego'); });
+    x.setAttribute('aria-label', 'Ahora no');
+    x.innerHTML = '<i class="fas fa-xmark" aria-hidden="true"></i>';
+    const cab = nodo('div', 'ap-icono-cab');
+    const img = nodo('img');
+    img.alt = 'Ícono nuevo de DAVIERCELL';
+    img.width = 60;
+    img.height = 60;
+    if (link) img.src = link.href;
+    const t = nodo('div');
+    const h = nodo('h2', 'ap-icono-tit', 'Nuevo ícono de DAVIERCELL');
+    h.id = 'ap-icono-tit';
+    t.appendChild(h);
+    t.appendChild(nodo('p', 'ap-icono-sub', '¿En tu pantalla de inicio la app ya se ve con este ícono?'));
+    cab.appendChild(img);
+    cab.appendChild(t);
+    const acc = nodo('div', 'ap-icono-acc');
+    const pasos = nodo('div', 'ap-icono-pasos');
+    pasos.hidden = true;
+    const ol = nodo('ol');
+    ol.appendChild(nodo('li', '', 'Sal de la app, mantén presionado el ícono de DAVIERCELL y toca «Eliminar» (puede decir «Eliminar marcador»).'));
+    ol.appendChild(nodo('li', '', 'Abre Safari, entra a daviercell.com/app y toca Compartir → «Agregar a inicio».'));
+    pasos.appendChild(ol);
+    pasos.appendChild(nodo('p', 'ap-icono-nota', 'Al agregarla otra vez quizá debas iniciar sesión de nuevo. Tu cuenta sigue igual; los favoritos y el carrito de este teléfono pueden empezar de cero.'));
+    pasos.appendChild(botonIcono('Entendido', 'ap-icono-si', function () { cerrarIcono('listo'); }));
+    acc.appendChild(botonIcono('Sí, ya lo tengo', 'ap-icono-si', function () { cerrarIcono('listo'); }));
+    acc.appendChild(botonIcono('No, ¿cómo lo cambio?', 'ap-icono-no', function () {
+      acc.hidden = true;
+      pasos.hidden = false;
+      pasos.querySelector('button').focus();
+    }));
+    a.appendChild(x);
+    a.appendChild(cab);
+    a.appendChild(acc);
+    a.appendChild(pasos);
+    document.body.appendChild(a);
+    icono = a;
+    document.addEventListener('keydown', escIcono);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (icono === a) a.classList.add('visible'); }); });
+  }
+  if (enApp && raiz.getAttribute('data-icono')) window.addEventListener('load', function () { iconoTimer = setTimeout(avisoIcono, 2500); });
+
   // Abrir la app instalada cuenta en la analitica (una vez por visita)
   if (enApp) {
     window.addEventListener('load', function () {

@@ -859,27 +859,75 @@
   function pintarTodo() { pintarLateral(); pintarChips(); pintarPrecios(); pintarGrid(); }
 
   // ---------- Cuenta regresiva de las ofertas con fecha de fin ----------
-  // Un solo reloj para toda la pagina, cada 30 s y solo si hay contadores a la vista.
+  // Reloj en vivo (dias, horas, minutos y segundos): un solo reloj para toda la pagina, cada segundo,
+  // solo si hay contadores a la vista y la pestana esta abierta. Las ofertas "fijas" (sin fecha) no llevan reloj.
   // Cuando una oferta vence mientras el cliente mira, la tienda se vuelve a pintar con el precio normal.
   // La fecha es real (la pone Davier en /admin): nunca se reinicia para "apurar" al cliente.
-  const FECHA_FIN = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' });
+  const FECHA_FIN = new Intl.DateTimeFormat('es-CO', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'America/Bogota' });
   function textoRestante(ms) {
     const min = Math.max(1, Math.ceil(ms / 60000));
     const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = min % 60;
-    if (d >= 3) return d + ' días';
-    if (d >= 1) return d + ' d ' + h + ' h';
+    if (d >= 1) return d + (d === 1 ? ' día ' : ' días ') + h + ' h';
     if (h >= 1) return h + ' h ' + m + ' min';
     return m + ' min';
+  }
+  function partesReloj(ms) {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    return { d: Math.floor(t / 86400), h: Math.floor((t % 86400) / 3600), m: Math.floor((t % 3600) / 60), s: t % 60 };
+  }
+  function dos(n) { return n < 10 ? '0' + n : String(n); }
+  // Tarjeta: "5d 08:14:32"; el ultimo dia: "08:14:32"
+  function relojCorto(ms) {
+    const t = partesReloj(ms);
+    return (t.d ? t.d + 'd ' : '') + dos(t.h) + ':' + dos(t.m) + ':' + dos(t.s);
+  }
+  function cajaReloj(clase, unidad) {
+    const c = el('span', 't-vence-caja ' + clase);
+    c.appendChild(el('b', '', '00'));
+    c.appendChild(el('small', '', unidad));
+    return c;
+  }
+  function pintarReloj(c, falta) {
+    const t = partesReloj(falta);
+    c.classList.toggle('pronto', falta < 86400000);
+    c.setAttribute('aria-label', 'La oferta termina en ' + textoRestante(falta));
+    const corto = c.querySelector('.t-vence-reloj');
+    if (corto) { corto.textContent = relojCorto(falta); return; }
+    const dias = c.querySelector('.cd');
+    dias.hidden = !t.d;
+    dias.firstChild.textContent = String(t.d);
+    dias.lastChild.textContent = t.d === 1 ? 'día' : 'días';
+    c.querySelector('.ch').firstChild.textContent = dos(t.h);
+    c.querySelector('.cm').firstChild.textContent = dos(t.m);
+    c.querySelector('.cs').firstChild.textContent = dos(t.s);
   }
   function cuentaRegresiva(p, largo) {
     if (!enOferta(p) || !p.oferta_hasta) return null;
     const fin = Date.parse(p.oferta_hasta);
     if (!isFinite(fin)) return null;
-    const c = el('p', 't-vence' + (fin - Date.now() < 86400000 ? ' pronto' : ''));
+    const c = el(largo ? 'div' : 'p', 't-vence' + (largo ? ' t-vence-grande' : ''));
+    c.setAttribute('role', 'timer');
     c.dataset.fin = String(fin);
-    c.appendChild(el('span', 't-vence-txt', 'Termina en ' + textoRestante(fin - Date.now())));
-    if (largo) c.appendChild(el('span', 't-vence-fecha', 'Oferta válida hasta el ' + FECHA_FIN.format(new Date(fin))));
-    else c.title = 'Oferta válida hasta el ' + FECHA_FIN.format(new Date(fin));
+    const dia = function (t) { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date(t)); };
+    const hasta = (dia(fin) === dia(Date.now()) ? 'Válida hasta hoy, ' : 'Válida hasta el ') + FECHA_FIN.format(new Date(fin));
+    if (largo) {
+      c.appendChild(el('span', 't-vence-txt', 'La oferta termina en'));
+      const cajas = el('span', 't-vence-cajas');
+      cajas.setAttribute('aria-hidden', 'true');
+      cajas.appendChild(cajaReloj('cd', 'días'));
+      cajas.appendChild(cajaReloj('ch', 'horas'));
+      cajas.appendChild(cajaReloj('cm', 'min'));
+      cajas.appendChild(cajaReloj('cs', 'seg'));
+      c.appendChild(cajas);
+      c.appendChild(el('span', 't-vence-fecha', hasta));
+    } else {
+      c.appendChild(el('span', 't-vence-txt', 'Termina en'));
+      const r = el('span', 't-vence-reloj');
+      r.setAttribute('aria-hidden', 'true');
+      c.appendChild(r);
+      c.title = hasta;
+    }
+    pintarReloj(c, fin - Date.now());
     relojOfertas();
     return c;
   }
@@ -891,12 +939,11 @@
       if (!marcas.length) { clearInterval(relojId); relojId = null; return; }
       if (document.hidden) return;
       let vencio = false;
+      const ahora = Date.now();
       marcas.forEach(function (c) {
-        const falta = Number(c.dataset.fin) - Date.now();
+        const falta = Number(c.dataset.fin) - ahora;
         if (falta <= 0) { vencio = true; return; }
-        c.classList.toggle('pronto', falta < 86400000);
-        const t = c.querySelector('.t-vence-txt');
-        if (t) t.textContent = 'Termina en ' + textoRestante(falta);
+        pintarReloj(c, falta);
       });
       if (vencio) {
         pintarTodo();
@@ -907,7 +954,7 @@
           if (pr) { const s = pr.querySelector('s.antes'), o = pr.querySelector('.t-off'); if (s) s.remove(); if (o) o.remove(); }
         }
       }
-    }, 30000);
+    }, 1000);
   }
 
   // Zoom con el cursor: la imagen se agranda y se desplaza siguiendo el mouse (o el dedo)
@@ -1563,6 +1610,8 @@
     info.appendChild(precio);
     const venceDetalle = cuentaRegresiva(p, true);
     if (venceDetalle) info.appendChild(venceDetalle);
+    // Campanas (SQL 20): regalo gratis y «Bájale el precio» (campanas.js; si no esta, no pasa nada)
+    if (window.DCCampanas) window.DCCampanas.ficha(p, info, enOferta(p));
     if (p.disponible) {
       info.appendChild(precioFinal(p) >= ENVIO_GRATIS
         ? el('p', 't-envio', 'Envío gratis en Cartagena')
