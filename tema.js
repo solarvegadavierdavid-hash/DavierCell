@@ -75,8 +75,15 @@
   // Modo liviano: en telefonos modestos (4 GB de RAM o menos, 4 nucleos o menos, ahorro de datos o
   // red lenta) se apagan los efectos caros (vidrio difuminado, desenfoques, pulso que no para).
   // La pagina se ve igual de ordenada, solo que sin esos adornos. ('Menos animaciones' lo maneja el CSS.)
+  // Ojo: Safari en iPhone/iPad SIEMPRE dice 2 o 4 nucleos (lo recorta por privacidad), asi que ahi los
+  // nucleos no sirven para medir: sin esto todo iPhone, hasta el mas nuevo, quedaba en modo liviano.
+  // Y en computador (mouse) 4 nucleos sobran para estos efectos: los nucleos solo cuentan en celular.
   var nav = navigator, con = nav.connection || {};
-  if ((nav.deviceMemory && nav.deviceMemory <= 4) || (nav.hardwareConcurrency && nav.hardwareConcurrency <= 4) ||
+  var ua = nav.userAgent || '';
+  var esApple = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && nav.maxTouchPoints > 1);
+  var tactil = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+  var pocosNucleos = !esApple && tactil && nav.hardwareConcurrency && nav.hardwareConcurrency <= 4;
+  if ((nav.deviceMemory && nav.deviceMemory <= 4) || pocosNucleos ||
       con.saveData || /2g|3g/.test(con.effectiveType || '')) raiz.classList.add('dc-liviano');
 
   document.addEventListener('DOMContentLoaded', function () {

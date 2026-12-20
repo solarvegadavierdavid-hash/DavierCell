@@ -9,7 +9,8 @@
   html.dc-vista-app { --am-barra: 62px; --am-azul: #0a6cff; --am-tinta: #0b1d3f; --am-gris: #5f6b7e; --am-linea: #e8ebf0; }
 
   /* ---------- Lo que en la app sobra (la web lo sigue mostrando) ---------- */
-  html.dc-vista-app body { padding-bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px)); }
+  /* barra de abajo + boton de contacto (76 px): lo ultimo de cada pagina queda a la vista */
+  html.dc-vista-app body { padding-bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 76px); }
   /* Con html y body ambos en overflow-x:hidden, body queda como caja de desplazamiento propia y el buscador
      no se puede quedar pegado arriba. En la app solo html recorta los lados (igual no hay desplazamiento lateral). */
   html.dc-vista-app body { overflow-x: visible; }
@@ -106,9 +107,10 @@
   html.dc-vista-app .boton-whatsapp-flotante { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 78px); right: 14px; width: 48px; height: 48px; font-size: 1.5rem; }
   html.dc-vista-app .as-burbuja { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 14px); right: 12px; width: 54px; height: 54px; }
   html.dc-vista-app .as-panel { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 12px); }
-  html.dc-vista-app .cx-fab { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 140px); right: 14px; }
+  html.dc-vista-app .fl-caja { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 14px); right: 12px; }
+  html.dc-vista-app .cx-fab { display: none; }   /* el carrito ya esta en la barra de abajo */
   html.dc-vista-app .dc-compra, html.dc-vista-app .dc-consent { bottom: calc(var(--am-barra) + env(safe-area-inset-bottom, 0px) + 10px); }
-  html.dc-vista-app.am-hoja-abierta .boton-whatsapp-flotante, html.dc-vista-app.am-hoja-abierta .as-burbuja, html.dc-vista-app.am-hoja-abierta .cx-fab { visibility: hidden; }
+  html.dc-vista-app.am-hoja-abierta .boton-whatsapp-flotante, html.dc-vista-app.am-hoja-abierta .as-burbuja, html.dc-vista-app.am-hoja-abierta .fl-caja { visibility: hidden; }
 
   /* ---------- Paneles que suben desde abajo (Categorias, Mas, Envios) ---------- */
   html.dc-vista-app .am-hoja { display: block; }

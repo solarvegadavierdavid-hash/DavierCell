@@ -43,10 +43,6 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones .cal-slide::after { content: "\201D"; position: absolute; top: 4px; right: 24px; color: var(--c-comilla); font: 800 5.2rem/1 Georgia, serif; pointer-events: none; }
 
 /* Formulario */
-#calificaciones .bloque-calificacion { max-width: 840px; width: 100%; margin: 28px auto 0; padding: 26px clamp(18px, 5vw, 40px) 22px; text-align: center;
-  background: var(--c-tarjeta); border: 1px solid var(--c-borde); border-radius: 24px; box-shadow: var(--c-sombra); }
-#calificaciones .bloque-calificacion h3 { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 0; color: var(--c-acento); font-size: 1.7rem; font-weight: 800; letter-spacing: .5px; }
-#calificaciones .bloque-calificacion h3::before, #calificaciones .bloque-calificacion h3::after { content: ""; flex: 1; max-width: 190px; height: 2px; background: var(--c-acento); }
 #calificaciones #form-calificacion { gap: 0; margin-top: 4px; }
 
 #calificaciones .estrellas-calificacion { gap: clamp(10px, 2.6vw, 26px); margin: 8px 0 16px; }
@@ -78,7 +74,6 @@ html[data-tema="claro"] #calificaciones .cal-aviso { color: #b42318; background:
   #calificaciones { --deco: 150px; }
   #calificaciones::before { opacity: calc(var(--deco-opacidad) * .6); }
   #calificaciones .cal-slide::after { font-size: 4rem; right: 16px; }
-  #calificaciones .bloque-calificacion h3 { font-size: 1.3rem; }
 }
 
 /* ===== Calificaciones dentro de Inicio (debajo de la tienda) =====
@@ -113,10 +108,6 @@ html[data-tema="claro"] #calificaciones {
 #calificaciones .cal-slide::after { font-size: 4.4rem; }
 
 /* Formulario */
-#calificaciones .bloque-calificacion { max-width: 760px; margin-top: 30px; border-radius: 18px; }
-#calificaciones .bloque-calificacion h3 { font-size: 1.35rem; letter-spacing: .08em; }
-#calificaciones .bloque-calificacion h3::before, #calificaciones .bloque-calificacion h3::after { height: 1px; background: var(--c-borde); max-width: 160px; }
-html[data-tema="claro"] #calificaciones .bloque-calificacion h3::before, html[data-tema="claro"] #calificaciones .bloque-calificacion h3::after { background: #d8d2c7; }
 
 #calificaciones .estrellas-calificacion i { filter: none; cursor: pointer; }
 #calificaciones #boton-enviar-calificacion { font-size: 1.12rem; font-weight: 600; transition: filter .2s; }
@@ -179,17 +170,11 @@ html[data-tema="claro"] #calificaciones .cal-punto.activo { background: var(--c-
 
 #calificaciones .cal-coment { font-size: clamp(1.05rem, 1.35vw, 1.28rem); line-height: 1.5; color: var(--c-titulo); font-weight: 500; }
 
-/* Formulario abierto (sin recuadro ni foto): invitacion a la izquierda y campos a la derecha,
-   directamente sobre el fondo de la pagina, separados del carrusel por una linea fina */
-#calificaciones .bloque-calificacion { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(28px, 5vw, 80px); align-items: center;
-  max-width: 1180px; margin: 46px auto 0; padding: 46px 0 0; text-align: left; background: none; border: 0; border-top: 1px solid var(--c-borde); border-radius: 0; box-shadow: none; overflow: visible; }
-html[data-tema="claro"] #calificaciones .bloque-calificacion { background: none; border-color: #e2ddd3; box-shadow: none; }
 
 /* Foto real redonda en vez de icono (mano con el celular, el taller revisando, apreton de manos) */
 
 @media (max-width: 899px) {
   #calificaciones .cal-grid { grid-template-columns: 1fr; }
-  #calificaciones .bloque-calificacion { grid-template-columns: 1fr; gap: 30px; margin-top: 36px; padding-top: 36px; }
 
 }
 @media (max-width: 600px) {

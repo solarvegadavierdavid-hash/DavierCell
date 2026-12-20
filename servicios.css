@@ -1,6 +1,5 @@
 /* =============================================
    DAVIERCELL - Seccion Servicios (diseno 2026)
-   Cargar despues de inicio.css (reutiliza .hero-pill y .ico).
 ============================================= */
 
 .sv { position: relative; isolation: isolate; max-width: var(--ancho-max); margin: 0 auto; padding: clamp(30px, 4vw, 64px) var(--margen) 10px; }
@@ -63,7 +62,6 @@ html[data-tema="claro"] .sv-card {
 #servicios { --sv-panel: #191e25; --sv-borde: rgba(255,255,255,.08);
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
 #servicios .sv::before { display: none; }  /* quita el microscopio de fondo */
-#servicios .hero-pill { background: var(--sv-panel); border-color: rgba(255,255,255,.12); box-shadow: none; }
 #servicios .sv-card { background: var(--sv-panel); border-color: var(--sv-borde); box-shadow: 0 1px 2px rgba(0,0,0,.25); }
 #servicios .sv-card img { -webkit-mask-image: none; mask-image: none; }
 #servicios .sv-card:hover { border-color: rgba(255,255,255,.2); box-shadow: 0 6px 16px rgba(0,0,0,.3); }
@@ -71,11 +69,5 @@ html[data-tema="claro"] .sv-card {
 #servicios .sv-info::before { border-color: var(--sv-borde); }
 
 html[data-tema="claro"] #servicios { --sv-panel: #fbfaf7; --sv-borde: #e2ddd3; background: #f3f1ec; }
-html[data-tema="claro"] #servicios .hero-pill { background: var(--sv-panel); border-color: #e2ddd3; }
 html[data-tema="claro"] #servicios .sv-card { background: var(--sv-panel); border-color: #e2ddd3; box-shadow: 0 1px 2px rgba(60,50,30,.05); }
 html[data-tema="claro"] #servicios .sv-card:hover { border-color: #d3ccc0; box-shadow: 0 6px 16px rgba(60,50,30,.08); }
-
-/* Pastillas "Nuestros servicios" y "Servicios especializados": los mismos iconos hechos con objetos reales
-   (Pexels 914913 destornillador + 210881 llaves; 3785934 engranajes de bronce) sobre circulo azul de marca. Usa .it-pill-foto de inicio.css */
-#servicios .sv-pill { padding: 6px 28px 6px 6px; gap: 14px; }
-

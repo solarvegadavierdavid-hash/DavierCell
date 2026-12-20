@@ -427,25 +427,6 @@ html[data-ruta="privacidad"] #privacidad, html[data-ruta="app"] #app { display: 
   font-size: 0.88rem;
 }
 
-/* =============================================
-   BLOQUE CALIFICACIÓN (base = celular 320px)
-============================================= */
-
-.bloque-calificacion {
-  text-align: center;
-  background-color: #151f28;
-  padding: 22px 16px;
-  border-radius: 12px;
-  border: 1.5px solid #1a4d4b;
-  box-shadow: 0 2px 6px rgba(0,0,0,0.4);
-  margin: 28px auto;
-  max-width: 320px;
-  width: 100%;
-}
-
-.bloque-calificacion h3 { color: #8fd5c5; font-weight: 800; margin-bottom: 5px; font-size: 1.05rem; }
-.bloque-calificacion p { font-weight: 600; }
-
 .estrellas-calificacion {
   margin: 14px 0;
   display: flex;
@@ -512,6 +493,60 @@ html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -web
 /* La burbuja de WhatsApp sigue latiendo tambien en modo liviano: solo mueve transform y opacity (no cuesta).
    Con 'menos animaciones' queda quieta como un halo verde alrededor del boton. */
 @media (prefers-reduced-motion: reduce) { .boton-whatsapp-flotante::after { animation: none; opacity: .35; transform: scale(1.35); } }
+
+/* =============================================
+   BOTON DE CONTACTO UNICO (celular, hasta 767 px) - lo arma flotantes.js
+   WhatsApp y el asistente se juntan en un solo boton; al tocarlo salen las dos opciones.
+   Si flotantes.js no corre (o el asistente no cargo), no hay clase fl-activo y quedan los botones de siempre.
+============================================= */
+.fl-caja { display: none; }
+@media (max-width: 767px) {
+  html.fl-activo .boton-whatsapp-flotante, html.fl-activo .as-burbuja { display: none; }
+  .fl-caja { display: block; position: fixed; right: 16px; bottom: 20px; z-index: 999; }
+  html.fl-activo .cx-fab { bottom: 90px; }
+  html.as-abierto .fl-caja, html.ap-guia-visible .fl-caja { visibility: hidden; }
+}
+.fl-boton { position: relative; display: grid; place-items: center; width: 56px; height: 56px; padding: 0; border: 0; border-radius: 50%;
+  background: #25d366; color: #fff; font-size: 1.7rem; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 211, 102, .4);
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+/* el mismo pulso de WhatsApp (solo transform y opacity: barato tambien en gama baja) */
+.fl-boton::after { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: 50%; background: rgba(37, 211, 102, .6);
+  opacity: 0; pointer-events: none; animation: pulso-whatsapp 2s infinite; }
+.fl-abierto .fl-boton::after { animation: none; }
+.fl-boton > i { grid-area: 1 / 1; transition: transform .2s ease, opacity .2s ease; }
+.fl-ico-x { font-size: 1.45rem; opacity: 0; transform: rotate(-90deg); }
+.fl-abierto .fl-ico-wa { opacity: 0; transform: rotate(90deg) scale(.6); }
+.fl-abierto .fl-ico-x { opacity: 1; transform: none; }
+/* robotcito pequeno: avisa que aqui tambien esta el asistente */
+.fl-mini { position: absolute; left: -6px; bottom: -4px; width: 26px; height: 26px; border: 2px solid #fff; border-radius: 50%; background: #3a8077;
+  transition: opacity .2s ease; }
+.fl-mini:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: #0a3fb0; } /* tienda y vender: como la burbuja original */
+.fl-abierto .fl-mini { opacity: 0; }
+.fl-punto { position: absolute; top: -2px; right: -2px; width: 15px; height: 15px; border: 2px solid #14202b; border-radius: 50%; background: #ff5a5f; }
+.fl-menu { position: absolute; right: 0; bottom: calc(100% + 12px); display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+.fl-menu[hidden], .fl-punto[hidden], .fl-num[hidden] { display: none; }
+.fl-op { display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 18px 4px 4px; border: 1px solid rgba(255, 255, 255, .16); border-radius: 999px;
+  background: #121b23; color: #fff; font: inherit; font-size: .95rem; font-weight: 700; text-decoration: none; white-space: nowrap; cursor: pointer;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .35); touch-action: manipulation; animation: fl-entrar .18s ease both; }
+.fl-op + .fl-op { animation-delay: .04s; }
+.fl-op-ico { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; overflow: hidden; }
+.fl-op-wa .fl-op-ico { background: #25d366; font-size: 1.4rem; }
+.fl-op-as .fl-op-ico { background: #3a8077; }
+.fl-op-as .fl-op-ico:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: #0a3fb0; }
+.fl-op-ico img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.fl-num { min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: #ff5a5f; color: #fff; font-size: .75rem; line-height: 20px; text-align: center; }
+.fl-boton:focus-visible, .fl-op:focus-visible { outline: 3px solid #a3d8b8; outline-offset: 3px; }
+@keyframes fl-entrar { from { opacity: 0; transform: translateY(8px); } }
+/* Al final de la pagina los botones flotantes no deben tapar los enlaces del pie (ya no se puede bajar mas):
+   se deja un espacio abajo del mismo color del pie. Celular: boton unico (+ carrito); tablet y PC: la fila. */
+html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 768px) { html footer.foot2 { padding-bottom: 100px; } }
+@media (prefers-reduced-motion: reduce) {
+  .fl-op { animation: none; }
+  .fl-boton > i, .fl-mini { transition: none; }
+  .fl-boton::after { animation: none; opacity: .35; transform: scale(1.35); }
+  .fl-abierto .fl-boton::after { opacity: 0; }
+}
 
 /* =============================================
    TÉCNICO (base = celular)
@@ -731,7 +766,8 @@ html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -web
   section h2 { font-size: 1.6rem; margin-bottom: 26px; }
   .condiciones-menu { grid-template-columns: 1fr 1fr; padding: 24px; }
 
-  .boton-whatsapp-flotante { bottom: 110px; right: 22px; width: 55px; height: 55px; font-size: 1.8rem; }
+  /* tablet y PC: WhatsApp, asistente y carrito en fila abajo a la derecha (antes en columna tapaban "Buscar con foto") */
+  .boton-whatsapp-flotante { bottom: 24px; right: 98px; width: 55px; height: 55px; font-size: 1.8rem; }
 }
 
 /* =============================================================
@@ -747,7 +783,6 @@ html.dc-liviano .aceptacion-terminos-bloque.t-form { backdrop-filter: none; -web
   section h2 { font-size: 1.8rem; margin-bottom: 30px; }
 
   .condiciones-menu { grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 30px; }
-  .boton-whatsapp-flotante { bottom: 200px; }
 }
 
 /* =============================================================

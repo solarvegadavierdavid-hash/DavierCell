@@ -123,6 +123,24 @@
   function bajar() { requestAnimationFrame(function () { lista.scrollTop = lista.scrollHeight; }); }
   function waEnlace(texto) { return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto); }
 
+  // ---------- aprender: anota en silencio lo que no supo (SQL 24) ----------
+  // Solo el texto de la pregunta, sin nada del cliente; la base ademas tapa correos y numeros largos.
+  // Davier lo ve en /admin > Asistente > "Lo que no supo" y le ensena con un toque. Una vez por pregunta y visita.
+  const anotadas = {};
+  function anotarNoSupo(texto, tipo) {
+    if (PRUEBA) return;
+    let t = String(texto || '').replace(/\s+/g, ' ').trim();
+    t = t.replace(/[^\s@]+@[^\s@]+/g, '[correo]').replace(/\+?\d(?:[\s.-]?\d){6,}/g, '[numero]').slice(0, 200);
+    if (t.length < 3 || motor.intencion(t)) return;
+    const k = tipo + '|' + motor.norm(t);
+    if (anotadas[k]) return;
+    anotadas[k] = 1;
+    try {
+      fetch(API + 'rpc/asistente_no_supo_anotar', { method: 'POST', headers: CAB, body: JSON.stringify({ p_texto: t, p_tipo: tipo }), keepalive: true })
+        .catch(function () { /* sin SQL 24 o sin conexion: no pasa nada */ });
+    } catch (e) { /* idem */ }
+  }
+
   // ---------- construir la burbuja (al cargar) y el panel (al abrir) ----------
   function crearBurbuja() {
     burbuja = el('button', 'as-burbuja');
@@ -215,7 +233,7 @@
       preguntar(t);
     });
 
-    const pie = el('p', 'as-pie', 'Asistente automático. No escribas contraseñas ni datos bancarios.');
+    const pie = el('p', 'as-pie', 'Asistente automático. No escribas contraseñas ni datos bancarios. Lo que no sé responder se guarda, sin tus datos, para aprender.');
 
     panel.appendChild(cab);
     panel.appendChild(lista);
@@ -589,7 +607,9 @@
     await espera;
     escribiendo.remove();
     if (resp) resp();
-    else { ultimoOrigen = { tipo: 'nose' }; noSe(texto, tiendaVacia); }
+    else { ultimoOrigen = { tipo: 'nose' }; noSe(texto, tiendaVacia); anotarNoSupo(texto, tiendaVacia ? 'tienda' : 'no_supo'); }
+    // busco un producto que no esta publicado y el chat solo pudo ofrecer opciones: igual se anota la busqueda
+    if (resp && tiendaVacia && ultimoOrigen && ultimoOrigen.tipo === 'duda') anotarNoSupo(texto, 'tienda');
     if (PRUEBA) barraPrueba(texto, ultimoOrigen);
     if (abierto && !esCelular()) campo.focus({ preventScroll: true });
   }
@@ -600,6 +620,12 @@
   async function responder(texto) {
     const intento = motor.intencion(texto);
     if (intento) ultimoOrigen = { tipo: 'intencion', nombre: intento };
+    // Saludo, gracias o despedida: con la IA encendida contesta con charla natural (si falla, la frase fija)
+    if ((intento === 'saludo' || intento === 'gracias' || intento === 'adios') && iaModelo() !== null) {
+      const ia = await preguntarIA(texto, null, null, '', []);
+      if (ia && ia.accion === 'responder') return contestarIA(texto, ia, null);
+      ultimoOrigen = { tipo: 'intencion', nombre: intento };
+    }
     if (intento === 'saludo') return function () { mensaje('bot', '¡Hola! Bienvenido a DAVIERCELL. Cuéntame en qué te ayudo: reparaciones, precios, garantía, la tienda, envíos, citas...'); };
     if (intento === 'gracias') return function () { mensaje('bot', '¡Con gusto! Si necesitas algo más, aquí estoy.'); };
     if (intento === 'adios') return function () { mensaje('bot', '¡Que te vaya muy bien! Aquí estaré si necesitas algo.'); };
@@ -621,11 +647,13 @@
 
     // ¿Busca un producto? Primero la tienda (mismo buscador de /tienda)
     const quiereProducto = motor.buscarEnTienda(texto, r);
+    let enTienda = null;   // lo que encontro la tienda (se le pasa a la IA)
     if (quiereProducto || r.nivel === 'ninguno') {
       const q = motor.textoProducto(texto);
       let p = null;
       if (q && !PRUEBA && window.DC_TIENDA) {
         try { p = await window.DC_TIENDA.buscar(q, 4); } catch (e) { p = null; }
+        enTienda = p;
         if (p && p.tipo === 'completo' && p.lista.length) {
           ultimoOrigen = { tipo: 'tienda', q: q, n: p.lista.length };
           return function () {
@@ -640,7 +668,7 @@
         // pide un equipo por marca o modelo ("tienen iphone 13"): no se le contesta "reparamos iPhone", se le dice claro
         if (r.nivel === 'seguro' && kb.k.clave === 'equipos') {
           ultimoOrigen = { tipo: 'tienda', q: q, n: 0 };
-          return function () { noEnTienda(q); };
+          return function () { noEnTienda(q); anotarNoSupo(texto, 'tienda'); };
         }
       }
     }
@@ -659,6 +687,13 @@
       ultimoOrigen = { tipo: 'pagina', k: pag.k };
       return function () { contestarPagina(pag.k, texto); };
     }
+    // Lo que el motor no sabe o le da duda: la IA, si esta encendida (si falla, sigue igual que siempre)
+    if (iaModelo() !== null) {
+      if (!rp) { try { rp = paginaLista().buscar(texto); } catch (e) { rp = null; } }
+      const cods = enTienda && enTienda.lista ? enTienda.lista.map(function (x) { return x.codigo; }) : [];
+      const ia = await preguntarIA(texto, r, rp, quiereProducto || r.nivel === 'ninguno' ? motor.textoProducto(texto) : '', cods);
+      if (ia) return contestarIA(texto, ia, enTienda && enTienda.lista);
+    }
     if (r.nivel === 'duda') {
       ultimoOrigen = { tipo: 'duda' };
       return function () {
@@ -666,7 +701,7 @@
         const bs = r.lista.filter(function (x) { return x.puntaje >= 0.2; }).slice(0, 3).map(function (x) {
           return boton(x.k.pregunta, 'as-opcion', function () { quitarTemporales(); mensaje('yo', x.k.pregunta); contestar(x.k); });
         });
-        bs.push(boton('Ninguna: preguntarle a un asesor', 'as-opcion as-sec', function () { quitarTemporales(); formulario(texto); }));
+        bs.push(boton('Ninguna: preguntarle a un asesor', 'as-opcion as-sec', function () { quitarTemporales(); anotarNoSupo(texto, 'duda'); formulario(texto); }));
         opciones(fila, bs);
       };
     }
@@ -696,6 +731,7 @@
     caja.appendChild(boton('No', 'as-mini', function () {
       caja.remove();
       evento('no');
+      anotarNoSupo(pregunta(), 'no_sirvio');
       pasarAAsesor(pregunta(), 'Lamento no haberte ayudado. Un asesor de DAVIERCELL puede darte la respuesta exacta: escríbele por WhatsApp o déjale tu pregunta aquí y te responde en este chat.');
     }));
   }
@@ -751,9 +787,101 @@
     return a;
   }
 
+  // ---------- IA (Cloudflare Workers AI, por la funcion "asistente-ia" de Supabase) ----------
+  // Solo entra cuando el motor no supo o dudo, y para la charla (hola, gracias, chao).
+  // Se le manda solo texto PUBLICO: lo que sabe y la pagina. Los productos y sus precios los busca la funcion
+  // en la base, y la funcion bloquea toda cifra que no venga de ahi. Si no esta segura, pasa a WhatsApp.
+  // Si falla, se acaba el cupo o demora, devuelve null y el chat sigue con el motor de siempre (el cliente no nota nada).
+  const IA_URL = SUPABASE_URL + '/functions/v1/asistente-ia';
+  const IA_EN_PAGINA = false;   // FASE 3: se enciende cuando Davier lo apruebe (necesita el SQL 27: topes por dia y por cliente)
+  const IA_ESPERA = 15000;
+  let iaFallo = null;           // por que no contesto la IA (para la barra del modo prueba)
+  function iaModelo() {
+    if (PRUEBA) { try { return prueba && prueba.ia ? prueba.ia() : null; } catch (e) { return null; } }
+    return IA_EN_PAGINA ? '' : null;
+  }
+  async function preguntarIA(texto, r, rp, q, codigos) {
+    iaFallo = null;
+    const modelo = iaModelo();
+    if (modelo === null) return null;
+    const frags = [];
+    ((r && r.lista) || []).filter(function (x) { return x.puntaje >= 0.15; }).slice(0, 3).forEach(function (x) {
+      frags.push({ fuente: 'Lo que sabe: ' + x.k.pregunta, texto: x.k.respuesta });
+    });
+    ((rp && rp.lista) || []).filter(function (x) { return x.puntaje >= 0.15; }).slice(0, 4).forEach(function (x) {
+      frags.push({ fuente: lugarPagina(x.k), texto: extracto(x.k.respuesta, texto, 600) });
+    });
+    // las ultimas frases de la conversacion (sin la pregunta de ahora), para que entienda "y ese cuanto dura?"
+    const hist = historial.slice(0, -1).filter(function (m) { return m.de === 'yo' || m.de === 'bot'; }).slice(-4)
+      .map(function (m) { return { de: m.de, t: String(m.t || '').slice(0, 300) }; });
+    const cuerpo = { pregunta: texto, fragmentos: frags, historial: hist, q: q || '', codigos: codigos || [] };
+    const cab = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
+    if (PRUEBA) {
+      cuerpo.prueba = true;
+      cuerpo.modelo = modelo;
+      let tk = null;
+      try { tk = prueba.token ? await prueba.token() : null; } catch (e) { tk = null; }
+      if (!tk) { iaFallo = 'no_admin'; return null; }
+      cab.Authorization = 'Bearer ' + tk;
+    }
+    const ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    const reloj = ctl ? setTimeout(function () { ctl.abort(); }, IA_ESPERA) : null;
+    try {
+      const res = await fetch(IA_URL, { method: 'POST', headers: cab, body: JSON.stringify(cuerpo), signal: ctl ? ctl.signal : undefined });
+      const j = await res.json().catch(function () { return null; });
+      if (j && (j.accion === 'responder' || j.accion === 'whatsapp')) return j;
+      iaFallo = (j && j.motivo) || 'http_' + res.status;
+    } catch (e) { iaFallo = 'red'; }
+    finally { if (reloj) clearTimeout(reloj); }
+    return null;
+  }
+  function contestarIA(texto, ia, prods) {
+    ultimoOrigen = { tipo: 'ia', ia: ia };
+    if (ia.accion === 'whatsapp') return function () { pasarWhatsappIA(texto); };
+    return function () {
+      const cods = (ia.fuentes || []).map(function (f) { return f.codigo; }).filter(Boolean);
+      const tarj = (prods || []).filter(function (p) { return cods.indexOf(p.codigo) >= 0; });
+      const fila = mensaje('bot', ia.texto, tarj.length ? { productos: tarj } : null);
+      if (ia.tipo === 'respuesta') sirvio(fila, function () { return texto; });
+    };
+  }
+  // Cuando la IA no esta segura: se pasa a WhatsApp con un mensaje humano, con la pregunta ya escrita
+  const FRASES_WA = [
+    'Esa prefiero confirmártela con el equipo para darte el dato exacto 👌 Toca el botón y te dejo la pregunta lista en WhatsApp.',
+    'Buena pregunta. Para no darte un dato a medias, la confirmo con un asesor: toca aquí y te dejo el mensaje listo en WhatsApp.',
+    'Déjame confirmarlo con el equipo para responderte con precisión. Te dejo la pregunta lista en WhatsApp, solo dale enviar.'
+  ];
+  let fraseWa = Math.floor(Math.random() * FRASES_WA.length);
+  function pasarWhatsappIA(texto) {
+    fraseWa = (fraseWa + 1) % FRASES_WA.length;
+    const fila = mensaje('bot', FRASES_WA[fraseWa]);
+    opciones(fila, [
+      waBoton(texto, 'Continuar por WhatsApp'),
+      boton('Prefiero dejarla aquí', 'as-opcion as-sec', function () { quitarTemporales(); formulario(texto); })
+    ]);
+    anotarNoSupo(texto, 'no_supo');
+  }
+  const IA_MOTIVOS = {
+    sin_json: 'contestó en un formato raro', json_roto: 'contestó en un formato raro', vacia: 'no dijo nada',
+    no_segura: 'dijo que no tiene esa información', sin_fuente: 'no dijo de qué parte de la página lo sacó',
+    enlace: 'quiso poner un enlace', cifra_inventada: 'puso una cifra que no está en la página, y se bloqueó',
+    precio_sin_producto: 'habló de precios sin un producto de la tienda, y se bloqueó'
+  };
+  const IA_FALLOS = {
+    faltan_llaves: 'La IA todavía no está conectada: faltan las llaves de Cloudflare en Supabase.',
+    no_admin: 'La IA de prueba solo funciona con tu sesión de administrador (vuelve a entrar al panel).',
+    ia_no_contesto: 'Cloudflare no contestó (cupo del día agotado o demora): siguió el motor de siempre.',
+    red: 'No se pudo hablar con la función de la IA (¿ya está desplegada en Supabase?): siguió el motor de siempre.'
+  };
+
   // ---------- modo prueba (panel): de donde salio la respuesta y botones para corregirla ----------
+  function nombreModelo(m) {
+    const n = String(m || '').split('/').pop();
+    return n.indexOf('gemma') === 0 ? 'Gemma 4' : n.indexOf('mistral') === 0 ? 'Mistral Small' : n.indexOf('llama-3.3') === 0 ? 'Llama 70B' : n.indexOf('llama') === 0 ? 'Llama 8B' : n || 'IA';
+  }
   function barraPrueba(texto, o) {
-    if (!o || (o.tipo === 'intencion' && o.nombre !== 'humano' && o.nombre !== 'ayuda' && o.nombre !== 'falla')) return;
+    if (iaFallo && o && o.tipo === 'intencion' && o.nombre !== 'humano') o = { tipo: 'intencion', nombre: 'charla' };
+    if (!o || (o.tipo === 'intencion' && o.nombre !== 'humano' && o.nombre !== 'ayuda' && o.nombre !== 'falla' && o.nombre !== 'charla')) return;
     const caja = el('div', 'as-prueba-barra');
     let dice = '';
     let corregir = null;
@@ -761,11 +889,23 @@
     else if (o.tipo === 'pagina') dice = 'Respondió con el texto de la página: ' + lugarPagina(o.k) + '. Si quieres una respuesta más clara, enséñasela.';
     else if (o.tipo === 'duda') dice = 'No estuvo seguro y le ofreció opciones al cliente.';
     else if (o.tipo === 'tienda') dice = o.n ? 'Encontró ' + o.n + ' producto(s) en la tienda.' : 'Responde lo que ves arriba.';
-    else if (o.tipo === 'intencion') dice = 'Respuesta fija (' + (o.nombre === 'humano' ? 'pide un asesor' : o.nombre === 'falla' ? 'cuenta una falla sin decir cuál' : 'pide ayuda sin decir el tema') + ').';
+    else if (o.tipo === 'ia' && o.ia.accion === 'responder') {
+      const usadas = (o.ia.fuentes || []).map(function (f) { return f.fuente; });
+      dice = 'Respondió la IA (' + nombreModelo(o.ia.modelo) + ')' + (usadas.length ? ' con: ' + usadas.join(' · ') + '.' : ', como charla.') + ' Si quieres que lo diga siempre así, enséñaselo.';
+    }
+    else if (o.tipo === 'ia') dice = 'La IA (' + nombreModelo(o.ia.modelo) + ') no estuvo segura (' + (IA_MOTIVOS[o.ia.motivo] || o.ia.motivo || '') + ') y pasó al cliente a WhatsApp con un mensaje amable.';
+    else if (o.tipo === 'intencion') dice = 'Respuesta fija (' + (o.nombre === 'humano' ? 'pide un asesor' : o.nombre === 'falla' ? 'cuenta una falla sin decir cuál' : o.nombre === 'charla' ? 'saludo, gracias o despedida' : 'pide ayuda sin decir el tema') + ').';
     else dice = 'No lo sabe: el cliente vería este mensaje y podría escribirte o dejarte la pregunta.';
     // en el panel no esta la tienda: se explica que en la pagina primero la revisa
     if (tiendaVacia) dice = 'En la página primero busca «' + tiendaVacia + '» en la tienda y, si lo encuentra, muestra los productos. Si no lo encuentra: ' + dice.charAt(0).toLowerCase() + dice.slice(1);
     caja.appendChild(el('p', '', dice));
+    if (iaFallo && o.tipo !== 'ia') caja.appendChild(el('p', '', IA_FALLOS[iaFallo] || ('La IA no contestó (' + iaFallo + '): siguió el motor de siempre.')));
+    if (o.tipo === 'ia' && o.ia.crudo) {
+      const d = el('details', 'as-prueba-crudo');
+      d.appendChild(el('summary', '', 'Ver lo que contestó la IA, tal cual'));
+      d.appendChild(el('pre', '', o.ia.crudo));
+      caja.appendChild(d);
+    }
     const acc = el('div', 'as-prueba-acc');
     if (corregir && prueba.editar) acc.appendChild(boton('Corregir esta respuesta', 'as-opcion', function () { prueba.editar(corregir, texto); }));
     if (prueba.ensenar) acc.appendChild(boton(corregir ? 'Enseñarle otra respuesta' : 'Enseñarle la respuesta', 'as-opcion', function () { prueba.ensenar(texto); }));

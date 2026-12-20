@@ -25,8 +25,6 @@ html[data-tema="claro"] section#privacidad {
 #privacidad .pv-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
 @media (min-width: 1000px) { #privacidad .pv-cabecera { grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(32px, 3.6vw, 56px); } }
 
-#privacidad .pv-pill { padding: 6px 26px 6px 6px; background: var(--p-panel); border-color: var(--p-borde-2); box-shadow: none; color: var(--p-titulo); }
-
 #privacidad .pv-intro h2 { margin: 20px 0 14px; padding: 0; border: 0; color: var(--p-titulo); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.12; text-align: left; }
 #privacidad .pv-intro h2 span { color: var(--p-acento); }
 #privacidad .pv-intro > p:not([class]) { max-width: 760px; margin: 0; color: var(--p-texto); font-size: clamp(1rem, 1.15vw, 1.12rem); font-weight: 400; line-height: 1.7; }

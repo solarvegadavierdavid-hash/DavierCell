@@ -504,6 +504,8 @@ html[data-tema] body #condiciones.pm-pag .cd-bloque:has(.aceptacion-terminos-blo
 html[data-tema] body #condiciones.pm-pag .cond-item { border-radius: 12px; }
 html[data-tema] body #condiciones.pm-pag .cond-item[aria-pressed="true"] { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff; }
 html[data-tema] body #condiciones.pm-pag .cond-item[aria-pressed="true"] * { color: #fff; }
+/* tema nuevo creado en el panel (sin foto): icono blanco sobre un recuadro translucido, no blanco sobre claro */
+html[data-tema] body #condiciones.pm-pag .cond-item[aria-pressed="true"] .cond-icono:not(.cond-foto) { background: rgba(255,255,255,.14); }
 html[data-tema] body #condiciones.pm-pag .cd-detalle { border-radius: 22px; }
 /* Tarjeta de dudas (pedido de Davier, 2026-12-14): llena el hueco que quedaba a la derecha, porque la lista de 7 temas
    es mas alta que el detalle. En computador va al pie de la columna derecha, alineada con el final de la lista. */
@@ -611,8 +613,23 @@ html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-urgente + .pq-caja, html[data-t
 #pqrs .pq-foto { display: none; }
 @media (min-width: 1000px) {
   html[data-tema] body #pqrs.pm-pag .pq-foto { display: block; margin: 26px 0 0; padding-top: 26px; border-top: 1px solid var(--pm-linea); }
-  html[data-tema] body #pqrs.pm-pag .pq-foto img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; }
-  html[data-tema] body #pqrs.pm-pag .pq-foto figcaption { margin-top: 12px; font-size: 14px; color: var(--pm-tx2); }
+  html[data-tema] body #pqrs.pm-pag .pq-foto-marco { position: relative; border-radius: 18px; overflow: hidden; background: var(--pm-niebla); }
+  html[data-tema] body #pqrs.pm-pag .pq-foto-marco img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; filter: saturate(.82) contrast(1.04) brightness(1.02); }
+  /* velo calido abajo: la foto pierde el azul frio y se funde con la firma */
+  html[data-tema] body #pqrs.pm-pag .pq-foto-marco::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+    background: linear-gradient(180deg, rgba(255,186,120,.06) 0%, rgba(0,0,0,0) 45%, rgba(10,14,18,.5) 100%); }
+  html[data-tema] body #pqrs.pm-pag .pq-foto-lugar { position: absolute; top: 14px; left: 14px; z-index: 1; display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px;
+    border-radius: 999px; background: rgba(10,14,18,.62); border: 1px solid rgba(255,255,255,.18); color: #fff; font-size: 12.5px; font-weight: 600;
+    -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  html[data-tema] body #pqrs.pm-pag .pq-foto-lugar i { color: #8fd5c5; }
+  /* firma de Davier: tarjeta que se monta sobre el borde de la foto */
+  html[data-tema] body #pqrs.pm-pag .pq-firma { position: relative; z-index: 1; display: flex; align-items: center; gap: 14px; margin: -34px 14px 0; padding: 14px 16px;
+    background: var(--pm-sup); border: 1px solid var(--pm-linea); border-radius: 16px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+  html[data-tema] body #pqrs.pm-pag .pq-firma-foto { flex: none; width: 54px; height: 54px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2px var(--pm-sup), 0 0 0 4px var(--pm-acc); }
+  html[data-tema] body #pqrs.pm-pag .pq-firma-txt { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+  html[data-tema] body #pqrs.pm-pag .pq-firma-cita { color: var(--pm-tx); font-size: 14.5px; line-height: 1.45; }
+  html[data-tema] body #pqrs.pm-pag .pq-firma-nombre { color: var(--pm-tx2); font-size: 12.5px; }
+  html[data-tema] body #pqrs.pm-pag .pq-firma-nombre strong { display: block; color: var(--pm-tx); font-weight: 600; font-size: 13.5px; }
 }
 /* FAQ dentro del cuerpo: espacio arriba y abajo propio */
 html[data-tema] body #pqrs.pm-pag .pq-cuerpo > .pq-faq { padding-top: clamp(24px, 3vw, 40px); padding-bottom: clamp(32px, 4vw, 56px); }

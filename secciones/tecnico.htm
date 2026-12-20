@@ -73,7 +73,7 @@
 <div class="barra-estado" id="barra-estado">
   <div class="barra-estado-fila">
     <p><span class="be-punto" aria-hidden="true"></span><span id="be-estado">Taller</span> &middot; L&ndash;V y dom 9:00&ndash;19:00</p>
-    <p class="be-dir">Tienda en l&iacute;nea 24/7 &middot; <span translate="no">Cra. 60 #3-18 &middot; 20 de Julio &middot; Cartagena</span></p>
+    <p class="be-dir"><span class="be-vivo"><span class="be-latido" aria-hidden="true"></span><span>Tienda<span class="be-largo"> en l&iacute;nea</span> 24/7</span></span><span class="be-sitio"> &middot; <span translate="no">Cra. 60 #3-18 &middot; 20 de Julio &middot; Cartagena</span></span></p>
   </div>
 </div>
 <header>
@@ -119,7 +119,7 @@
     </div>
     <div class="pm-portada-foto">
       <!-- Foto: Pexels 6755056 (licencia libre) -->
-      <img src="/img/hero-tecnico.webp" width="1200" height="800" alt="Técnico reparando un celular en su mesa de trabajo" fetchpriority="high">
+      <img data-foto="inicio-portada" src="/img/hero-tecnico.webp" width="1200" height="800" alt="Técnico reparando un celular en su mesa de trabajo" fetchpriority="high">
       <div class="pm-vidrio">
         <div><p>Estado</p><p class="pm-acc" data-estado-taller data-si="Abierto ahora" data-no="Cerrado ahora">Taller</p></div>
         <div><p>Equipos</p><p>Android · iPhone</p></div>
@@ -176,9 +176,9 @@
       <a class="pm-enlace" href="/servicios" data-seccion="servicios">Ver todos los servicios &rarr;</a>
     </div>
     <div class="pm-tarjetas">
-      <a class="pm-tarjeta pm-durazno" href="/servicios" data-seccion="servicios"><img src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-01</p><h3>Cambio de pantallas</h3><p>Pantallas originales y compatibilidad garantizada.</p></a>
-      <a class="pm-tarjeta pm-salvia" href="/servicios" data-seccion="servicios"><img src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-02</p><h3>Cambio de baterías</h3><p>Baterías de alto rendimiento y mayor duración.</p></a>
-      <a class="pm-tarjeta pm-lavanda" href="/servicios" data-seccion="servicios"><img src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-03</p><h3>Reparación de puertos</h3><p>Soluciones precisas para carga y conexión.</p></a>
+      <a class="pm-tarjeta pm-durazno" href="/servicios" data-seccion="servicios"><img data-foto="servicio-pantallas" src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-01</p><h3>Cambio de pantallas</h3><p>Pantallas originales y compatibilidad garantizada.</p></a>
+      <a class="pm-tarjeta pm-salvia" href="/servicios" data-seccion="servicios"><img data-foto="servicio-baterias" src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-02</p><h3>Cambio de baterías</h3><p>Baterías de alto rendimiento y mayor duración.</p></a>
+      <a class="pm-tarjeta pm-lavanda" href="/servicios" data-seccion="servicios"><img data-foto="servicio-puertos" src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><p class="pm-mono">S-03</p><h3>Reparación de puertos</h3><p>Soluciones precisas para carga y conexión.</p></a>
     </div>
   </div>
 
@@ -207,7 +207,7 @@
         <p class="pm-mono pm-ir">Visitar tienda &rarr;</p>
       </div>
       <!-- Foto: Pexels 7190924 (licencia libre) -->
-      <img src="/img/tienda-manos.webp" width="960" height="720" alt="Manos sacando un celular nuevo de su caja" loading="lazy" decoding="async">
+      <img data-foto="inicio-tienda" src="/img/tienda-manos.webp" width="960" height="720" alt="Manos sacando un celular nuevo de su caja" loading="lazy" decoding="async">
     </a>
     <a class="pm-mini-card pm-durazno" href="/vender" data-seccion="vender">
       <p class="pm-eti">[ 06 ] Vender</p>
@@ -288,12 +288,12 @@
   <!-- 6 servicios -->
   <div class="pm-ancho">
     <div class="pm-rejilla">
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20pantalla" target="_blank" rel="noopener noreferrer"><img src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-durazno">S-01</p><h3>Cambio de pantallas</h3><p>Pantallas originales y de alta calidad.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20bater%C3%ADa" target="_blank" rel="noopener noreferrer"><img src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-salvia">S-02</p><h3>Cambio de baterías</h3><p>Mayor duración y rendimiento de tu equipo.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20fallas%20de%20carga" target="_blank" rel="noopener noreferrer"><img src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-lavanda">S-03</p><h3>Reparación de puertos</h3><p>Solucionamos fallas de carga y conexión.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20un%20problema%20de%20software" target="_blank" rel="noopener noreferrer"><img src="/img/serv-software.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-04</p><h3>Problemas de software</h3><p>Actualización, restauración y más.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20se%20moj%C3%B3" target="_blank" rel="noopener noreferrer"><img src="/img/serv-humedad.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-05</p><h3>Daños por humedad</h3><p>Recuperamos tu equipo después de un accidente.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
-      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n%20de%20otro%20servicio" target="_blank" rel="noopener noreferrer"><img src="/img/serv-otros.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-06</p><h3>Otros servicios</h3><p>Cámaras, altavoces, botones y más.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20pantalla" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-pantallas" src="/img/serv-pantallas.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-durazno">S-01</p><h3>Cambio de pantallas</h3><p>Pantallas originales y de alta calidad.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20un%20cambio%20de%20bater%C3%ADa" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-baterias" src="/img/serv-baterias.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-salvia">S-02</p><h3>Cambio de baterías</h3><p>Mayor duración y rendimiento de tu equipo.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20fallas%20de%20carga" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-puertos" src="/img/serv-puertos.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-lavanda">S-03</p><h3>Reparación de puertos</h3><p>Solucionamos fallas de carga y conexión.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20tiene%20un%20problema%20de%20software" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-software" src="/img/serv-software.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-04</p><h3>Problemas de software</h3><p>Actualización, restauración y más.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20mi%20celular%20se%20moj%C3%B3" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-humedad" src="/img/serv-humedad.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-05</p><h3>Daños por humedad</h3><p>Recuperamos tu equipo después de un accidente.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
+      <a class="pm-celda" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20informaci%C3%B3n%20de%20otro%20servicio" target="_blank" rel="noopener noreferrer"><img data-foto="servicio-otros" src="/img/serv-otros.webp" width="400" height="330" alt="" loading="lazy" decoding="async"><div><p class="pm-mono pm-t-niebla">S-06</p><h3>Otros servicios</h3><p>Cámaras, altavoces, botones y más.</p><span class="pm-mas">Cotizar &rarr;</span></div></a>
     </div>
   </div>
 
@@ -840,7 +840,7 @@
 <section id="tecnico" class="oculto pm-pag">
   <div class="pm-ancho pm-perfil">
     <div class="pm-perfil-foto">
-      <img src="/img/davier-tecnico.jpeg" width="419" height="400" alt="Davier David Solar Vega, técnico especializado en dispositivos móviles" loading="lazy" decoding="async">
+      <img data-foto="tecnico-perfil" src="/img/davier-tecnico.jpeg" width="419" height="400" alt="Davier David Solar Vega, técnico especializado en dispositivos móviles" loading="lazy" decoding="async">
       <p class="pm-sello">Técnico responsable</p>
     </div>
     <div class="pm-perfil-txt">
@@ -929,7 +929,7 @@
       <div class="terminos-generales-bloque">
       <div class="cond-banner">
         <!-- Foto: Pexels 261621 (licencia libre) -->
-        <div class="cond-banner-icono"><img src="/img/cond-firma.webp" alt="Mano firmando un contrato" width="600" height="400" loading="lazy"></div>
+        <div class="cond-banner-icono"><img data-foto="condiciones-terminos" src="/img/cond-firma.webp" alt="Mano firmando un contrato" width="600" height="400" loading="lazy"></div>
         <div class="cond-banner-texto">
           <h3><span class="cond-marca">Daviercell</span> Términos y Condiciones</h3>
           <p>Al ingresar y autorizar la revisión o reparación de su dispositivo en nuestro centro de servicios en Cartagena, el cliente acepta de manera expresa las siguientes políticas comerciales, operativas y de respaldo, en cumplimiento del Estatuto del Consumidor (Ley 1480 de 2011) y la legislación comercial de Colombia.</p>
@@ -1136,10 +1136,20 @@
         <p>Escoge el día y la franja que te sirven y te atendemos sin esperas. Te confirmamos por WhatsApp.</p>
         <button type="button" class="tc-boton pq-boton ct-abrir" data-accion="agendar-cita"><span>Agendar cita</span></button>
       </div>
-      <!-- Foto del taller: llena el espacio junto a las preguntas frecuentes (solo computador) -->
-      <figure class="pq-foto" aria-hidden="true">
-        <img src="/img/microscopio.webp" width="672" height="456" alt="" loading="lazy" decoding="async">
-        <figcaption>Revisamos tu caso con el mismo cuidado con el que reparamos tu equipo.</figcaption>
+      <!-- Foto del taller + firma de Davier: llena el espacio junto a las preguntas frecuentes (solo computador).
+           Cuando haya fotos propias del taller, basta con cambiar /img/microscopio.webp -->
+      <figure class="pq-foto">
+        <div class="pq-foto-marco">
+          <img data-foto="pqrs-taller" src="/img/microscopio.webp" width="672" height="456" alt="" loading="lazy" decoding="async">
+          <span class="pq-foto-lugar" translate="no"><i class="fas fa-location-dot" aria-hidden="true"></i> Taller DAVIERCELL · Cartagena</span>
+        </div>
+        <figcaption class="pq-firma">
+          <img class="pq-firma-foto" data-foto="pqrs-firma" src="/img/tc-pill-davier.webp" width="160" height="160" alt="" loading="lazy" decoding="async">
+          <span class="pq-firma-txt">
+            <span class="pq-firma-cita">«Cada caso lo reviso yo mismo, con el mismo cuidado con el que reparo tu equipo.»</span>
+            <span class="pq-firma-nombre"><strong translate="no">Davier Solar Vega</strong> <span>Técnico de <span translate="no">DAVIERCELL</span></span></span>
+          </span>
+        </figcaption>
       </figure>
     </aside>
 
@@ -1452,9 +1462,9 @@
       <p class="fp-nota">Coordinamos el pago contigo por WhatsApp.</p>
     </div>
     <ul aria-label="Medios de pago">
-      <li><span class="fp-nequi" aria-hidden="true"></span><span>Nequi</span></li>
-      <li><span class="fp-bcol" aria-hidden="true"></span><span>Bancolombia</span></li>
-      <li><svg class="fp-efectivo" viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg><span>Efectivo</span></li>
+      <li><span class="fp-ico fp-ico-nequi" aria-hidden="true" translate="no">N</span><span translate="no">Nequi</span></li>
+      <li><span class="fp-ico fp-ico-bcol" aria-hidden="true" translate="no">B</span><span translate="no">Bancolombia</span></li>
+      <li><span class="fp-ico fp-ico-efe" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg></span><span>Efectivo</span></li>
     </ul>
   </div>
   <div class="footer-bottom">
@@ -1467,8 +1477,8 @@
 
 <a href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20necesito%20información" 
    target="_blank" rel="noopener noreferrer" 
-   class="boton-whatsapp-flotante">
-  <i class="fab fa-whatsapp"></i>
+   class="boton-whatsapp-flotante" aria-label="Escríbenos por WhatsApp">
+  <i class="fab fa-whatsapp" aria-hidden="true"></i>
 </a>
 
 <script src="/supabase-config.js"></script>
@@ -1488,6 +1498,7 @@
 <script src="/premium.js"></script>
 <script src="/asistente-motor.js"></script>
 <script src="/asistente.js"></script>
+<script src="/flotantes.js"></script>
 <script src="/pwa.js"></script>
 <script src="/app-movil.js"></script>
 <script src="/analitica.js"></script>

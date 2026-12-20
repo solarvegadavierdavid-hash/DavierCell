@@ -225,7 +225,7 @@
   let icono = null, iconoTimer = null, iconoIntentos = 0;
   function otroAviso() {
     const vis = function (sel) { const n = document.querySelector(sel); return !!n && !n.hidden && getComputedStyle(n).display !== 'none'; };
-    return vis('.dc-consent') || vis('.dc-compra') || vis('.cp-bienv') || vis('.cp-modal') || vis('.ct-modal') || vis('.t-modal') || vis('.cx-drawer');
+    return vis('.dc-consent') || vis('.dc-compra') || vis('.t-of-aviso') || vis('.cp-bienv') || vis('.cp-modal') || vis('.ct-modal') || vis('.t-modal') || vis('.cx-drawer');
   }
   function cerrarIcono(como) {
     clearTimeout(iconoTimer);

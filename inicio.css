@@ -63,16 +63,10 @@ nav#nav-menu a.btn-contactar:where([data-ruta=tienda], [data-ruta=vender], [data
 
 /* ---------- Hero ---------- */
 
-.hero-pill { display: inline-flex; align-items: center; gap: 10px; padding: 9px 22px; border-radius: 999px;
-  border: 1.5px solid rgba(143,213,197,.55); background: rgba(143,213,197,.06); color: #8fd5c5;
-  font-size: clamp(.74rem, .95vw, .95rem); font-weight: 600; letter-spacing: .6px; text-transform: uppercase; }
-
 .ico { width: 44px; height: 44px; flex: 0 0 auto; fill: none; stroke: #8fd5c5; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 .ico .relleno { fill: #8fd5c5; stroke: none; }
 
 /* ---------- Modo claro ---------- */
-
-html[data-tema="claro"] .hero-pill { color: #1a4d4b; border-color: rgba(26,77,75,.45); background: rgba(26,77,75,.06); }
 
 html[data-tema="claro"] .ico { stroke: #1a4d4b; }
 html[data-tema="claro"] .ico .relleno { fill: #1a4d4b; }
@@ -86,7 +80,6 @@ html[data-tema="claro"] .ico .relleno { fill: #1a4d4b; }
    ===================================================================== */
 #inicio { --ini-panel: #191e25; --ini-borde: rgba(255,255,255,.08);
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255,255,255,.025), transparent 70%), #12161c; }
-#inicio .hero-pill { background: var(--ini-panel); border-color: rgba(255,255,255,.14); }
 
 /* Tema claro: blanco hueso (el panel de la tienda tambien: ver el final del archivo) */
 html[data-tema="claro"] #inicio { --ini-panel: #fbfaf7; --ini-borde: #e2ddd3; background: #f3f1ec; }

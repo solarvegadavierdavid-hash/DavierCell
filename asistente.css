@@ -1,6 +1,7 @@
 /* =============================================
    DAVIERCELL - Asistente (chat de ayuda). Lo arma asistente.js.
-   Burbuja abajo a la derecha, debajo de WhatsApp (que esta en 90 / 110 / 200 px) y del carrito.
+   Celular: la burbuja se junta con WhatsApp en un solo boton (flotantes.js). Tablet y PC: abajo a la
+   derecha, en fila con WhatsApp y el carrito.
    En celular el chat ocupa toda la pantalla; en PC es una ventana de 390 x 600.
 ============================================= */
 .as-burbuja { position: fixed; right: 16px; bottom: 24px; z-index: 999; width: 58px; height: 58px; padding: 0; border: 2px solid #bbd3c7; border-radius: 50%;
@@ -129,12 +130,8 @@ html.as-abierto .as-burbuja { transform: scale(.92); }
 .as-form > .as-wa { align-self: flex-start; }
 
 @media (min-width: 768px) {
-  .as-burbuja { right: 22px; bottom: 40px; width: 62px; height: 62px; }
-  .as-panel { right: 22px; bottom: 112px; height: min(600px, calc(100vh - 140px)); height: min(600px, calc(100dvh - 140px)); }
-}
-@media (min-width: 1024px) {
-  .as-burbuja { bottom: 124px; }
-  .as-panel { bottom: 196px; height: min(600px, calc(100vh - 216px)); height: min(600px, calc(100dvh - 216px)); }
+  .as-burbuja { right: 22px; bottom: 20px; width: 62px; height: 62px; }
+  .as-panel { right: 22px; bottom: 96px; height: min(600px, calc(100vh - 124px)); height: min(600px, calc(100dvh - 124px)); }
 }
 /* Celular: pantalla completa (el teclado no tapa lo que se escribe) */
 @media (max-width: 640px) {
@@ -196,5 +193,8 @@ html[data-tema="claro"] .as-fuente { color: #5b6b85; }
   min-height: 460px; opacity: 1; transform: none; transition: none; border-radius: 18px; border: 1px solid rgba(134,201,192,.38); padding: 0; }
 .as-prueba-barra { align-self: stretch; margin: -4px 0 4px; padding: 8px 10px; border: 1px dashed #f5c451; border-radius: 10px; background: rgba(245,196,81,.08); font-size: .78rem; color: #f8e3a8; }
 .as-prueba-barra p { margin: 0 0 6px; }
+.as-prueba-crudo { margin: 0 0 6px; }
+.as-prueba-crudo summary { cursor: pointer; }
+.as-prueba-crudo pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font-size: .74rem; max-height: 180px; overflow: auto; }
 .as-prueba-acc { display: flex; flex-wrap: wrap; gap: 6px; }
 .as-prueba-acc .as-opcion { font-size: .78rem; min-height: 32px; padding: 5px 10px; }

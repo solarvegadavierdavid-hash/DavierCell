@@ -144,6 +144,53 @@ section#tienda { max-width: none !important; width: 100% !important; margin: 0 !
 .t-foto.zoom img { transition: transform .15s ease-out, transform-origin .08s linear; }
 @media (prefers-reduced-motion: reduce) { .tm-zoom .tm-principal, .t-foto.zoom img { transition: none; } }
 
+/* OFERTAS en la barra lateral: el fueguito (el resto del estilo esta en tienda-ml.css, junto a .t-cat) */
+.t-cat-fuego { flex: 0 0 auto; font-size: 1rem; line-height: 1; }
+
+/* TARJETA DE OFERTAS al entrar a la tienda (tienda.js > mostrarAvisoOfertas). Va despues del aviso de
+   privacidad y antes de "Comprar aqui es facil" y del regalo. Abajo a la izquierda; en celular, ancho de abajo. */
+.t-of-aviso { position: fixed; left: 20px; bottom: 20px; z-index: 2950; width: min(390px, calc(100vw - 24px)); display: grid; gap: 12px;
+  padding: 16px 16px 14px; border-radius: 14px; background: #fff; color: #1f2a3d; border-top: 4px solid #ff6a2b;
+  box-shadow: 0 10px 30px rgba(3,18,48,.22), 0 2px 6px rgba(3,18,48,.12); font-size: .9rem; line-height: 1.45;
+  opacity: 0; transform: translateY(16px); transition: opacity .3s ease, transform .3s ease; }
+.t-of-aviso.visible { opacity: 1; transform: none; }
+.t-of-x { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 50%;
+  background: transparent; color: #6b7a90; font-size: 1rem; cursor: pointer; }
+.t-of-x:hover { background: #f1f4f8; color: #0b1d3f; }
+.t-of-cab { display: flex; gap: 12px; align-items: flex-start; padding-right: 28px; }
+.t-of-ico { flex: 0 0 42px; height: 42px; display: grid; place-items: center; border-radius: 50%; background: #fff0e8; font-size: 1.35rem; line-height: 1; }
+.t-of-tit { margin: 0 0 2px; color: #0b1d3f; font-size: 1.08rem; font-weight: 800; line-height: 1.25; }
+.t-of-sub { margin: 0; color: #4a5870; font-size: .85rem; }
+.t-of-fotos { display: flex; gap: 8px; align-items: center; }
+.t-of-foto { position: relative; flex: 0 0 auto; width: 64px; height: 64px; padding: 0; border: 1px solid #e8edf3; border-radius: 10px;
+  background: #f5f6f8; cursor: pointer; overflow: hidden; transition: transform .15s ease, border-color .15s ease; }
+.t-of-foto:hover { transform: translateY(-2px); border-color: #ff9a6b; }
+.t-of-foto img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.t-of-pct { position: absolute; left: 3px; top: 3px; padding: 1px 5px; border-radius: 6px; background: #d63a1f; color: #fff;
+  font-size: .66rem; font-weight: 800; line-height: 1.35; }
+.t-of-mas { flex: 0 0 auto; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #fff0e8; color: #b8361b;
+  font: inherit; font-size: .84rem; font-weight: 800; cursor: pointer; }
+.t-of-mas:hover { background: #ffe1d1; }
+.t-of-reloj { margin: 0; display: flex; align-items: center; gap: 6px; color: #b8361b; font-size: .84rem; font-weight: 700; }
+.t-of-acc { display: flex; gap: 10px; }
+.t-of-ver, .t-of-no { min-height: 42px; border-radius: 10px; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+.t-of-ver { flex: 1 1 auto; padding: 0 16px; border: 0; background: linear-gradient(90deg, #f0532a, #c9341a); color: #fff; box-shadow: 0 4px 12px rgba(214,58,31,.3); }
+.t-of-ver:hover { background: linear-gradient(90deg, #e04820, #b32c14); }
+.t-of-no { flex: 0 0 auto; padding: 0 16px; border: 1.5px solid #d5dce6; background: #fff; color: #33415a; }
+.t-of-no:hover { background: #f4f6f9; }
+.t-of-aviso button:focus-visible { outline: 3px solid #17c5f6; outline-offset: 2px; }
+body:has(> .cx-drawer:not([hidden])) .t-of-aviso { visibility: hidden; }
+html.dc-vista-app .t-of-aviso { bottom: calc(var(--am-barra, 62px) + env(safe-area-inset-bottom, 0px) + 10px); }
+@media (max-width: 600px) {
+  .t-of-aviso { left: 10px; right: 10px; bottom: 10px; width: auto; padding: 14px 12px 12px; gap: 10px; font-size: .84rem; }
+  .t-of-ico { flex-basis: 36px; height: 36px; font-size: 1.15rem; }
+  .t-of-tit { font-size: 1rem; }
+  .t-of-sub { font-size: .8rem; }
+  .t-of-foto { width: 56px; height: 56px; }
+  .t-of-ver, .t-of-no { min-height: 40px; font-size: .84rem; }
+}
+@media (prefers-reduced-motion: reduce) { .t-of-aviso { transition: opacity .2s ease; transform: none; } }
+
 /* AVISO DE BIENVENIDA: como comprar (tienda.js > mostrarAvisoCompra). Tarjeta abajo a la
    izquierda en computador; en celular ocupa el ancho de abajo. No bloquea la pagina. */
 .dc-compra { position: fixed; left: 20px; bottom: 20px; z-index: 9998; width: min(390px, calc(100vw - 24px));

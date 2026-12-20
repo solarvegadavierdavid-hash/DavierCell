@@ -45,10 +45,10 @@ html[data-tema="claro"] .faq-item:hover { background: #f1f5f2 !important; border
 html[data-tema="claro"] .faq-pregunta { color: #14202b; }
 html[data-tema="claro"] .faq-respuesta { border-top-color: rgba(26,77,75,.2); }
 html[data-tema="claro"] .faq-respuesta p { color: #56616d; }
-html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque, html[data-tema="claro"] .bloque-calificacion { background: #fff; border-color: rgba(26,77,75,.3); box-shadow: 0 6px 22px rgba(20,32,43,.1); }
+html[data-tema="claro"] .condiciones-menu, html[data-tema="claro"] .condicion-detalle, html[data-tema="claro"] .terminos-generales-bloque { background: #fff; border-color: rgba(26,77,75,.3); box-shadow: 0 6px 22px rgba(20,32,43,.1); }
 html[data-tema="claro"] .terminos-generales-bloque ul li strong { color: #14202b; }
 html[data-tema="claro"] .condicion-detalle p, html[data-tema="claro"] .terminos-generales-bloque p, html[data-tema="claro"] .terminos-generales-bloque ul li { color: #56616d; }
-html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3, html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] .bloque-calificacion h3, html[data-tema="claro"] #mensaje-gracias { color: #1a4d4b; }
+html[data-tema="claro"] .condicion-detalle h3, html[data-tema="claro"] .terminos-generales-bloque h3, html[data-tema="claro"] .terminos-generales-bloque h4, html[data-tema="claro"] #mensaje-gracias { color: #1a4d4b; }
 html[data-tema="claro"] .tecnico-hero-fondo { background-color: transparent; }
 
 /* ---- Formularios claros (la aceptacion de terminos conserva su estilo neon) ---- */

@@ -907,6 +907,8 @@
   function visible(x) { return !!x && !x.hidden && getComputedStyle(x).display !== 'none'; }
   function hayOtroAviso() {
     if (document.querySelector('.dc-compra')) return true;
+    // la tarjeta de ofertas (tienda.js) va primero: mientras decide o esta en pantalla, el regalo espera
+    if (document.documentElement.dataset.ofertasAviso || document.querySelector('.t-of-aviso')) return true;
     if (visible(document.querySelector('.dc-consent'))) return true;
     if (document.querySelector('.ap-icono')) return true;   // tarjeta del icono nuevo (app de iPhone)
     // el aviso "Comprar aqui es facil" todavia no ha salido (sale a los 1,2 s y se recuerda 30 dias)
@@ -919,6 +921,11 @@
     if (bienv || bienvRevisada || bienvVistaHoy()) return;
     bienvTimer = setTimeout(intentarBienvenida, ms);
   }
+  // Una sola promocion por visita: si en esta visita ya salio la tarjeta de ofertas, el regalo sale en la proxima
+  // (no se marca como visto hoy, para que si salga en otra visita del mismo dia)
+  function promoYaEnVisita() {
+    try { return sessionStorage.getItem('dc-promo-visita') === 'ofertas'; } catch (e) { return false; }
+  }
   function intentarBienvenida() {
     if (bienv || bienvRevisada || bienvVistaHoy() || !tiendaVisible()) return;
     if (hayOtroAviso()) {
@@ -926,9 +933,11 @@
       if (++bienvIntentos < 150) bienvTimer = setTimeout(intentarBienvenida, 4000);
       return;
     }
+    if (promoYaEnVisita()) return;
     bienvRevisada = true;   // en esta visita se pregunta una sola vez a la base
     cargar().then(function (d) {
       if (!regaloVivo(d)) return;
+      if (promoYaEnVisita()) return;
       if (!tiendaVisible() || hayOtroAviso() || bienvVistaHoy()) { bienvRevisada = false; programarBienvenida(4000); return; }
       mostrarBienvenida(d);
     });

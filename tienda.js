@@ -23,7 +23,7 @@
     '<rect x="40" y="22" width="40" height="76" rx="7" fill="none" stroke="#9db4d6" stroke-width="4"/>' +
     '<circle cx="60" cy="88" r="3" fill="#9db4d6"/></svg>');
 
-  const estado = { cargado: false, cargando: false, categorias: [], productos: [], cat: null, sub: null, precio: null, texto: '', orden: 'relevancia', pagina: 1, favoritos: false, foto: null };
+  const estado = { cargado: false, cargando: false, categorias: [], productos: [], cat: null, sub: null, precio: null, texto: '', orden: 'relevancia', pagina: 1, favoritos: false, ofertas: false, foto: null };
 
   // ---------- Favoritos: se guardan solo en este navegador (localStorage "dc-favoritos"), sin cuenta ni base de datos.
   // Solo codigos de producto, nunca datos personales. Mas adelante se pueden pasar a la cuenta del cliente.
@@ -90,11 +90,28 @@
   // Lleva a la tienda con la lista de favoritos abierta, desde cualquier seccion
   function irAFavoritos() {
     if (document.getElementById('tienda').classList.contains('oculto') && typeof window.mostrarSeccion === 'function') window.mostrarSeccion('tienda');
-    estado.favoritos = true;
+    estado.favoritos = true; estado.ofertas = false;
     estado.pagina = 1; estado.foto = null;
     pintarBotonFavs();
     if (estado.cargado) pintarTodo();
     setTimeout(irAlPanel, 350);
+  }
+  // Lleva a la tienda con las ofertas a la vista (lateral "Ofertas" y tarjeta de bienvenida).
+  // limpiar: tambien quita la busqueda escrita y el filtro de precio (para que se vean TODAS las ofertas)
+  function irAOfertas(limpiar) {
+    if (document.getElementById('tienda').classList.contains('oculto') && typeof window.mostrarSeccion === 'function') window.mostrarSeccion('tienda');
+    estado.ofertas = true; estado.favoritos = false; estado.cat = null; estado.sub = null;
+    estado.pagina = 1; estado.foto = null;
+    if (limpiar) {
+      estado.precio = null; estado.orden = 'relevancia';
+      const sel = $('t-orden'); if (sel) sel.value = 'relevancia';
+      const inp = $('t-buscar');
+      if (inp && inp.value) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+      estado.texto = '';
+    }
+    pintarBotonFavs();
+    if (estado.cargado) pintarTodo();
+    setTimeout(irAlPanel, limpiar ? 350 : 0);
   }
   const $ = function (id) { return document.getElementById(id); };
 
@@ -112,6 +129,13 @@
   function enOferta(p) { return !!p.precio_oferta && !(p.oferta_hasta && Date.parse(p.oferta_hasta) <= Date.now()); }
   function precioFinal(p) { return enOferta(p) ? p.precio_oferta : p.precio; }
   function pctOff(p) { return Math.round((1 - p.precio_oferta / p.precio) * 100) + '% OFF'; }
+  function pctNum(p) { return Math.round((1 - p.precio_oferta / p.precio) * 100); }
+  // Lo que cuenta como "en oferta" para la vista Ofertas y la tarjeta de bienvenida: oferta vigente y disponible
+  // (un agotado en oferta no se puede comprar, asi que no se anuncia).
+  function enOfertaVivo(p) { return enOferta(p) && !!p.disponible; }
+  function finOferta(p) { const f = p.oferta_hasta ? Date.parse(p.oferta_hasta) : NaN; return isFinite(f) ? f : Infinity; }
+  // Orden de las ofertas: primero las que terminan antes (las de fecha), luego el mayor descuento
+  function ordenOfertas(a, b) { return (finOferta(a) - finOferta(b)) || (pctNum(b) - pctNum(a)) || a.nombre.localeCompare(b.nombre, 'es'); }
   function urlSegura(u) { return typeof u === 'string' && /^https:\/\//i.test(u); }
 
   function imagen(url, alt) {
@@ -436,18 +460,19 @@
 
   // Productos de la categoria y la busqueda actuales, SIN el filtro de precio (sirve para contar cada rango)
   function base() {
-    const clave = [estado.texto, estado.cat, estado.sub, estado.favoritos ? favs.join(',') : ''].join('|');
+    const clave = [estado.texto, estado.cat, estado.sub, estado.favoritos ? favs.join(',') : '', estado.ofertas ? 'of' + Math.floor(Date.now() / 60000) : ''].join('|');
     if (cacheBase && cacheBase.clave === clave) { ultimaBusqueda = cacheBase.r; return cacheBase.r.lista.slice(); }
     const ids = estado.sub !== null ? [estado.sub] : (estado.cat !== null ? familia(estado.cat) : null);
     const dentro = estado.productos.filter(function (p) {
       if (estado.favoritos) return esFav(p.codigo);
+      if (estado.ofertas) return enOfertaVivo(p);
       return !ids || ids.indexOf(p.categoria_id) !== -1;
     });
     const r = buscarEn(dentro, estado.texto);
     r.correccion = r.tipo === 'todo' ? null : corregir(estado.texto);
     // Si hay categoria, favoritos o precio elegidos: cuantos productos tienen todas las palabras en TODA la tienda
     r.enToda = 0;
-    if (r.tipo !== 'todo' && r.tipo !== 'completo' && (ids || estado.favoritos)) {
+    if (r.tipo !== 'todo' && r.tipo !== 'completo' && (ids || estado.favoritos || estado.ofertas)) {
       const g = buscarEn(estado.productos, estado.texto);
       if (g.tipo === 'completo') r.enToda = g.lista.length;
     }
@@ -456,25 +481,59 @@
     return r.lista.slice();
   }
 
+  // ---------- Orden del dia (marketing, pedido de Davier 2026-12-18) ----------
+  // En "Mas relevantes" (sin busqueda escrita): disponibles primero, luego los destacados y luego el resto.
+  //  - Los destacados se turnan el primer puesto: cada dia la fila avanza un lugar (el de primero pasa de ultimo).
+  //  - El resto sale revuelto, distinto cada dia (antes era alfabetico y los de la Z casi nunca se veian).
+  // Cambia a medianoche de Colombia, es igual para todos los clientes ese dia y no se mueve mientras el
+  // cliente pasa de pagina (solo se recalcula al volver a la pagina 1).
+  let ordenDia = null;
+  function numeroDia() {
+    const t = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date());
+    return Math.round(Date.parse(t + 'T00:00:00Z') / 864e5);
+  }
+  function revueltoDia(id, dia) {
+    let h = (Math.imul(id | 0, 2654435761) ^ Math.imul(dia | 0, 1597334677)) >>> 0;
+    h = Math.imul(h ^ (h >>> 16), 2246822507) >>> 0;
+    h = Math.imul(h ^ (h >>> 13), 3266489909) >>> 0;
+    return (h ^ (h >>> 16)) >>> 0;
+  }
+  function puestoDelDia() {
+    const lista = estado.productos;
+    if (ordenDia && ordenDia.lista === lista && (estado.pagina > 1 || ordenDia.dia === numeroDia())) return ordenDia.puesto;
+    const dia = numeroDia();
+    const puesto = {};
+    // Solo se turnan los destacados disponibles (los agotados van al final y su turno no se veria)
+    const dest = lista.filter(function (p) { return p.destacado && p.disponible; })
+      .sort(function (a, b) { return a.nombre.localeCompare(b.nombre, 'es') || a.id - b.id; });
+    const n = dest.length;
+    dest.forEach(function (p, i) { puesto[p.id] = ((i - dia) % n + n) % n; });
+    lista.forEach(function (p) { if (!(p.id in puesto)) puesto[p.id] = n + revueltoDia(p.id, dia) / 4294967296; });
+    ordenDia = { lista: lista, dia: dia, puesto: puesto };
+    return puesto;
+  }
+
   function filtrados() {
     const r = rango(estado.precio);
     const lista = r ? base().filter(function (p) { return enRango(p, r); }) : base();
     const o = estado.orden;
     const conTexto = ultimaBusqueda && ultimaBusqueda.tipo !== 'todo';
+    const puesto = puestoDelDia();
     lista.sort(function (a, b) {
       if (a.disponible !== b.disponible) return a.disponible ? -1 : 1;
       if (conTexto && o === 'relevancia' && a.pts !== b.pts) return b.pts - a.pts;
       if (o === 'precio-asc') return precioFinal(a) - precioFinal(b);
       if (o === 'precio-desc') return precioFinal(b) - precioFinal(a);
       if (o === 'nombre') return a.nombre.localeCompare(b.nombre, 'es');
+      if (estado.ofertas) return ordenOfertas(a, b);
       if (a.destacado !== b.destacado) return a.destacado ? -1 : 1;
-      return a.nombre.localeCompare(b.nombre, 'es');
+      return (puesto[a.id] - puesto[b.id]) || a.nombre.localeCompare(b.nombre, 'es');
     });
     return lista;
   }
 
   function seleccionar(cat, sub) {
-    estado.favoritos = false;
+    estado.favoritos = false; estado.ofertas = false;
     pintarBotonFavs();
     estado.cat = cat;
     estado.sub = sub;
@@ -494,7 +553,15 @@
   function pintarLateral() {
     const nav = $('t-cats');
     nav.innerHTML = '';
-    nav.appendChild(itemCat('Todos', estado.productos.length, estado.cat === null && !estado.favoritos, function () { seleccionar(null, null); }));
+    nav.appendChild(itemCat('Todos', estado.productos.length, estado.cat === null && !estado.favoritos && !estado.ofertas, function () { seleccionar(null, null); }));
+    // "Ofertas": solo aparece si hay productos en oferta (disponibles); se va sola cuando no queda ninguna
+    const nOf = estado.productos.filter(enOfertaVivo).length;
+    if (nOf) {
+      const bOf = itemCat('Ofertas', nOf, estado.ofertas, function () { irAOfertas(false); });
+      bOf.classList.add('t-cat-ofertas');
+      bOf.insertBefore(el('span', 't-cat-fuego', '\uD83D\uDD25'), bOf.firstChild).setAttribute('aria-hidden', 'true');
+      nav.appendChild(bOf);
+    } else if (estado.ofertas) { estado.ofertas = false; }
     padres().forEach(function (c) {
       const n = contar(familia(c.id));
       if (!n) return;
@@ -637,7 +704,7 @@
     if (i) i.className = (estado.favoritos || k ? 'fas' : 'far') + ' fa-heart';
   }
   function verFavoritos() {
-    estado.favoritos = !estado.favoritos;
+    estado.favoritos = !estado.favoritos; estado.ofertas = false;
     estado.pagina = 1; estado.foto = null;
     pintarBotonFavs();
     if (estado.cargado) { pintarTodo(); irAlPanel(); }
@@ -682,6 +749,12 @@
       $('t-conteo').textContent = cantidad + (cantidad === 1 ? ' producto guardado' : ' productos guardados');
       return;
     }
+    if (estado.ofertas) {
+      $('t-ruta').textContent = 'Tienda \u203a Ofertas';
+      $('t-titulo-cat').textContent = texto ? 'Ofertas: \u201c' + texto + '\u201d' : 'Ofertas';
+      $('t-conteo').textContent = cantidad + (cantidad === 1 ? ' producto en oferta' : ' productos en oferta') + ' \u00b7 el descuento ya est\u00e1 en el precio';
+      return;
+    }
     $('t-ruta').textContent = 'Tienda' + (cat ? ' \u203a ' + cat.nombre : '') + (sub ? ' \u203a ' + sub.nombre : '');
     $('t-titulo-cat').textContent = texto ? '\u201c' + texto + '\u201d' : (sub ? sub.nombre : (cat ? cat.nombre : 'Todos los productos'));
     const b = ultimaBusqueda;
@@ -720,7 +793,7 @@
         const toda = el('button', 't-busca-toda', 'Ver ' + b.enToda + (b.enToda === 1 ? ' resultado' : ' resultados') + ' en toda la tienda');
         toda.type = 'button';
         toda.addEventListener('click', function () {
-          estado.cat = null; estado.sub = null; estado.precio = null; estado.favoritos = false; estado.pagina = 1; estado.foto = null;
+          estado.cat = null; estado.sub = null; estado.precio = null; estado.favoritos = false; estado.ofertas = false; estado.pagina = 1; estado.foto = null;
           pintarTodo();
           pintarBotonFavs();
         });
@@ -752,9 +825,10 @@
     const ids = estado.sub !== null ? [estado.sub] : (estado.cat !== null ? familia(estado.cat) : null);
     const pool = estado.productos.filter(function (p) { return p.disponible && (!ids || ids.indexOf(p.categoria_id) !== -1); });
     const lista = pool.length ? pool : estado.productos.filter(function (p) { return p.disponible; });
+    const puesto = puestoDelDia();
     return lista.slice().sort(function (a, b) {
       if (a.destacado !== b.destacado) return a.destacado ? -1 : 1;
-      return a.nombre.localeCompare(b.nombre, 'es');
+      return (puesto[a.id] - puesto[b.id]) || a.nombre.localeCompare(b.nombre, 'es');
     }).slice(0, 8);
   }
 
@@ -838,7 +912,8 @@
     grid.innerHTML = '';
     pintarCabeza(lista.length);
     const b = ultimaBusqueda;
-    if (!lista.length && estado.favoritos && !favs.length) grid.appendChild(el('p', 't-vacio', 'A\u00fan no tienes favoritos. Toca el coraz\u00f3n de un producto para guardarlo aqu\u00ed y encontrarlo f\u00e1cil despu\u00e9s.'));
+    if (!lista.length && estado.ofertas && !estado.texto.trim() && !estado.precio) grid.appendChild(el('p', 't-vacio', 'En este momento no hay productos en oferta. Vuelve pronto: las ofertas nuevas tambi\u00e9n llegan al correo de quienes las aceptan en su cuenta.'));
+    else if (!lista.length && estado.favoritos && !favs.length) grid.appendChild(el('p', 't-vacio', 'A\u00fan no tienes favoritos. Toca el coraz\u00f3n de un producto para guardarlo aqu\u00ed y encontrarlo f\u00e1cil despu\u00e9s.'));
     else if (b && b.tipo === 'ninguno') {
       grid.appendChild(avisoBusqueda(b));
       const alt = alternativas();
@@ -2394,7 +2469,17 @@
     traerHuellas: async function (H) {
       if (fotoBusq.huellas && Date.now() - fotoBusq.cuando < HUELLAS_VIGENCIA) return fotoBusq.huellas;
       const copia = await fotoBusq.leerCopia();
-      const r = await llamar('foto_huellas', { p_version: copia ? copia.version : null });
+      // Con sesion iniciada va con la cuenta del cliente: el limite por cliente (SQL 23) cuenta por cuenta
+      // y no por la conexion (en una casa con el mismo Wi-Fi cada quien tiene su cupo)
+      const args = { p_version: copia ? copia.version : null };
+      let s = null;
+      try { s = window.DCCuenta && window.DCCuenta.sesion ? await window.DCCuenta.sesion() : null; } catch (e) { s = null; }
+      let r;
+      if (s && s.sb) {
+        const x = await s.sb.rpc('foto_huellas', args);
+        if (x.error) throw x.error;
+        r = x.data;
+      } else r = await llamar('foto_huellas', args);
       let filas;
       if (r && r.estado === 'ok' && Array.isArray(r.huellas)) {
         filas = r.huellas;
@@ -2610,6 +2695,8 @@
     // primero que conteste el aviso de privacidad (si esta en pantalla)
     const consent = document.querySelector('.dc-consent');
     if (consent && !consent.hidden && getComputedStyle(consent).display !== 'none') { avisoTimer = setTimeout(mostrarAvisoCompra, 1500); return; }
+    // y que primero salga (o se descarte) la tarjeta de ofertas
+    if (ofertasPendiente()) { avisoTimer = setTimeout(mostrarAvisoCompra, 1500); return; }
 
     const a = el('aside', 'dc-compra');
     a.setAttribute('role', 'dialog');
@@ -2653,6 +2740,147 @@
     avisoCompra = a;
     document.addEventListener('keydown', escAviso);
     requestAnimationFrame(function () { requestAnimationFrame(function () { a.classList.add('visible'); }); });
+  }
+
+  // ---------- Tarjeta de bienvenida de las OFERTAS (pedido de Davier 2026-12-20) ----------
+  // Al entrar a la tienda, si hay productos en oferta (vigentes y disponibles), sale abajo una tarjeta que NO
+  // bloquea la pagina: cuantos son, hasta que descuento, fotos de algunos y, si alguna tiene fecha de fin,
+  // cuanto le falta a la primera. Botones "Ver las ofertas" y "Ahora no".
+  // Orden de los avisos al entrar: 1) privacidad (ley)  2) ESTA tarjeta  3) "Comprar aqui es facil" (clientes
+  // nuevos)  4) regalo: en esa misma visita ya no sale (una sola promocion por visita); sale en la siguiente.
+  // Frecuencia: 1 vez al dia por navegador, o antes si aparece una oferta nueva que el cliente no ha visto.
+  // Todo sale de los productos que la tienda ya cargo: no hace ninguna consulta extra a la base.
+  // Textos solo con datos reales (Ley 1480: publicidad clara): nunca "ultimas unidades" ni relojes inventados.
+  const AVISO_OF = 'dc-ofertas-aviso';
+  const PROMO_VISITA = 'dc-promo-visita';
+  let avisoOf = null, avisoOfTimer = null, avisoOfIntentos = 0, avisoOfResuelto = false;
+  function hoyTienda() {
+    try { return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota' }).format(new Date()); } catch (e) { return new Date().toISOString().slice(0, 10); }
+  }
+  function marcaOf(v) { if (v) document.documentElement.dataset.ofertasAviso = v; else delete document.documentElement.dataset.ofertasAviso; }
+  function ofertasPendiente() { return !!avisoOf || (!avisoOfResuelto && !!document.documentElement.dataset.ofertasAviso); }
+  function ofertasYaVistas(lista) {
+    try {
+      const g = JSON.parse(localStorage.getItem(AVISO_OF) || 'null');
+      if (!g || g.dia !== hoyTienda() || !Array.isArray(g.ids)) return false;
+      return lista.every(function (p) { return g.ids.indexOf(p.id) !== -1; });
+    } catch (e) { return true; }   // sin almacenamiento: no se muestra (no sabriamos si ya salio)
+  }
+  function resolverOf() { avisoOfResuelto = true; clearTimeout(avisoOfTimer); if (!avisoOf) marcaOf(null); }
+  function otroAvisoOf() {
+    const vis = function (sel) { const n = document.querySelector(sel); return !!n && !n.hidden && getComputedStyle(n).display !== 'none'; };
+    return vis('.dc-consent') || vis('.dc-compra') || vis('.ap-icono') || vis('.cp-modal') || vis('.ct-modal') ||
+      !!document.querySelector('.t-modal:not([hidden]), .cx-drawer:not([hidden])');
+  }
+  function programarOfertas(ms) {
+    clearTimeout(avisoOfTimer);
+    if (avisoOf || avisoOfResuelto) return;
+    marcaOf('espera');   // el regalo y "Comprar aqui es facil" esperan a que esta tarjeta decida
+    avisoOfIntentos = 0;
+    avisoOfTimer = setTimeout(intentarOfertas, ms);
+  }
+  function intentarOfertas() {
+    if (avisoOf || avisoOfResuelto) return;
+    const t = $('tienda');
+    if (!t || t.classList.contains('oculto')) { marcaOf(null); return; }
+    if (++avisoOfIntentos > 400) { resolverOf(); return; }   // nunca deja a los demas avisos esperando para siempre
+    if (!estado.cargado) { avisoOfTimer = setTimeout(intentarOfertas, estado.cargando ? 500 : 2000); if (!estado.cargando && avisoOfIntentos > 30) resolverOf(); return; }
+    const lista = estado.productos.filter(enOfertaVivo).sort(ordenOfertas);
+    if (!lista.length || ofertasYaVistas(lista)) { resolverOf(); return; }
+    if (document.querySelector('.cp-bienv')) { resolverOf(); return; }   // ya hay una promocion (regalo) en pantalla
+    if (otroAvisoOf()) { avisoOfTimer = setTimeout(intentarOfertas, 1500); return; }
+    mostrarAvisoOfertas(lista);
+  }
+  function titularOf(n) {
+    const uno = n === 1;
+    const frases = uno
+      ? ['\u00a1Hay 1 producto en oferta!', '1 producto con precio rebajado', 'Oferta activa en la tienda']
+      : ['\u00a1Hay ' + n + ' productos en oferta!', n + ' productos con precio rebajado', 'Ofertas activas: ' + n + ' productos', '\u00a1Aprovecha! ' + n + ' productos en oferta'];
+    return frases[Math.abs(numeroDia()) % frases.length];   // cambia cada dia, igual para todos
+  }
+  function mostrarAvisoOfertas(lista) {
+    const n = lista.length;
+    try {
+      localStorage.setItem(AVISO_OF, JSON.stringify({ dia: hoyTienda(), ids: lista.map(function (p) { return p.id; }) }));
+      sessionStorage.setItem(PROMO_VISITA, 'ofertas');
+    } catch (e) { /* sin almacenamiento */ }
+    const pcts = lista.map(pctNum);
+    const max = Math.max.apply(null, pcts), min = Math.min.apply(null, pcts);
+    const a = el('aside', 't-of-aviso');
+    a.setAttribute('role', 'dialog');
+    a.setAttribute('aria-modal', 'false');
+    a.setAttribute('aria-labelledby', 't-of-tit');
+    const x = el('button', 't-of-x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Cerrar aviso de ofertas');
+    x.appendChild(icono('fas fa-xmark'));
+    x.addEventListener('click', function () { cerrarAvisoOfertas(); });
+    const cab = el('div', 't-of-cab');
+    const ico = el('span', 't-of-ico', '\uD83D\uDD25');
+    ico.setAttribute('aria-hidden', 'true');
+    const txt = el('div', '');
+    const h = el('h2', 't-of-tit', titularOf(n));
+    h.id = 't-of-tit';
+    txt.appendChild(h);
+    txt.appendChild(el('p', 't-of-sub', (max === min ? 'Con ' + max + '% de descuento' : 'Hasta ' + max + '% de descuento') +
+      ', ya aplicado en el precio. Sin c\u00f3digos ni cupones.'));
+    cab.appendChild(ico);
+    cab.appendChild(txt);
+    const fotos = el('div', 't-of-fotos');
+    lista.slice(0, 4).forEach(function (p) {
+      const b = el('button', 't-of-foto');
+      b.type = 'button';
+      b.setAttribute('aria-label', p.nombre + ': ' + peso.format(p.precio_oferta) + ', antes ' + peso.format(p.precio));
+      const img = el('img', '');
+      img.alt = ''; img.width = 64; img.height = 64; img.decoding = 'async';
+      img.src = urlSegura((p.imagenes || [])[0]) ? p.imagenes[0] : SIN_FOTO;
+      b.appendChild(img);
+      b.appendChild(el('span', 't-of-pct', '-' + pctNum(p) + '%'));
+      b.addEventListener('click', function () { cerrarAvisoOfertas(); abrirDetalle(p); });
+      fotos.appendChild(b);
+    });
+    if (n > 4) {
+      const mas = el('button', 't-of-mas', '+' + (n - 4));
+      mas.type = 'button';
+      mas.setAttribute('aria-label', 'Ver las ' + n + ' ofertas');
+      mas.addEventListener('click', function () { cerrarAvisoOfertas(); irAOfertas(true); });
+      fotos.appendChild(mas);
+    }
+    a.appendChild(x);
+    a.appendChild(cab);
+    a.appendChild(fotos);
+    const fin = finOferta(lista[0]);
+    if (isFinite(fin) && fin > Date.now()) {
+      const r = el('p', 't-of-reloj');
+      r.appendChild(icono('fas fa-stopwatch'));
+      r.appendChild(document.createTextNode(' ' + (n === 1 ? 'Termina en ' : 'La primera termina en ') + textoRestante(fin - Date.now())));
+      a.appendChild(r);
+    }
+    const acc = el('div', 't-of-acc');
+    const ver = el('button', 't-of-ver', n === 1 ? 'Ver la oferta' : 'Ver las ' + n + ' ofertas');
+    ver.type = 'button';
+    ver.addEventListener('click', function () { cerrarAvisoOfertas(); irAOfertas(true); });
+    const no = el('button', 't-of-no', 'Ahora no');
+    no.type = 'button';
+    no.addEventListener('click', function () { cerrarAvisoOfertas(); });
+    acc.appendChild(ver);
+    acc.appendChild(no);
+    a.appendChild(acc);
+    document.body.appendChild(a);
+    avisoOf = a;
+    marcaOf('visible');
+    document.addEventListener('keydown', escAvisoOf);
+    requestAnimationFrame(function () { requestAnimationFrame(function () { if (avisoOf === a) a.classList.add('visible'); }); });
+  }
+  function escAvisoOf(e) { if (e.key === 'Escape' && avisoOf && !document.querySelector('.t-modal:not([hidden])')) cerrarAvisoOfertas(); }
+  function cerrarAvisoOfertas() {
+    if (!avisoOf) return;
+    const a = avisoOf;
+    avisoOf = null;
+    resolverOf();
+    document.removeEventListener('keydown', escAvisoOf);
+    a.classList.remove('visible');
+    setTimeout(function () { a.remove(); }, 300);
   }
 
   // ---------- Puerta para el asistente del chat (asistente.js) ----------
@@ -2714,10 +2942,12 @@
       if (id === 'tienda' && !estado.cargado) cargar();
       // el aviso sale un momento despues de entrar a la tienda y se va si sale de ella
       clearTimeout(avisoTimer);
-      if (id === 'tienda') avisoTimer = setTimeout(mostrarAvisoCompra, 1200);
-      else cerrarAvisoCompra(false);
+      if (id === 'tienda') { programarOfertas(1800); avisoTimer = setTimeout(mostrarAvisoCompra, 1200); }
+      else { cerrarAvisoCompra(false); cerrarAvisoOfertas(); clearTimeout(avisoOfTimer); if (!avisoOfResuelto) marcaOf(null); }
     };
   }
+  // Entro directo a /tienda (sin pasar por el menu)
+  if (document.getElementById('tienda') && !document.getElementById('tienda').classList.contains('oculto')) programarOfertas(1800);
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enlazar);
   else enlazar();

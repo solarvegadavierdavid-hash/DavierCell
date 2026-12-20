@@ -21,13 +21,17 @@
       <button type="button" class="ad-tab" data-tab="opiniones"><i class="fas fa-comments" aria-hidden="true"></i> Opiniones tienda <b id="op-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="ventas"><i class="fas fa-handshake" aria-hidden="true"></i> Ventas <b id="sv-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="citas"><i class="fas fa-calendar-check" aria-hidden="true"></i> Citas <b id="ci-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="pqrs"><i class="fas fa-inbox" aria-hidden="true"></i> PQRS <b id="pq-pend" hidden></b></button>
       <button type="button" class="ad-tab" data-tab="asistente"><i class="fas fa-comment-dots" aria-hidden="true"></i> Asistente <b id="as-pend" hidden></b></button>
+      <button type="button" class="ad-tab" data-tab="condiciones"><i class="fas fa-file-contract" aria-hidden="true"></i> Condiciones</button>
+      <button type="button" class="ad-tab" data-tab="fotos"><i class="fas fa-images" aria-hidden="true"></i> Fotos</button>
       <button type="button" class="ad-tab" data-tab="videos"><i class="fas fa-film" aria-hidden="true"></i> Videos</button>
       <button type="button" class="ad-tab" data-tab="campanas"><i class="fas fa-gift" aria-hidden="true"></i> Campañas</button>
       <button type="button" class="ad-tab" data-tab="ganancias"><i class="fas fa-sack-dollar" aria-hidden="true"></i> Ganancias</button>
     </nav>
     <div class="ad-usuario">
-      <a href="/" target="_blank" rel="noopener" class="ad-link"><i class="fas fa-store" aria-hidden="true"></i> Ver tienda</a>
+      <button type="button" id="ad-campana" class="ad-campana" aria-haspopup="dialog" aria-controls="ad-pendientes" aria-expanded="false" aria-label="Pendientes" hidden><i class="fas fa-bell" aria-hidden="true"></i><b id="ad-campana-n" hidden></b></button>
+      <a href="/" target="_blank" rel="noopener" class="ad-link ad-ver-tienda" aria-label="Ver tienda"><i class="fas fa-store" aria-hidden="true"></i><span class="ad-ver-txt"> Ver tienda</span></a>
       <span id="ad-correo"></span>
       <button type="button" id="ad-salir" class="ad-btn sec" hidden>Salir</button>
     </div>
@@ -106,6 +110,7 @@
             <div class="ad-huellas-ajustes">
               <label class="ad-huellas-chk"><input type="checkbox" id="p-foto-activa"> Mostrar en la tienda</label>
               <label class="ad-huellas-tope">Tope por d&iacute;a <input type="number" id="p-foto-tope" min="0" max="5000" step="10" inputmode="numeric"></label>
+              <label class="ad-huellas-tope" id="p-foto-cli-fila" hidden title="Descargas de la lista por cliente al día (cuenta o conexión). 0 = sin límite por cliente.">Por cliente <input type="number" id="p-foto-cli" min="0" max="1000" step="1" inputmode="numeric"></label>
               <button type="button" id="p-foto-guardar" class="ad-btn sec">Guardar</button>
             </div>
           </div>
@@ -184,12 +189,31 @@
         <div id="ci-lista" class="ci-lista"></div>
       </div>
 
+      <!-- PQRS Y ACEPTACIONES DE TERMINOS (formularios de /pqrs y /condiciones; SQL 26) -->
+      <div id="t-pqrs" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Lo que los clientes radican en <strong>PQRS</strong> (peticiones, quejas, reclamos, sugerencias y felicitaciones) y las <strong>aceptaciones de términos</strong> del formulario de condiciones. La página promete responder en máximo <strong>15 días hábiles</strong>: cada solicitud muestra cuántos le quedan (aquí no se cuentan domingos ni festivos; el sábado sí cuenta, para ir sobre seguro). Respóndele por WhatsApp o por correo, anota qué le dijiste y márcala <strong>Respondida</strong>. Si borras algo aquí, se borra también de la base, con sus archivos.</p>
+          <select id="pq-vista" aria-label="Qué ver">
+            <option value="pendientes">PQRS por responder</option>
+            <option value="respondidas">PQRS respondidas</option>
+            <option value="todas">Todas las PQRS</option>
+            <option value="aceptaciones">Aceptaciones de términos</option>
+            <option value="viejas" id="pq-op-viejas" hidden disabled>Formularios antiguos</option>
+          </select>
+          <div class="ad-buscar"><i class="fas fa-magnifying-glass" aria-hidden="true"></i><input type="search" id="pq-buscar" placeholder="Buscar por nombre, correo, celular o número (P-0012)" maxlength="40" aria-label="Buscar en PQRS"></div>
+          <button type="button" id="pq-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <p id="pq-resumen" class="ad-resumen"></p>
+        <div id="pq-lista" class="ci-lista"></div>
+      </div>
+
       <!-- ASISTENTE DE LA PAGINA (chat; SQL 16) -->
       <div id="t-asistente" class="ad-tabpanel" hidden>
         <div class="ad-barra">
-          <p class="ad-sub">El chat de la página (el robotcito abajo a la derecha) contesta con <strong>Lo que sabe el asistente</strong> y, si ahí no está, con el texto de toda la página. Cuando no sabe algo, el cliente te deja la pregunta aquí: escribe la respuesta y le aparece en su chat. Si dejó celular, también puedes responderle por WhatsApp. Las preguntas se borran solas a los 3 meses. En <strong>Probar el chat</strong> le escribes como si fueras un cliente y le enseñas lo que no sepa.</p>
+          <p class="ad-sub">El chat de la página (el robotcito abajo a la derecha) contesta con <strong>Lo que sabe el asistente</strong> y, si ahí no está, con el texto de toda la página. Cuando no sabe algo, el cliente te deja la pregunta aquí: escribe la respuesta y le aparece en su chat. Si dejó celular, también puedes responderle por WhatsApp. Las preguntas se borran solas a los 3 meses. Lo que el chat no sabe contestar se anota solo en <strong>Lo que no supo</strong> (sin datos del cliente): ahí le enseñas con un toque y cada vez contesta mejor. En <strong>Probar el chat</strong> le escribes como si fueras un cliente.</p>
           <select id="as-vista" aria-label="Qué ver">
             <option value="pendientes">Preguntas sin responder</option>
+            <option value="aprender" id="as-op-aprender">Lo que no supo (para enseñarle)</option>
             <option value="probar">Probar el chat (como cliente)</option>
             <option value="respondidas">Respondidas y cerradas</option>
             <option value="saber">Lo que sabe el asistente</option>
@@ -205,6 +229,28 @@
         </div>
         <p id="as-resumen" class="ad-resumen"></p>
         <div id="as-lista" class="sv-lista"></div>
+      </div>
+
+      <!-- CONDICIONES: "Consulta por tema" de /condiciones (SQL 28) -->
+      <div id="t-condiciones" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Los botones de <strong>Consulta por tema</strong> en la página de Condiciones (Revisión y presupuesto, Reparación, Garantía…). Aquí cambias el título, el texto, la foto, el orden y cuáles se ven. Lo que guardes se ve al instante para quien entre a la página (quien ya la tenía abierta lo ve en máximo 10 minutos). <strong>Son condiciones legales del taller:</strong> cada cambio guarda la versión anterior en el historial, con las fechas en que estuvo publicada. Es tu constancia de qué decían las condiciones el día que un cliente las aceptó, y nadie la puede borrar. Si cambias algo de fondo (garantía, plazos, responsabilidades), consúltalo antes con tu abogado.</p>
+          <button type="button" id="cd-nuevo" class="ad-btn" hidden><i class="fas fa-plus" aria-hidden="true"></i> Agregar tema</button>
+          <a class="ad-btn sec" href="/condiciones" target="_blank" rel="noopener"><i class="fas fa-arrow-up-right-from-square" aria-hidden="true"></i> Ver en la página</a>
+          <button type="button" id="cd-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <p id="cd-resumen" class="ad-resumen"></p>
+        <div id="cd-lista" class="ci-lista"></div>
+      </div>
+
+      <!-- FOTOS DE LA PAGINA (SQL 29): portada, servicios, tienda, tecnico, condiciones, PQRS -->
+      <div id="t-fotos" class="ad-tabpanel" hidden>
+        <div class="ad-barra">
+          <p class="ad-sub">Las fotos grandes de la página: portada, servicios, tienda, tu foto de técnico, términos y PQRS. Elige una foto nueva y <strong>toca sobre ella lo más importante</strong> (tu cara, las manos, el celular): ese punto siempre se verá, porque cada pantalla recorta la foto distinto. Abajo ves cómo queda en computador y celular antes de publicarla. El panel la deja liviana para que la página no se ponga lenta. Lo que publiques se ve al instante para quien entre (quien ya la tenía abierta, en máximo 10 minutos). «Volver a la original» deja la foto de siempre.</p>
+          <button type="button" id="fs-recargar" class="ad-btn sec"><i class="fas fa-rotate" aria-hidden="true"></i> Actualizar</button>
+        </div>
+        <p id="fs-resumen" class="ad-resumen"></p>
+        <div id="fs-lista" class="fs-lista"></div>
       </div>
 
       <!-- VIDEOS DE LA TIENDA ("Productos en video", al inicio de la tienda) -->
@@ -480,7 +526,7 @@
       <button type="button" class="ad-x" data-cerrar aria-label="Cerrar">×</button>
       <h2 id="ed-titulo">Producto</h2>
       <form id="f-ed" class="ad-form ad-grid">
-        <label>Código<input type="text" id="e-codigo" required pattern="[A-Za-z0-9\-]{3,24}" maxlength="24"></label>
+        <label>Código<input type="text" id="e-codigo" required pattern="[A-Za-z0-9\-]{3,24}" maxlength="24" aria-describedby="e-cod-ayuda"><small class="ad-ayuda" id="e-cod-ayuda" aria-live="polite"></small></label>
         <label class="ancho">Nombre<input type="text" id="e-nombre" required minlength="2" maxlength="140"></label>
         <label>Categoría<select id="e-cat" required></select></label>
         <label>Marca<input type="text" id="e-marca" maxlength="60"></label>
@@ -515,6 +561,16 @@
     </div>
   </div>
 
+  <!-- Pendientes: todo lo que espera por ti (citas, fotos de ventas, preguntas, resenas...). Solo lo ve el administrador. -->
+  <section id="ad-pendientes" class="ad-pend" role="dialog" aria-labelledby="ad-pend-tit" hidden>
+    <div class="ad-pend-cab">
+      <h2 id="ad-pend-tit"><i class="fas fa-bell" aria-hidden="true"></i> Pendientes</h2>
+      <button type="button" id="ad-pend-cerrar" class="ad-pend-x" aria-label="Cerrar pendientes"><i class="fas fa-xmark" aria-hidden="true"></i></button>
+    </div>
+    <p id="ad-pend-resumen" class="ad-pend-resumen"></p>
+    <div id="ad-pend-lista" class="ad-pend-lista"></div>
+    <p class="ad-nota ad-pend-pie">Se actualiza solo cada 2 minutos mientras el panel está abierto. Lo marcado «Nuevo» llegó desde la última vez que miraste.</p>
+  </section>
   <div id="ad-toast" class="ad-toast" role="status" aria-live="polite" hidden></div>
 
   <script src="supabase-config.js"></script>

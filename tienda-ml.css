@@ -136,6 +136,12 @@
 #tienda .t-cat.activo, #tienda .ml-rango.activo { background: var(--ml-azul-suave); border-color: var(--ml-azul); color: var(--ml-azul); font-weight: 600; }
 #tienda .t-cat.activo .n { background: none; font-weight: 400; }
 #tienda .t-cat.activo .n, #tienda .ml-rango.activo .n { color: var(--ml-azul); }
+/* "Ofertas" (solo sale si hay productos en oferta): mismo boton, en naranja para que se note */
+#tienda .t-cat.t-cat-ofertas { color: #c2410c; font-weight: 600; border-color: #fdba8c; background: #fff7f1; }
+#tienda .t-cat.t-cat-ofertas .n { color: #c2410c; font-weight: 700; }
+#tienda .t-cat.t-cat-ofertas:hover { background: #ffedd5; border-color: #f97316; color: #9a3412; }
+#tienda .t-cat.t-cat-ofertas.activo { background: #ffedd5; border-color: #ea580c; color: #9a3412; }
+#tienda .t-cat.t-cat-ofertas.activo .n { color: #9a3412; }
 #tienda .ml-quitar { display: flex; gap: 6px; margin: 0; padding: 7px 4px; border: 0; background: none; color: var(--ml-azul);
   font: inherit; font-size: .84rem; text-align: left; cursor: pointer; }
 #tienda .t-cat:focus-visible, #tienda .ml-rango:focus-visible, #tienda .ml-quitar:focus-visible { outline: 3px solid rgba(10,108,255,.35); outline-offset: 2px; }

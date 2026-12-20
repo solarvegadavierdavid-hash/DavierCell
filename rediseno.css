@@ -59,7 +59,6 @@ html{scroll-behavior:smooth}
 .cal-card strong{display:block;font-size:.85rem}
 .cal-card .est{color:#ffc83d;font-size:.7rem}
 .cal-card p{color:var(--muted);font-size:.82rem;line-height:1.5}
-.bloque-calificacion{margin:26px auto 0}
 
 /* Footer */
 footer.foot2{background:#040a18;padding:36px 20px 20px}
@@ -90,10 +89,18 @@ footer.foot2{background:#040a18;padding:36px 20px 20px}
   box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 6px 16px rgba(0,0,0,.25);color:#eef3fa;font-size:.92rem;font-weight:700;
   cursor:default;user-select:none}
 .foot-pagos li:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: linear-gradient(180deg,#0f1b31,#0a1325); } /* tienda y vender: estilo original */
-.fp-nequi,.fp-bcol{width:12px;height:12px;border-radius:50%;flex-shrink:0}
-.fp-nequi{background:#da0081;box-shadow:0 0 0 3px rgba(218,0,129,.25)}
-.fp-bcol{background:#fdda24;box-shadow:0 0 0 3px rgba(253,218,36,.25)}
-.fp-efectivo{width:22px;height:22px;flex-shrink:0;fill:rgba(62,207,142,.16);stroke:#3ecf8e;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+/* Insignias de cada medio de pago: cuadrito con el color de la marca y su inicial (no son los logos oficiales) */
+.fp-ico{position:relative;display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;flex-shrink:0;overflow:hidden;
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-size:.95rem;font-weight:800;line-height:1;letter-spacing:0;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18)}
+.fp-ico::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.28),rgba(255,255,255,0) 48%);pointer-events:none}
+.fp-ico-nequi{background:linear-gradient(140deg,#ff3fae 0%,#da0081 52%,#8a0a78 100%);color:#fff;text-shadow:0 1px 1px rgba(80,0,60,.45);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18),0 3px 10px rgba(218,0,129,.38)}
+.fp-ico-bcol{background:linear-gradient(140deg,#fff07a 0%,#fdda24 50%,#e3b400 100%);color:#1d1b1a;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(0,0,0,.14),0 3px 10px rgba(253,218,36,.3)}
+.fp-ico-efe{background:linear-gradient(140deg,#5beaa9 0%,#2fbf7f 52%,#178a59 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(0,0,0,.18),0 3px 10px rgba(62,207,142,.3)}
+.fp-ico-efe svg{width:19px;height:19px;fill:rgba(255,255,255,.22);stroke:#fff;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 /* Clases que reemplazan estilos en linea (necesario para una politica de seguridad estricta) */
 .mt12{margin-top:12px}
 footer .logo-footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { width: 240px; max-width: 100%; height: auto; margin-bottom: 12px; } /* tienda y vender: estilo original */
@@ -102,7 +109,9 @@ footer .logo-footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=ti
   .foot-pagos{flex-direction:column;text-align:center}
   .fp-tit{justify-content:center}
   .foot-pagos ul{justify-content:center;gap:8px}
-  .foot-pagos li{min-width:0;height:42px;padding:0 12px;gap:7px;font-size:.86rem}
+  .foot-pagos li{min-width:0;height:42px;padding:0 11px 0 8px;gap:7px;font-size:.86rem}
+  .fp-ico{width:24px;height:24px;border-radius:7px;font-size:.84rem}
+  .fp-ico-efe svg{width:16px;height:16px}
 }
 
 /* Boton de reseñas siempre visible */

@@ -240,6 +240,115 @@ function mostrarCondicion(id, sinMover) {
   if (!sinMover && window.matchMedia('(max-width: 899px)').matches) detalle.scrollIntoView({ behavior: 'smooth', block: 'start' });
 }
 
+// Temas de "Consulta por tema" editables desde el panel (SQL 28). La pagina trae los textos de fabrica
+// (contenido.js) y, si la base tiene temas, los reemplaza: titulo, texto, foto, orden y cuales se ven.
+// Una sola consulta por visita (se guarda 10 min en la sesion) y en un momento libre, para no frenar la carga.
+// Si la tabla no existe, falla la red o viene vacia, se quedan los de fabrica: la seccion nunca queda en blanco.
+// El texto llega como texto plano (renglones), se escapa y los renglones pasan a <br>: nada de HTML desde la base.
+const K_COND_BASE = 'dc-condiciones-base';
+function escaparCond(t) {
+  return String(t == null ? '' : t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+}
+async function leerCondicionesBase() {
+  try {
+    const g = JSON.parse(sessionStorage.getItem(K_COND_BASE) || 'null');
+    if (g && Date.now() - g.t < 600000 && Array.isArray(g.filas)) return g.filas;
+  } catch (e) { /* sin sesion: se consulta */ }
+  if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') return null;
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/condiciones_temas?select=clave,orden,titulo,texto,foto&activo=eq.true&order=orden.asc,clave.asc',
+      { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+    if (!r.ok) return null;
+    const filas = await r.json();
+    try { sessionStorage.setItem(K_COND_BASE, JSON.stringify({ t: Date.now(), filas: filas })); } catch (e) { /* sin sesion */ }
+    return filas;
+  } catch (e) { return null; }
+}
+function aplicarCondicionesBase(filas) {
+  const menu = document.querySelector('.condiciones-menu');
+  filas = (Array.isArray(filas) ? filas : []).filter((f) => f && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.clave || '') && f.titulo && f.texto);
+  if (!menu || !filas.length) return false;
+  const botones = {};
+  menu.querySelectorAll('.cond-item').forEach((b) => { botones[b.dataset.condicion] = b; });
+  Object.keys(condiciones).forEach((k) => { delete condiciones[k]; });   // mismo objeto que lee el asistente
+  filas.forEach((f) => {
+    condiciones[f.clave] = { titulo: escaparCond(f.titulo), texto: escaparCond(f.texto).replace(/\r?\n/g, '<br>') };
+    let b = botones[f.clave];
+    if (!b) {   // tema nuevo creado en el panel
+      b = document.createElement('button');
+      b.type = 'button'; b.className = 'cond-item'; b.setAttribute('aria-pressed', 'false'); b.dataset.condicion = f.clave;
+      b.innerHTML = '<b class="cond-icono"><i class="fas fa-file-contract" aria-hidden="true"></i></b><strong class="cond-nombre"></strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b>';
+    }
+    delete botones[f.clave];
+    const nombre = b.querySelector('.cond-nombre');
+    if (nombre) nombre.textContent = f.titulo;
+    if (f.foto && /^cd-tema-[a-z]+\.webp$/.test(f.foto)) {
+      let ico = b.querySelector('.cond-icono');
+      if (ico && !ico.classList.contains('cond-foto')) { ico.className = 'cond-icono cond-foto'; ico.innerHTML = '<img width="160" height="160" alt="" loading="lazy" decoding="async">'; }
+      const img = ico && ico.querySelector('img');
+      if (img && img.getAttribute('src') !== '/img/' + f.foto) img.src = '/img/' + f.foto;
+    }
+    menu.appendChild(b);   // queda en el orden de la base
+  });
+  Object.keys(botones).forEach((k) => botones[k].remove());   // ocultos o borrados en el panel
+  const activo = menu.querySelector('.cond-item[aria-pressed="true"]');
+  const id = activo ? activo.dataset.condicion : (menu.querySelector('.cond-item') || { dataset: {} }).dataset.condicion;
+  if (id && condiciones[id]) mostrarCondicion(id, true);
+  return true;
+}
+async function cargarCondicionesBase() {
+  if (!document.querySelector('.condiciones-menu')) return;
+  aplicarCondicionesBase(await leerCondicionesBase());
+}
+
+// =============================================
+// FOTOS DE LA PAGINA CAMBIABLES DESDE EL ADMIN (SQL 29, tabla fotos_sitio)
+// Cada foto cambiable lleva data-foto="clave" en el HTML. Si la clave tiene fila en la base, se pone esa
+// foto (solo si viene de la carpeta sitio/ del almacen publico), su descripcion y su encuadre (object-position).
+// Si no tiene fila, o la base falla, se queda la foto de fabrica. Lo ultimo que se supo se guarda en el
+// navegador: al volver, la foto nueva sale de una vez; se pregunta otra vez a la base cada 10 minutos.
+// =============================================
+const K_FOTOS = 'dc-fotos-sitio';
+function urlFotoValida(u) {
+  if (typeof SUPABASE_URL === 'undefined' || typeof u !== 'string') return false;
+  const base = SUPABASE_URL + '/storage/v1/object/public/daviercell/sitio/';
+  return u.indexOf(base) === 0 && /^[A-Za-z0-9_-]+\.webp$/.test(u.slice(base.length));
+}
+function aplicarFotosSitio(filas) {
+  const mapa = {};
+  (Array.isArray(filas) ? filas : []).forEach(function (f) {
+    if (f && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.clave || '') && urlFotoValida(f.url)) mapa[f.clave] = f;
+  });
+  document.querySelectorAll('img[data-foto]').forEach(function (img) {
+    if (img.dataset.fotoOriginal === undefined) { img.dataset.fotoOriginal = img.getAttribute('src') || ''; img.dataset.altOriginal = img.getAttribute('alt') || ''; }
+    const f = mapa[img.dataset.foto];
+    const src = f ? f.url : img.dataset.fotoOriginal;
+    if (img.getAttribute('src') !== src) img.setAttribute('src', src);
+    // la descripcion solo cambia en las fotos que la tienen (las decorativas siguen con alt="")
+    img.alt = f && f.alt && img.dataset.altOriginal ? f.alt : img.dataset.altOriginal;
+    img.style.objectPosition = f && /^\d{1,3}% \d{1,3}%$/.test(f.enfoque || '') ? f.enfoque : '';
+  });
+}
+function leerFotosGuardadas() {
+  try { const g = JSON.parse(localStorage.getItem(K_FOTOS) || 'null'); return g && Array.isArray(g.filas) ? g : null; } catch (e) { return null; }
+}
+async function cargarFotosSitio() {
+  const g = leerFotosGuardadas();
+  if (g && Date.now() - g.t < 600000) return;
+  if (typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') return;
+  try {
+    const r = await fetch(SUPABASE_URL + '/rest/v1/fotos_sitio?select=clave,url,alt,enfoque',
+      { headers: { apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY } });
+    if (!r.ok && r.status !== 404) return;   // falla pasajera: se queda lo que ya habia
+    const filas = r.ok ? await r.json() : [];  // 404 = la tabla aun no existe: fotos de fabrica
+    try { localStorage.setItem(K_FOTOS, JSON.stringify({ t: Date.now(), filas: filas })); } catch (e) { /* sin almacenamiento */ }
+    aplicarFotosSitio(filas);
+  } catch (e) { /* sin red: se quedan las que hay */ }
+}
+// Lo guardado se aplica YA (antes de que se vea la pagina); la consulta va en un momento libre
+(function () { const g = leerFotosGuardadas(); if (g && g.filas.length) aplicarFotosSitio(g.filas); })();
+(window.requestIdleCallback || function (fn) { return setTimeout(fn, 1500); })(function () { cargarFotosSitio(); }, { timeout: 5000 });
+
 function toggleTerminos() {
   const cuerpo = document.getElementById('cond-terminos-completos');
   const boton = document.getElementById('cond-leer');
@@ -357,6 +466,8 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   if (document.getElementById('detalle-condicion')) mostrarCondicion('revision-presupuesto', true);
+  // y despues, en un momento libre, lo que Davier haya cambiado en el panel (SQL 28)
+  (window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); })(function () { cargarCondicionesBase(); }, { timeout: 4000 });
   // Se abre la seccion de la direccion con la que se entro (ej. daviercell.com/tienda), sin tocar
   // la direccion: los enlaces de confirmacion de cuenta traen datos en el #hash que lee cuenta.js
   mostrarSeccion(seccionDeRuta(location.pathname), { historial: 'ninguno' });
