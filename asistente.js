@@ -233,7 +233,7 @@
       preguntar(t);
     });
 
-    const pie = el('p', 'as-pie', 'Asistente automático. No escribas contraseñas ni datos bancarios. Lo que no sé responder se guarda, sin tus datos, para aprender.');
+    const pie = el('p', 'as-pie', 'Asistente automático con apoyo de inteligencia artificial. No escribas contraseñas ni datos bancarios. Lo que no sé responder se guarda, sin tus datos, para aprender.');
 
     panel.appendChild(cab);
     panel.appendChild(lista);
@@ -793,7 +793,8 @@
   // en la base, y la funcion bloquea toda cifra que no venga de ahi. Si no esta segura, pasa a WhatsApp.
   // Si falla, se acaba el cupo o demora, devuelve null y el chat sigue con el motor de siempre (el cliente no nota nada).
   const IA_URL = SUPABASE_URL + '/functions/v1/asistente-ia';
-  const IA_EN_PAGINA = false;   // FASE 3: se enciende cuando Davier lo apruebe (necesita el SQL 27: topes por dia y por cliente)
+  const IA_EN_PAGINA = true;    // ENCENDIDA 2026-12-20 (aprobada por Davier). Topes por dia y por persona en el SQL 27;
+                                // para apagarla sin publicar: update asistente_ia_ajustes set activo = false where id = 1;
   const IA_ESPERA = 15000;
   let iaFallo = null;           // por que no contesto la IA (para la barra del modo prueba)
   function iaModelo() {
