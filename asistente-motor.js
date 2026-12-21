@@ -200,18 +200,21 @@
   // Mensajes que no son preguntas: saludo, gracias, despedida, "quiero hablar con una persona"
   const CORTESIA = /\b(chao|adios|bye|gracias|grax|thanks|muy amable|amable|agradezco|excelente|perfecto|genial|chevere|bacano|hola+|holi|ola|hey|hello|hi|saludos|buen|buena|buenas|buenos|dia|dias|tardes|noches|que tal|como estas|como esta|hasta luego|nos vemos)\b/g;
   const SALUDOS = /^(hola+|holi|buenas|buenos dias|buenas tardes|buenas noches|buen dia|hey|ola|saludos|que tal|como estas|como esta|hello|hi)( .*)?$/;
+  // Charla de cortesia en frases completas ("¿que tal ha estado tu dia?", "como te ha ido", "como amaneciste"):
+  // solo frases enteras, para no tocar preguntas reales ("estado de mi reparacion", "como va mi pedido")
+  const CHARLA = /\b(como (te|le|les) (ha|han) ido|como (te|le|les) (va|fue)|como (vas|van|andas|anda)|como (has|ha|han) estado|(ha|has|han) estado (tu|su) dia|(tu|su) dia|como (amaneciste|amanecio|amaneces|amanecieron)|como (te|se) (encuentra|encuentras|encuentran)|espero (que )?(estes|este|esten|te encuentres|se encuentre) bien|quiubo|quibo|que mas|y (tu|usted|ustedes)|eres muy (amable|atento|atenta|chevere)|todo bien)\b/g;
   function intencion(texto) {
     const n = norm(texto);
     if (!n) return null;
     if (/\b(asesor|asesora|humano|persona real|una persona|alguien real|hablar con (alguien|davier|el tecnico|un tecnico|una persona|ustedes)|operador|agente)\b/.test(n)) return 'humano';
-    const resto = palabras(n.replace(CORTESIA, ' '));
+    const resto = palabras(n.replace(CHARLA, ' ').replace(CORTESIA, ' '));
     // "me pueden ayudar (con mi celular)", "tengo una pregunta", "necesito informacion": pide ayuda sin decir el tema
     const pideAyuda = /\b(ayuda|ayudar|ayudame|ayudarme|ayudan|colaborar|colaborarme|orientar|orientarme|pregunta|consulta|duda|dudas|inquietud|informacion|info)\b/.test(n);
     if (resto.length && !(pideAyuda && resto.every(function (w) { return w === 'celular'; }))) return null;
     if (/\b(gracias|grax|thanks|muy amable|te agradezco|excelente|perfecto|genial|chevere|bacano)\b/.test(n)) return 'gracias';
     if (/\b(chao|adios|hasta luego|nos vemos|bye)\b/.test(n)) return 'adios';
     if (pideAyuda) return 'ayuda';
-    if (SALUDOS.test(n)) return 'saludo';
+    if (SALUDOS.test(n) || n.search(CHARLA) >= 0) return 'saludo';
     if (/^(si|sii+|claro|ok|okey|dale|listo|vale)$/.test(n)) return 'si';
     if (/^(no+|nop|nel)$/.test(n)) return 'no';
     return null;
