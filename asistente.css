@@ -66,6 +66,14 @@ html.as-abierto .as-burbuja { transform: scale(.92); }
 .as-sirvio { font-size: .78rem; color: #a3b0bd; margin-right: 2px; }
 .as-mini { min-width: 44px; min-height: 32px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.2); border-radius: 999px; background: transparent; color: #d5dde6; font: inherit; font-size: .8rem; cursor: pointer; }
 .as-mini:hover { border-color: #a3d8b8; color: #fff; }
+/* boton "Escuchar" de cada respuesta (voz del navegador) */
+.as-voz { display: inline-flex; align-items: center; min-height: 32px; padding: 4px 10px; border: 1px solid rgba(255,255,255,.18); border-radius: 999px; background: transparent; color: #b9c6d2; font: inherit; font-size: .76rem; font-weight: 700; cursor: pointer; }
+.as-voz > span { display: inline-flex; align-items: center; gap: 5px; }
+.as-voz > span[hidden] { display: none; }
+.as-voz .as-ico { width: 15px; height: 15px; }
+.as-voz:hover { border-color: #a3d8b8; color: #fff; }
+.as-voz.as-voz-on { border-color: #a3d8b8; background: rgba(78,172,160,.22); color: #fff; }
+.as-voz:focus-visible { outline: 3px solid #a3d8b8; outline-offset: 2px; }
 
 .as-escribiendo { display: flex; gap: 4px; padding: 13px 14px; }
 .as-escribiendo span { width: 7px; height: 7px; border-radius: 50%; background: #a3d8b8; opacity: .4; animation: as-punto 1s infinite; }
@@ -170,6 +178,8 @@ html[data-tema="claro"] .as-opcion.as-sec { background: transparent; border-colo
 html[data-tema="claro"] .as-opcion.as-wa { background: #e6f9ee; border-color: #7fd6a4; color: #0f7a43; }
 html[data-tema="claro"] .as-sirvio { color: #4a5f80; }
 html[data-tema="claro"] .as-mini { border-color: #cfd8e6; color: #56616d; }
+html[data-tema="claro"] .as-voz { border-color: #cfd8e6; color: #4a5f80; }
+html[data-tema="claro"] .as-voz.as-voz-on { border-color: #408e84; background: #e7efe9; color: #306c64; }
 html[data-tema="claro"] .as-prod { background: #fff; border-color: #d8e2f2; }
 html[data-tema="claro"] .as-prod-precio { color: #1a4d4b; }
 html[data-tema="claro"] .as-chip { background: #fff; border-color: #d3deef; color: #56616d; }

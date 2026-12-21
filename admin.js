@@ -3701,10 +3701,12 @@
       token: async function () { const s = await sb.auth.getSession(); return s.data && s.data.session ? s.data.session.access_token : null; }
     });
   }
-  // Modelos de Cloudflare para comparar en la prueba (la funcion asistente-ia solo acepta estos)
+  // Modelos de Cloudflare para comparar en la prueba (la funcion asistente-ia solo acepta estos;
+  // 'cadena' = igual que en la pagina: si uno falla o no pasa la revision, sigue el otro y al final el motor)
   const K_IA_MODELO = 'dc-admin-ia-modelo';
   const IA_MODELOS = [
     ['', 'Apagada (solo el motor de siempre)'],
+    ['cadena', 'Como en la página: Llama 8B → Gemma 4 → Mistral → motor de siempre'],
     ['@cf/meta/llama-3.1-8b-instruct', 'Llama 3.1 8B (rápida, la que más preguntas aguanta)'],
     ['@cf/google/gemma-4-26b-a4b-it', 'Gemma 4 (equilibrada)'],
     ['@cf/mistral/mistral-small-3.1-24b-instruct', 'Mistral Small 3.1'],
@@ -3726,7 +3728,7 @@
     sel.addEventListener('change', function () { try { localStorage.setItem(K_IA_MODELO, sel.value); } catch (e) { /* sin guardar */ } });
     caja.appendChild(lab);
     caja.appendChild(sel);
-    caja.appendChild(el('p', 'ad-meta', 'Encendida, la IA contesta solo lo que el asistente no sabe y la charla (hola, gracias). Usa solo el texto de la página, lo que le enseñaste y los precios reales de la tienda; si no está segura, pasa al cliente a WhatsApp. En la página sigue apagada hasta que lo apruebes.'));
+    caja.appendChild(el('p', 'ad-meta', 'Encendida, la IA contesta solo lo que el asistente no sabe y la charla (hola, gracias). Usa solo el texto de la página, lo que le enseñaste y los precios reales de la tienda; si no está segura, pasa al cliente a WhatsApp. En la página trabaja «Como en la página»: si un motor se cae, demora o contesta mal, sigue el siguiente, y si los tres fallan contesta el motor de siempre.'));
     return caja;
   }
   function ladoInicial(nota) {

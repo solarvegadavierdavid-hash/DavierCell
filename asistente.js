@@ -123,6 +123,130 @@
   function bajar() { requestAnimationFrame(function () { lista.scrollTop = lista.scrollHeight; }); }
   function waEnlace(texto) { return 'https://wa.me/' + WHATSAPP + '?text=' + encodeURIComponent(texto); }
 
+  // ---------- voz: "Escuchar" lee un mensaje en voz alta ----------
+  // Usa la voz del propio navegador (gratis, no pasa por nuestro servidor) y escoge la mas natural que tenga.
+  // Lee el texto tal como se ve al pulsar: si el cliente tradujo la pagina con el navegador, lo lee en su idioma.
+  // Nunca habla solo: solo cuando el cliente pulsa el boton.
+  const VOZ = !!window.speechSynthesis && typeof window.speechSynthesis.speak === 'function' && typeof window.SpeechSynthesisUtterance === 'function';
+  const ICO_VOZ = 'M11 5 6 9H3v6h3l5 4V5z|M15.5 8.5a5 5 0 0 1 0 7|M18.5 5.5a9 9 0 0 1 0 13';
+  const ICO_PARAR = 'M7 7h10v10H7z';
+  let vozBoton = null;   // boton del mensaje que se esta leyendo
+  let vozTurno = 0;      // cambia en cada lectura: los avisos de una lectura vieja no tocan la nueva
+  if (VOZ) {
+    try {
+      speechSynthesis.getVoices();   // Chrome carga la lista de voces solo despues de pedirla una vez
+      if (speechSynthesis.addEventListener) speechSynthesis.addEventListener('voiceschanged', function () { /* lista lista */ });
+    } catch (e) { /* sin voces */ }
+    window.addEventListener('pagehide', function () { pararVoz(); });
+  }
+  function idiomaVoz() {
+    // el traductor del navegador cambia el lang de <html> (es-CO -> en, pt...)
+    return String(document.documentElement.getAttribute('lang') || 'es').toLowerCase().replace('_', '-') || 'es';
+  }
+  function elegirVoz(lang) {
+    let voces = [];
+    try { voces = speechSynthesis.getVoices() || []; } catch (e) { voces = []; }
+    const base = lang.split('-')[0];
+    const delIdioma = voces.filter(function (v) { return String(v.lang || '').toLowerCase().replace('_', '-').split('-')[0] === base; });
+    if (!delIdioma.length) return null;
+    const REGIONES = ['es-co', 'es-mx', 'es-us', 'es-419', 'es-es'];
+    const puntos = function (v) {
+      const n = String(v.name || '').toLowerCase();
+      const l = String(v.lang || '').toLowerCase().replace('_', '-');
+      let p = 0;
+      if (/natural|neural|online|enhanced|premium|mejorad/.test(n)) p += 40;   // voces humanas (Edge, iPhone, Android)
+      if (/google/.test(n)) p += 25;
+      if (/espeak|compact|robot/.test(n)) p -= 50;
+      if (l === lang) p += 15;
+      if (base === 'es') { const i = REGIONES.indexOf(l); if (i >= 0) p += 12 - i * 2; }   // acento latino primero
+      if (/salome|paulina|dalia|elena|helena|sabina|monica|paloma|lupe|marisol|ximena/.test(n)) p += 6;   // voces suaves conocidas
+      return p;
+    };
+    return delIdioma.slice().sort(function (a, b) { return puntos(b) - puntos(a); })[0];
+  }
+  // Texto en frases cortas: algunos navegadores se callan a los ~15 s si se les da todo de una vez
+  function trozosVoz(t) {
+    let s = String(t || '').replace(/https?:\/\/\S+/g, ' ');
+    try { s = s.replace(/\p{Extended_Pictographic}/gu, ' '); } catch (e) { /* navegador viejo */ }
+    s = s.replace(/\$\s?(\d[\d.,]*\d|\d)/g, '$1 pesos').replace(/[›»•*_#|]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return [];
+    // "70.000", "3,5" y "9:00" no son fin de frase: se protegen mientras se parte
+    s = s.replace(/(\d)([.,:])(?=\d)/g, function (x, d, c) { return d + (c === '.' ? '\u0001' : c === ',' ? '\u0002' : '\u0003'); });
+    const frases = (s.match(/[^.!?;:]+[.!?;:]*\s*/g) || [s]).map(function (f) { return f.replace(/\u0001/g, '.').replace(/\u0002/g, ',').replace(/\u0003/g, ':'); });
+    const out = [];
+    let cur = '';
+    frases.forEach(function (f) {
+      f = f.trim();
+      while (f.length > 200) {   // frase larguisima: se corta en una coma o un espacio
+        let corte = f.lastIndexOf(',', 200);
+        if (corte < 80) corte = f.lastIndexOf(' ', 200);
+        if (corte < 1) corte = 200;
+        if (cur) { out.push(cur); cur = ''; }
+        out.push(f.slice(0, corte + 1).trim());
+        f = f.slice(corte + 1).trim();
+      }
+      if (!f) return;
+      if (cur && (cur + ' ' + f).length > 200) { out.push(cur); cur = f; } else cur = cur ? cur + ' ' + f : f;
+    });
+    if (cur) out.push(cur);
+    return out;
+  }
+  function marcarVoz(b, leyendo) {
+    b.setAttribute('aria-pressed', leyendo ? 'true' : 'false');
+    b.classList.toggle('as-voz-on', leyendo);
+    b.querySelector('.as-voz-si').hidden = leyendo;
+    b.querySelector('.as-voz-no').hidden = !leyendo;
+  }
+  function pararVoz() {
+    vozTurno++;
+    if (vozBoton) marcarVoz(vozBoton, false);
+    vozBoton = null;
+    try { if (VOZ && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) { /* nada */ }
+  }
+  function leerEnVoz(b, fila) {
+    const eraEste = vozBoton === b;
+    pararVoz();
+    if (eraEste) return;   // segundo toque = detener
+    const nodo = fila.querySelector('.as-texto');
+    const partes = trozosVoz(nodo ? (nodo.innerText || nodo.textContent) : '');
+    if (!partes.length) return;
+    const lang = idiomaVoz();
+    const voz = elegirVoz(lang);
+    const turno = ++vozTurno;
+    vozBoton = b;
+    marcarVoz(b, true);
+    try {
+      if (speechSynthesis.paused) speechSynthesis.resume();
+      partes.forEach(function (p, i) {
+        const u = new SpeechSynthesisUtterance(p);
+        u.lang = voz ? voz.lang : lang;
+        if (voz) u.voice = voz;
+        u.rate = 0.95;   // un poquito mas despacio: suena tranquilo y se entiende mejor
+        u.pitch = 1;
+        u.volume = 1;
+        u.onerror = function () { if (turno === vozTurno) pararVoz(); };
+        if (i === partes.length - 1) u.onend = function () { if (turno === vozTurno) pararVoz(); };
+        speechSynthesis.speak(u);
+      });
+    } catch (e) { pararVoz(); }
+  }
+  function botonVoz(fila) {
+    const b = el('button', 'as-voz');
+    b.type = 'button';
+    b.title = 'Escuchar este mensaje en voz alta';
+    const si = el('span', 'as-voz-si');
+    si.appendChild(ico(ICO_VOZ));
+    si.appendChild(el('span', '', 'Escuchar'));
+    const no = el('span', 'as-voz-no');
+    no.appendChild(ico(ICO_PARAR));
+    no.appendChild(el('span', '', 'Detener'));
+    b.appendChild(si);
+    b.appendChild(no);
+    marcarVoz(b, false);
+    b.addEventListener('click', function () { leerEnVoz(b, fila); });
+    return b;
+  }
+
   // ---------- aprender: anota en silencio lo que no supo (SQL 24) ----------
   // Solo el texto de la pregunta, sin nada del cliente; la base ademas tapa correos y numeros largos.
   // Davier lo ve en /admin > Asistente > "Lo que no supo" y le ensena con un toque. Una vez por pregunta y visita.
@@ -299,6 +423,7 @@
       acciones.appendChild(a);
     }
     if (m.de !== 'yo') botonesContacto(m.t, x.accion === 'whatsapp' || !!x.wa).forEach(function (b) { acciones.appendChild(b); });
+    if (m.de !== 'yo' && VOZ) acciones.appendChild(botonVoz(fila));
     if (acciones.childNodes.length) fila.appendChild(acciones);
     lista.appendChild(fila);
     bajar();
@@ -589,6 +714,7 @@
   async function preguntar(texto) {
     texto = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 300);
     if (!texto) return;
+    iaFallo = null;   // el aviso de la barra de prueba es solo de esta pregunta
     quitarTemporales();
     rapidas.hidden = true;
     mensaje('yo', texto);
@@ -900,6 +1026,9 @@
     // en el panel no esta la tienda: se explica que en la pagina primero la revisa
     if (tiendaVacia) dice = 'En la página primero busca «' + tiendaVacia + '» en la tienda y, si lo encuentra, muestra los productos. Si no lo encuentra: ' + dice.charAt(0).toLowerCase() + dice.slice(1);
     caja.appendChild(el('p', '', dice));
+    // cadena de motores: cuales fallaron antes del que contesto
+    const intentos = o.tipo === 'ia' && Array.isArray(o.ia.intentos) ? o.ia.intentos : [];
+    if (intentos.length) caja.appendChild(el('p', '', 'Antes probó: ' + intentos.map(function (x) { return nombreModelo(x.modelo) + ' (' + (IA_MOTIVOS[x.motivo] || (x.motivo === 'no_contesto' ? 'no contestó a tiempo' : x.motivo || '')) + ')'; }).join(' · ') + '.'));
     if (iaFallo && o.tipo !== 'ia') caja.appendChild(el('p', '', IA_FALLOS[iaFallo] || ('La IA no contestó (' + iaFallo + '): siguió el motor de siempre.')));
     if (o.tipo === 'ia' && o.ia.crudo) {
       const d = el('details', 'as-prueba-crudo');
@@ -1079,6 +1208,7 @@
   function cerrar() {
     if (!abierto) return;
     abierto = false;
+    pararVoz();
     panel.classList.remove('visible');
     panel.hidden = true;
     burbuja.setAttribute('aria-expanded', 'false');
@@ -1090,6 +1220,7 @@
   }
   function borrarConversacion() {
     if (!PRUEBA && !confirm('¿Borrar la conversación de este navegador? Las preguntas que enviaste a un asesor siguen llegando aquí.')) return;
+    pararVoz();
     historial = [];
     guardar(K_HIST, historial);
     pintarHistorial();
