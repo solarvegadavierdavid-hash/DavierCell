@@ -6,11 +6,6 @@
    Cargar despues de inicio.css (reutiliza .ico).
    ===================================================================== */
 #tecnico { --tc-azul: #8fd5c5; --tc-azul-2: #55b2a6; --tc-linea: rgba(134,201,192,.35); --tc-tarjeta: rgba(20,31,40,.72); --tc-texto: #e9f1ed; }
-#tecnico { background:
-    radial-gradient(900px 520px at 78% 22%, rgba(82,178,165,.22), transparent 65%),
-    radial-gradient(700px 420px at 12% 10%, rgba(143,213,197,.08), transparent 60%),
-    radial-gradient(1100px 500px at 50% 100%, rgba(68,152,141,.14), transparent 70%),
-    #040b1b; }
 #tecnico .ico { stroke: var(--tc-azul); }
 
 /* ---------- Bloque principal ---------- */
@@ -40,8 +35,6 @@
 @media (prefers-reduced-motion: reduce) { .tc-boton { transition: none; } .tc-boton:hover { transform: none; } }
 
 /* ---------- Tema claro ---------- */
-html[data-tema="claro"] #tecnico { background:
-    radial-gradient(900px 520px at 78% 22%, rgba(82,178,165,.12), transparent 65%), #f7f4ee; }
 html[data-tema="claro"] #tecnico .ico { stroke: #1a4d4b; }
 html[data-tema="claro"] .tc-pill { color: #14202b; background: #fff; border-color: rgba(26,77,75,.35); box-shadow: 0 4px 16px rgba(20,32,43,.1); }
 html[data-tema="claro"] .tc-pill:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; border-color: rgba(10,108,255,.35); box-shadow: 0 4px 16px rgba(10,60,160,.1); } /* tienda y vender: estilo original */

@@ -603,7 +603,7 @@
     foto.setAttribute('aria-label', 'Ver ' + p.nombre);
     const imgCard = imagen(p.imagenes && p.imagenes[0], p.nombre);
     foto.appendChild(imgCard);
-    activarZoom(foto, imgCard, 2, false, false);
+    activarZoom(foto, imgCard, 2);
     if (!p.disponible) foto.appendChild(el('span', 't-badge agotado', 'Agotado'));
     foto.addEventListener('click', function () { abrirDetalle(p); });
 
@@ -634,7 +634,7 @@
     if (p.disponible && window.DCCarrito) {
       const add = el('button', 't-add');
       add.type = 'button';
-      add.setAttribute('aria-label', 'Agregar ' + p.nombre + ' al carrito');
+      add.setAttribute('aria-label', 'Agregar al carrito: ' + p.nombre);
       add.appendChild(window.DCCarrito.imagen());
       add.appendChild(el('span', '', 'Agregar al carrito'));
       add.addEventListener('click', function () { window.DCCarrito.agregar(p, add); });
@@ -653,6 +653,7 @@
     b.type = 'button';
     b.dataset.codigo = p.codigo;
     const ico = el('span', clase + '-ico');
+    ico.setAttribute('aria-hidden', 'true');
     ico.appendChild(icono('far fa-heart'));
     b.appendChild(ico);
     if (conTexto) b.appendChild(el('span', clase + '-txt'));
@@ -673,7 +674,7 @@
     const i = b.querySelector('i');
     if (i) i.className = (si ? 'fas' : 'far') + ' fa-heart';
     const txt = b.querySelector('[class$="-txt"]');
-    if (txt) txt.textContent = si ? 'En tu lista de favoritos' : 'Agregar a la lista de favoritos';
+    if (txt) txt.textContent = si ? 'En tus favoritos' : 'Agregar a favoritos';
     else b.setAttribute('aria-label', (si ? 'Quitar de favoritos: ' : 'Agregar a favoritos: ') + (nombre || ''));
     if (si) b.title = 'Quitar de favoritos'; else b.title = 'Agregar a favoritos';
   }
@@ -1032,15 +1033,14 @@
     }, 1000);
   }
 
-  // Zoom con el cursor: la imagen se agranda y se desplaza siguiendo el mouse (o el dedo)
-  function activarZoom(caja, img, base, tactil, rueda) {
+  // Zoom de las tarjetas: con el mouse encima, la foto se agranda y sigue al cursor.
+  // (La ficha del producto usa la lupa tipo Mercado Libre: lupaFicha.)
+  function activarZoom(caja, img, base) {
     let activo = false;
-    let escala = base;
-    let tipo = 'mouse';
 
     function tope() {
       const r = img.naturalWidth && img.clientWidth ? img.naturalWidth / img.clientWidth : base;
-      return Math.max(1.5, Math.min(3, r * 1.6));
+      return Math.max(1.3, Math.min(3, r * 1.6));   // no agranda mas de lo que la foto aguanta
     }
     function mover(e) {
       const r = caja.getBoundingClientRect();
@@ -1052,10 +1052,9 @@
     function entrar(e) {
       if (img.dataset.fallo) return;
       activo = true;
-      escala = Math.min(base, tope());
       caja.classList.add('zoom');
       mover(e);
-      img.style.transform = 'scale(' + escala.toFixed(2) + ')';
+      img.style.transform = 'scale(' + Math.min(base, tope()).toFixed(2) + ')';
     }
     function salir() {
       activo = false;
@@ -1064,25 +1063,9 @@
       img.style.transformOrigin = '';
     }
 
-    caja.addEventListener('pointerdown', function (e) { tipo = e.pointerType || 'mouse'; });
     caja.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') entrar(e); });
     caja.addEventListener('pointermove', function (e) { if (activo) mover(e); });
     caja.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') salir(); });
-    if (tactil) {
-      caja.addEventListener('click', function (e) {
-        if (tipo === 'mouse') return;
-        if (activo) salir(); else entrar(e);
-      });
-    }
-    if (rueda) {
-      caja.addEventListener('wheel', function (e) {
-        if (!activo) return;
-        e.preventDefault();
-        escala = Math.max(1.3, Math.min(tope(), escala + (e.deltaY < 0 ? 0.2 : -0.2)));
-        img.style.transform = 'scale(' + escala.toFixed(2) + ')';
-        mover(e);
-      }, { passive: false });
-    }
   }
   let modal = null;
   let ultimoFoco = null;
@@ -1114,7 +1097,7 @@
   // ---------- Compartir este producto: WhatsApp, Facebook, copiar enlace y (en celular) el menu del telefono ----------
   function bloqueCompartir(p) {
     const caja = el('div', 'tm-compartir');
-    caja.appendChild(el('p', 'tm-compartir-tit', 'Compartir este producto'));
+    caja.appendChild(el('p', 'tm-compartir-tit', 'Compartir este producto:'));
     const fila = el('div', 'tm-compartir-fila');
     const url = enlaceProducto(p);
     const texto = 'Mira este producto en DAVIERCELL: ' + p.nombre + ' - ' + peso.format(precioFinal(p));
@@ -1269,38 +1252,71 @@
     b.id = 'tm-op';
     b.setAttribute('role', 'region');
     b.setAttribute('aria-labelledby', 'tm-op-tit');
+    // Cabecera: titulo + sello de que cada opinion se revisa (es cierto: se aprueban en /admin)
+    const cabeza = el('div', 'tm-op-cabeza');
     const h = el('h4', 'tm-op-titulo', 'Opiniones del producto');
     h.id = 'tm-op-tit';
+    const sello = el('p', 'tm-op-sello');
+    sello.appendChild(svgFicha('escudo', 'tm-op-sello-ico'));
+    sello.appendChild(document.createTextNode('Revisamos cada opinión antes de publicarla'));
+    cabeza.appendChild(h);
+    cabeza.appendChild(sello);
+    // Dos columnas (como los marketplaces): a la izquierda el resumen y la invitacion a opinar;
+    // a la derecha lo que dicen los clientes (o el estado vacio). En celular queda una debajo de otra.
+    const cuerpo = el('div', 'tm-op-cuerpo');
+    const lado = el('div', 'tm-op-lado');
     const resumen = el('div', 'tm-op-resumen');
+    const cta = el('div', 'tm-op-cta');
+    cta.hidden = true;   // aparece cuando se sabe si el visitante tiene sesion y si ya califico
+    lado.appendChild(resumen);
+    lado.appendChild(cta);
+    const principal = el('div', 'tm-op-principal');
     const mia = el('div', 'tm-op-mia');
+    const vacio = el('div', 'tm-op-vacio-caja');
+    const vIco = el('span', 'tm-op-vacio-ico');
+    vIco.appendChild(svgFicha('charla'));
+    vacio.appendChild(vIco);
+    vacio.appendChild(el('p', 'tm-op-vacio-tit', 'Todavía no hay opiniones'));
+    vacio.appendChild(el('p', 'tm-op-vacio', 'Sé el primero en contar qué tal te pareció. Tu opinión ayuda a otros clientes a decidir.'));
     const lista = el('div', 'tm-op-lista');
-    b.appendChild(h);
-    b.appendChild(resumen);
-    b.appendChild(mia);
-    b.appendChild(lista);
-    opiniones.actual = { p: p, resumen: resumen, mia: mia, lista: lista };
+    principal.appendChild(mia);
+    principal.appendChild(vacio);
+    principal.appendChild(lista);
+    cuerpo.appendChild(lado);
+    cuerpo.appendChild(principal);
+    b.appendChild(cabeza);
+    b.appendChild(cuerpo);
+    const a = { p: p, bloque: b, resumen: resumen, mia: mia, lista: lista, cta: cta, vacio: vacio };
+    opiniones.actual = a;
     const o = opiniones.mapa[p.id];
     if (o) {
-      pintarResumenOp(resumen, o.total, o.promedio, null);
+      pintarResumenOp(a, o.total, o.promedio, null);
       cargarDetalleOp(p, false);
     } else {
-      pintarResumenOp(resumen, 0, 0, null);
+      pintarResumenOp(a, 0, 0, [0, 0, 0, 0, 0]);
     }
-    pintarMiOpinion(p, mia);
+    pintarMiOpinion(p, a);
     return b;
   }
 
-  function pintarResumenOp(caja, total, promedio, conteo) {
+  function pintarResumenOp(a, total, promedio, conteo) {
+    const caja = a.resumen;
     caja.textContent = '';
-    if (!total) {
-      caja.appendChild(el('p', 'tm-op-vacio', 'Este producto aún no tiene opiniones. Si ya lo tienes, cuéntales a otros clientes qué tal te pareció.'));
-      return;
+    a.vacio.hidden = total > 0;
+    a.bloque.classList.toggle('sin-op', !total);   // en celular se muestra mas compacto
+    const izq = el('div', 'tm-op-score' + (total ? '' : ' sin-op'));
+    if (total) {
+      izq.appendChild(el('strong', 'tm-op-num', coma(promedio)));
+      const col = el('div', 'tm-op-score-der');
+      col.appendChild(estrellas(promedio));
+      col.appendChild(el('span', 'tm-op-total', cuantas(total)));
+      izq.appendChild(col);
+      izq.appendChild(el('span', 't-sr', 'Calificación promedio ' + coma(promedio) + ' de 5'));
+    } else {
+      // Sin opiniones: estrellas grises, nunca un promedio inventado
+      izq.appendChild(estrellas(0));
+      izq.appendChild(el('span', 'tm-op-total', 'Sin calificaciones todavía'));
     }
-    const izq = el('div', 'tm-op-score');
-    izq.appendChild(el('strong', 'tm-op-num', coma(promedio)));
-    izq.appendChild(estrellas(promedio));
-    izq.appendChild(el('span', 'tm-op-total', cuantas(total)));
-    izq.appendChild(el('span', 't-sr', 'Calificación promedio ' + coma(promedio) + ' de 5'));
     caja.appendChild(izq);
     if (!conteo) return;
     const ul = el('ul', 'tm-op-barras');
@@ -1323,13 +1339,23 @@
 
   function itemOpinion(x) {
     const art = el('article', 'tm-op-item');
+    // Quien opina: inicial en un circulo, nombre (nombre e inicial del apellido) y fecha
+    const quien = el('div', 'tm-op-quien');
+    const nombre = String(x.nombre || 'Cliente').trim();
+    const avatar = el('span', 'tm-op-avatar', nombre.charAt(0).toUpperCase());
+    avatar.setAttribute('aria-hidden', 'true');
+    quien.appendChild(avatar);
+    const autor = el('div', 'tm-op-autor');
+    autor.appendChild(el('strong', 'tm-op-nombre', nombre));
+    autor.appendChild(el('span', 'tm-op-fecha', fechaOpinion(x.fecha) + (x.editada ? ' · editada' : '')));
+    quien.appendChild(autor);
+    art.appendChild(quien);
     const cab = el('div', 'tm-op-cab');
     cab.appendChild(estrellas(x.estrellas));
     cab.appendChild(el('span', 't-sr', x.estrellas + ' de 5 estrellas. '));
     cab.appendChild(el('strong', 'tm-op-txt-est', TEXTO_ESTRELLAS[x.estrellas] || ''));
     art.appendChild(cab);
     art.appendChild(el('p', 'tm-op-texto', x.comentario));
-    art.appendChild(el('span', 'tm-op-autor', x.nombre + ' · ' + fechaOpinion(x.fecha) + (x.editada ? ' · editada' : '')));
     return art;
   }
 
@@ -1346,7 +1372,7 @@
     }
     const a = opiniones.actual;
     if (!a || a.p !== p || !a.lista.isConnected) return;
-    pintarResumenOp(a.resumen, Number(d.total) || 0, Number(d.promedio) || 0, d.conteo);
+    pintarResumenOp(a, Number(d.total) || 0, Number(d.promedio) || 0, d.conteo || [0, 0, 0, 0, 0]);
     pintarListaOp(a.lista, Array.isArray(d.lista) ? d.lista : []);
   }
   function pintarListaOp(caja, lista) {
@@ -1366,17 +1392,21 @@
     siguientes(3);
   }
 
-  // Zona del cliente: "Calificar este producto", su opinion (en revision o publicada) o el formulario
-  async function pintarMiOpinion(p, caja) {
-    caja.textContent = '';
+  // Zona del cliente. Izquierda (a.cta): invitacion "¿Ya tienes este producto?" con el boton.
+  // Derecha (a.mia): su opinion (en revision o publicada) o el formulario. Nunca las dos a la vez.
+  async function pintarMiOpinion(p, a) {
+    a.mia.textContent = '';
+    // Mientras se confirma la sesion no queda un boton viejo (p. ej. "inicia sesion") que se pueda tocar
+    a.cta.hidden = true;
+    a.cta.textContent = '';
     const C = window.DCCuenta;
-    if (!C || !C.activo() || !C.sesion) return;   // registro apagado: no se puede calificar
+    if (!C || !C.activo() || !C.sesion) { a.cta.hidden = true; return; }   // registro apagado: no se puede calificar
     let s = null;
     try { s = await C.sesion(); } catch (e) { s = null; }
-    if (!caja.isConnected) return;
+    if (!a.mia.isConnected) return;
     if (!s) {
-      caja.textContent = '';
-      caja.appendChild(botonCalificar(function () { C.entrar('Inicia sesión o crea tu cuenta para calificar este producto.'); }));
+      a.mia.textContent = '';
+      invitarOpinion(a, function () { C.entrar('Inicia sesión o crea tu cuenta para calificar este producto.'); }, true);
       return;
     }
     let r;
@@ -1384,21 +1414,33 @@
       r = await s.sb.from('opiniones_productos').select('id,estrellas,comentario,aprobada,editada')
         .eq('producto_id', p.id).eq('cliente_id', s.user.id).maybeSingle();
     } catch (e) { r = { error: e }; }
-    if (!caja.isConnected) return;
-    caja.textContent = '';
-    if (r && r.data) { mostrarMiOpinion(p, caja, s, r.data, ''); return; }
-    caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); }));
+    if (!a.mia.isConnected) return;
+    a.mia.textContent = '';
+    if (r && r.data) { mostrarMiOpinion(p, a, s, r.data, ''); return; }
+    invitarOpinion(a, function () { formularioOpinion(p, a, s, null); }, false);
+  }
+  // Tarjeta de la izquierda que invita a opinar
+  function invitarOpinion(a, alClic, sinSesion) {
+    a.cta.textContent = '';
+    a.cta.hidden = false;
+    a.cta.appendChild(el('p', 'tm-op-cta-tit', '¿Ya tienes este producto?'));
+    a.cta.appendChild(el('p', 'tm-op-cta-txt', 'Califícalo y cuéntales a otros clientes qué tal te pareció.'));
+    a.cta.appendChild(botonCalificar(alClic));
+    if (sinSesion) a.cta.appendChild(el('p', 'tm-op-cta-nota', 'Te pediremos iniciar sesión o crear tu cuenta.'));
+    return a.cta.querySelector('.tm-op-calificar');
   }
   function botonCalificar(alClic) {
     const b = el('button', 'tm-op-calificar');
     b.type = 'button';
-    b.appendChild(el('span', 'tm-op-calificar-est', '★'));
-    b.appendChild(document.createTextNode(' Calificar este producto'));
+    b.appendChild(svgFicha('lapiz', 'tm-op-calificar-ico'));
+    b.appendChild(document.createTextNode('Escribir una opinión'));
     b.addEventListener('click', alClic);
     return b;
   }
 
-  function mostrarMiOpinion(p, caja, s, o, mensaje) {
+  function mostrarMiOpinion(p, a, s, o, mensaje) {
+    const caja = a.mia;
+    a.cta.hidden = true;
     caja.textContent = '';
     const card = el('div', 'tm-op-tuya' + (o.aprobada ? ' ok' : ''));
     const cab = el('div', 'tm-op-cab');
@@ -1421,7 +1463,7 @@
     const acc = el('div', 'tm-op-acc');
     const editar = el('button', 'tm-op-btn', 'Editar');
     editar.type = 'button';
-    editar.addEventListener('click', function () { formularioOpinion(p, caja, s, o); });
+    editar.addEventListener('click', function () { formularioOpinion(p, a, s, o); });
     const borrar = el('button', 'tm-op-btn sec', 'Borrar');
     borrar.type = 'button';
     borrar.addEventListener('click', async function () {
@@ -1432,10 +1474,11 @@
       if (r && r.error) { borrar.disabled = false; window.alert('No pudimos borrar tu opinión. Revisa tu conexión e intenta de nuevo.'); return; }
       if (o.aprobada) cargarDetalleOp(p, true);
       caja.textContent = '';
-      caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); }));
+      const boton = invitarOpinion(a, function () { formularioOpinion(p, a, s, null); }, false);
       const ok = el('p', 'tm-op-gracias', 'Tu opinión se borró.');
       ok.setAttribute('role', 'status');
-      caja.appendChild(ok);
+      a.cta.appendChild(ok);
+      if (boton) boton.focus({ preventScroll: true });   // el boton que tenia el foco ya no existe
     });
     acc.appendChild(editar);
     acc.appendChild(borrar);
@@ -1443,7 +1486,9 @@
     caja.appendChild(card);
   }
 
-  function formularioOpinion(p, caja, s, actual) {
+  function formularioOpinion(p, a, s, actual) {
+    const caja = a.mia;
+    a.cta.hidden = true;
     caja.textContent = '';
     const f = el('form', 'tm-op-form');
     f.id = 'tm-op-form';
@@ -1519,8 +1564,10 @@
     const cancelar = el('button', 'tm-op-btn sec', 'Cancelar');
     cancelar.type = 'button';
     cancelar.addEventListener('click', function () {
-      if (actual) mostrarMiOpinion(p, caja, s, actual, '');
-      else { caja.textContent = ''; caja.appendChild(botonCalificar(function () { formularioOpinion(p, caja, s, null); })); }
+      if (actual) { mostrarMiOpinion(p, a, s, actual, ''); return; }
+      caja.textContent = '';
+      const boton = invitarOpinion(a, function () { formularioOpinion(p, a, s, null); }, false);
+      if (boton) boton.focus();
     });
     acc.appendChild(enviar);
     acc.appendChild(cancelar);
@@ -1553,7 +1600,7 @@
       document.dispatchEvent(new CustomEvent('daviercell:form-ok', { detail: { form: 'opinion_producto' } }));
       // Si editó una que ya estaba publicada, vuelve a revision: se quita de la lista publica
       if (actual && actual.aprobada) cargarDetalleOp(p, true);
-      mostrarMiOpinion(p, caja, s, r.data, '¡Gracias! Tu opinión se publicará apenas la revisemos.');
+      mostrarMiOpinion(p, a, s, r.data, '¡Gracias! Tu opinión se publicará apenas la revisemos.');
     });
     caja.appendChild(f);
     pintar();
@@ -1572,14 +1619,20 @@
   // Si el cliente entra o sale de su cuenta con la ficha abierta, su zona se actualiza sola
   document.addEventListener('daviercell:sesion', function () {
     const a = opiniones.actual;
-    if (a && a.mia.isConnected && modal && !modal.hidden) pintarMiOpinion(a.p, a.mia);
+    if (a && a.mia.isConnected && modal && !modal.hidden) pintarMiOpinion(a.p, a);
   });
 
-  async function cargarDescripcion(p, nodo) {
+  async function cargarDescripcion(p, nodo, caja, verMas) {
     try {
       const r = await pedir('productos?id=eq.' + encodeURIComponent(p.id) + '&select=descripcion');
       const d = r[0] && r[0].descripcion;
-      if (d && nodo.isConnected) nodo.textContent = d;
+      if (!d || !nodo.isConnected || String(d).trim() === String(p.descripcion_corta || '').trim()) return;
+      nodo.textContent = d;
+      if (caja) {
+        caja.hidden = false;
+        // "Ver mas" solo si el texto no cabe en las lineas que se muestran
+        if (verMas) requestAnimationFrame(function () { verMas.hidden = nodo.scrollHeight <= nodo.clientHeight + 2; });
+      }
     } catch (e) { console.error('Error cargando descripcion:', e); }
   }
 
@@ -1624,36 +1677,331 @@
     return bloque;
   }
 
+  // ---------- Iconos de linea de la ficha (SVG propio: no dependen de la fuente de iconos recortada) ----------
+  const SVG_FICHA = {
+    casa: ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'],
+    taller: ['m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7', 'M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8', 'M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4', 'M2 7h20', 'M22 7v3a2 2 0 0 1-2 2a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 16 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 12 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 8 12a2.7 2.7 0 0 1-1.59-.63.7.7 0 0 0-.82 0A2.7 2.7 0 0 1 4 12a2 2 0 0 1-2-2V7'],
+    camion: ['M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2', 'M15 18H9', 'M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14', 'M15 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0', 'M5 18a2 2 0 1 0 4 0a2 2 0 1 0-4 0'],
+    caja: ['M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z', 'M12 22V12', 'm3.3 7 8.7 5 8.7-5', 'm7.5 4.27 9 5.15'],
+    escudo: ['M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z', 'm9 12 2 2 4-4'],
+    tarjeta: ['M4 5h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z', 'M2 10h20', 'M6 15h4'],
+    asesor: ['M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5Zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z', 'M21 16v2a4 4 0 0 1-4 4h-5'],
+    hoja: ['M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z', 'M14 2v4a2 2 0 0 0 2 2h4', 'M10 9H8', 'M16 13H8', 'M16 17H8'],
+    compartir: ['M15 5a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M3 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'M15 19a3 3 0 1 0 6 0a3 3 0 1 0-6 0', 'm8.59 13.51 6.83 3.98', 'm15.41 6.51-6.82 3.98'],
+    check: ['M20 6 9 17l-5-5'],
+    lupa: ['M11 19a8 8 0 1 0 0-16 8 8 0 0 0 0 16z', 'm21 21-4.3-4.3'],
+    abajo: ['m6 9 6 6 6-6'],
+    x: ['M18 6 6 18', 'm6 6 12 12'],
+    izq: ['m15 18-6-6 6-6'],
+    der: ['m9 18 6-6-6-6'],
+    lapiz: ['M12 20h9', 'M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z'],
+    charla: ['M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z', 'M8 9h8', 'M8 13h5']
+  };
+  function svgFicha(nombre, clase) {
+    const NS = 'http://www.w3.org/2000/svg';
+    const s = document.createElementNS(NS, 'svg');
+    s.setAttribute('viewBox', '0 0 24 24');
+    s.setAttribute('aria-hidden', 'true');
+    s.setAttribute('focusable', 'false');
+    s.setAttribute('class', 'tm-svg' + (clase ? ' ' + clase : ''));
+    s.setAttribute('fill', 'none');
+    s.setAttribute('stroke', 'currentColor');
+    s.setAttribute('stroke-width', '1.8');
+    s.setAttribute('stroke-linecap', 'round');
+    s.setAttribute('stroke-linejoin', 'round');
+    (SVG_FICHA[nombre] || []).forEach(function (d) {
+      const pa = document.createElementNS(NS, 'path');
+      pa.setAttribute('d', d);
+      s.appendChild(pa);
+    });
+    return s;
+  }
+
+  // Ruta de la ficha: Tienda › Categoria › Subcategoria › Producto (tocar una la muestra en la tienda)
+  function rutaFicha(p) {
+    const nav = el('nav', 'tm-ruta');
+    nav.setAttribute('aria-label', 'Ubicación del producto');
+    const ol = el('ol');
+    function paso(texto, alTocar, ico) {
+      const li = el('li');
+      if (alTocar) {
+        const b = el('button', 'tm-ruta-btn');
+        b.type = 'button';
+        if (ico) { b.appendChild(svgFicha(ico, 'tm-ruta-ico')); b.setAttribute('aria-label', texto); b.title = texto; }
+        else b.textContent = texto;
+        b.addEventListener('click', function () { cerrarDetalle(); alTocar(); });
+        li.appendChild(b);
+      } else {
+        li.appendChild(el('span', 'tm-ruta-actual', texto));
+        li.setAttribute('aria-current', 'page');
+      }
+      ol.appendChild(li);
+    }
+    paso('Todos los productos de la tienda', function () { seleccionar(null, null); }, 'casa');
+    paso('DavierCell', function () { seleccionar(null, null); });
+    const cat = estado.categorias.find(function (c) { return c.id === p.categoria_id; });
+    const padre = cat && cat.padre_id !== null ? estado.categorias.find(function (c) { return c.id === cat.padre_id; }) : null;
+    if (padre) paso(padre.nombre, function () { seleccionar(padre.id, null); });
+    if (cat) paso(cat.nombre, padre ? function () { seleccionar(padre.id, cat.id); } : function () { seleccionar(cat.id, null); });
+    paso(p.nombre.length > 42 ? p.nombre.slice(0, 40).replace(/\s+\S*$/, '') + '…' : p.nombre, null);
+    nav.appendChild(ol);
+    return nav;
+  }
+
+  // Lo que respalda la compra (solo lo que es verdad: se confirma por WhatsApp, pagos reales, asesoria, condiciones)
+  function confianzaFicha() {
+    const ul = el('ul', 'tm-confianza');
+    [
+      ['escudo', 'Compra segura', 'confirmas por WhatsApp antes de pagar', null],
+      ['tarjeta', 'Medios de pago', 'Nequi, Bancolombia o efectivo', null],
+      ['asesor', 'Atención personalizada', 'te asesoramos antes de comprar', null],
+      ['hoja', 'Condiciones', 'de compra y garantía', '/condiciones?parte=tienda']
+    ].forEach(function (x) {
+      const li = el('li');
+      const caja = x[3] ? el('a', 'tm-conf') : el('div', 'tm-conf');
+      if (x[3]) {
+        caja.href = x[3];
+        caja.dataset.seccion = x[3].slice(1).split('?')[0];
+        const parte = /[?&]parte=([a-z]+)/.exec(x[3]);   // /condiciones?parte=tienda abre la parte de la tienda
+        if (parte) caja.dataset.parte = parte[1];
+        caja.addEventListener('click', cerrarDetalle);
+      }
+      caja.appendChild(svgFicha(x[0], 'tm-conf-ico'));
+      const t = el('span', 'tm-conf-txt');
+      t.appendChild(el('strong', '', x[1]));
+      t.appendChild(el('span', '', x[2]));
+      caja.appendChild(t);
+      li.appendChild(caja);
+      ul.appendChild(li);
+    });
+    return ul;
+  }
+
+  // Retiro, envio en Cartagena y otras ciudades, en tres casillas (los valores salen de las mismas constantes del carrito)
+  function enviosFicha(p) {
+    const gratis = precioFinal(p) >= ENVIO_GRATIS;
+    const caja = el('ul', 'tm-envios ' + (gratis ? 't-envio' : 't-retiro'));
+    caja.setAttribute('aria-label', 'Entrega');
+    [
+      ['taller', 'Retiro gratis', 'en nuestro taller, Cartagena'],
+      ['camion', 'Envío gratis', gratis ? 'en Cartagena para este producto' : 'en Cartagena desde ' + peso.format(ENVIO_GRATIS)],
+      ['caja', 'Otras ciudades', 'pedido mínimo de ' + peso.format(MINIMO_ENVIO)]
+    ].forEach(function (x) {
+      const li = el('li', 'tm-envio');
+      li.appendChild(svgFicha(x[0], 'tm-envio-ico'));
+      li.appendChild(el('strong', '', x[1]));
+      li.appendChild(el('span', '', x[2]));
+      caja.appendChild(li);
+    });
+    return caja;
+  }
+
+  // Foto en grande ("Ampliar imagen"): encima de la ficha, con flechas si hay varias. Esc cierra solo esta.
+  function verFotoGrande(fotos, i, nombre, volverA) {
+    let actual = i;
+    const capa = el('div', 'tm-grande');
+    capa.setAttribute('role', 'dialog');
+    capa.setAttribute('aria-modal', 'true');
+    capa.setAttribute('aria-label', 'Foto ampliada: ' + nombre);
+    const img = imagen(fotos[actual], nombre);
+    img.className = 'tm-grande-img';
+    const x = el('button', 'tm-grande-x');
+    x.type = 'button';
+    x.setAttribute('aria-label', 'Cerrar la foto');
+    x.appendChild(svgFicha('x'));
+    capa.appendChild(img);
+    capa.appendChild(x);
+    function ir(d) { actual = (actual + d + fotos.length) % fotos.length; img.src = fotos[actual]; }
+    if (fotos.length > 1) {
+      [['izq', -1, 'Foto anterior'], ['der', 1, 'Foto siguiente']].forEach(function (f) {
+        const b = el('button', 'tm-grande-' + f[0]);
+        b.type = 'button';
+        b.setAttribute('aria-label', f[2]);
+        b.appendChild(svgFicha(f[0]));
+        b.addEventListener('click', function (e) { e.stopPropagation(); ir(f[1]); });
+        capa.appendChild(b);
+      });
+    }
+    function cerrar() { capa.remove(); if (volverA && volverA.focus) volverA.focus(); }
+    x.addEventListener('click', cerrar);
+    capa.addEventListener('click', function (e) { if (e.target === capa) cerrar(); });
+    capa.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); cerrar(); }
+      else if (fotos.length > 1 && (e.key === 'ArrowRight' || e.key === 'ArrowLeft')) { e.preventDefault(); ir(e.key === 'ArrowRight' ? 1 : -1); }
+    });
+    modal.appendChild(capa);
+    x.focus();
+  }
+
+  // ---------- Lupa de la ficha (como en los marketplaces) ----------
+  // Computador con mouse: al pasar por la foto aparece un recuadro (lente) y al lado, encima de la
+  // informacion, un panel con esa parte ampliada. La foto en si no se mueve.
+  // Celular, tableta o clic: abre la foto en pantalla completa (alAbrir).
+  function lupaFicha(zona, img, alLado, alAbrir) {
+    const AUMENTO = 1.8;   // Davier: 2,2 acercaba demasiado
+    const lente = el('span', 'tm-lente');
+    lente.setAttribute('aria-hidden', 'true');
+    lente.hidden = true;
+    const vista = el('div', 'tm-lupa');
+    vista.setAttribute('aria-hidden', 'true');
+    vista.hidden = true;
+    zona.appendChild(lente);
+    let activo = false;
+    function puede() {
+      return window.matchMedia && matchMedia('(min-width: 901px) and (hover: hover) and (pointer: fine)').matches &&
+        !img.dataset.fallo && img.naturalWidth > 0 && !!alLado();
+    }
+    // Lo que de verdad ocupa la foto dentro de su caja (object-fit: contain deja franjas)
+    function area() {
+      const r = img.getBoundingClientRect();
+      const e = Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+      const w = img.naturalWidth * e, h = img.naturalHeight * e;
+      return { left: r.left + (r.width - w) / 2, top: r.top + (r.height - h) / 2, width: w, height: h };
+    }
+    function mover(e) {
+      const a = area(), z = zona.getBoundingClientRect();
+      const lw = Math.min(a.width, vista.clientWidth / AUMENTO), lh = Math.min(a.height, vista.clientHeight / AUMENTO);
+      const x = Math.max(a.left, Math.min(a.left + a.width - lw, e.clientX - lw / 2));
+      const y = Math.max(a.top, Math.min(a.top + a.height - lh, e.clientY - lh / 2));
+      lente.style.left = (x - z.left) + 'px';
+      lente.style.top = (y - z.top) + 'px';
+      lente.style.width = lw + 'px';
+      lente.style.height = lh + 'px';
+      vista.style.backgroundSize = (a.width * AUMENTO) + 'px ' + (a.height * AUMENTO) + 'px';
+      vista.style.backgroundPosition = (-(x - a.left) * AUMENTO) + 'px ' + (-(y - a.top) * AUMENTO) + 'px';
+    }
+    function entrar(e) {
+      if (!puede()) return;
+      const lado = alLado().getBoundingClientRect(), z = zona.getBoundingClientRect();
+      if (!vista.isConnected) modal.appendChild(vista);
+      vista.style.left = lado.left + 'px';
+      vista.style.top = Math.max(8, z.top) + 'px';
+      vista.style.width = lado.width + 'px';
+      vista.style.height = Math.min(z.height, window.innerHeight - Math.max(8, z.top) - 8) + 'px';
+      vista.style.backgroundImage = 'url("' + String(img.currentSrc || img.src).replace(/"/g, '%22') + '")';
+      activo = true;
+      lente.hidden = false;
+      vista.hidden = false;
+      zona.classList.add('con-lupa');
+      mover(e);
+      // si la ficha se desplaza, la lupa se cierra (no queda flotando fuera de sitio)
+      document.addEventListener('scroll', salir, { capture: true, once: true });
+    }
+    function salir() {
+      if (!activo) return;
+      activo = false;
+      lente.hidden = true;
+      vista.hidden = true;
+      zona.classList.remove('con-lupa');
+    }
+    zona.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') entrar(e); });
+    zona.addEventListener('pointermove', function (e) { if (e.pointerType !== 'mouse') return; if (activo) mover(e); else entrar(e); });
+    zona.addEventListener('pointerleave', salir);
+    zona.addEventListener('click', function () { salir(); alAbrir(); });
+    return salir;
+  }
+
   function abrirDetalle(p) {
     if (!modal) crearModal();
     // Si ya estaba abierta (vino de "Estos te pueden servir"), se conserva a donde volver al cerrar
     if (modal.hidden) ultimoFoco = document.activeElement;
+    const viejaFoto = modal.querySelector('.tm-grande');
+    if (viejaFoto) viejaFoto.remove();
     const cuerpo = $('tm-cuerpo');
     cuerpo.innerHTML = '';
     if (cuerpo.parentNode) cuerpo.parentNode.scrollTop = 0;
 
-    const galeria = el('div', 'tm-galeria');
+    // ---- Arriba: ruta + compartir y favoritos ----
+    const arriba = el('div', 'tm-arriba');
+    arriba.appendChild(rutaFicha(p));
+    const acciones = el('div', 'tm-arriba-acc');
+    const comp = el('button', 'tm-arriba-btn');
+    comp.type = 'button';
+    comp.appendChild(svgFicha('compartir'));
+    comp.appendChild(document.createTextNode('Compartir'));
+    acciones.appendChild(comp);
+    const favArriba = botonFav(p, 'tm-fav', true);
+    favArriba.classList.add('tm-fav-arriba');
+    acciones.appendChild(favArriba);
+    arriba.appendChild(acciones);
+
+    // ---- Izquierda: fotos, lo que respalda la compra y la descripcion ----
+    const izq = el('div', 'tm-izq');
+    const fotos = (p.imagenes || []).filter(urlSegura).slice(0, 8);
+    const galeria = el('div', 'tm-galeria' + (fotos.length > 1 ? ' con-minis' : ''));
     const principal = imagen(p.imagenes && p.imagenes[0], p.nombre);
     principal.className = 'tm-principal';
     const zona = el('div', 'tm-zoom');
     zona.appendChild(principal);
-    galeria.appendChild(zona);
-    activarZoom(zona, principal, 1.7, true, true);
-    const fotos = (p.imagenes || []).filter(urlSegura).slice(0, 8);
+    let fotoActual = 0;
     if (fotos.length > 1) {
       const minis = el('div', 'tm-minis');
-      fotos.forEach(function (u) {
-        const b = el('button', 'tm-mini');
+      fotos.forEach(function (u, i) {
+        const b = el('button', 'tm-mini' + (i === 0 ? ' activa' : ''));
         b.type = 'button';
-        b.setAttribute('aria-label', 'Ver foto');
+        b.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + fotos.length);
+        b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
         b.appendChild(imagen(u, ''));
-        b.addEventListener('click', function () { principal.src = u; });
+        function ver() {
+          fotoActual = i;
+          principal.src = u;
+          minis.querySelectorAll('.tm-mini').forEach(function (m, j) { m.classList.toggle('activa', j === i); m.setAttribute('aria-pressed', j === i ? 'true' : 'false'); });
+        }
+        b.addEventListener('click', ver);
+        b.addEventListener('mouseenter', ver);
         minis.appendChild(b);
       });
       galeria.appendChild(minis);
     }
+    const marco = el('div', 'tm-marco');
+    marco.appendChild(zona);
+    if (fotos.length) {
+      const ampliar = el('button', 'tm-ampliar');
+      ampliar.type = 'button';
+      ampliar.appendChild(svgFicha('lupa'));
+      ampliar.appendChild(document.createTextNode('Ampliar imagen'));
+      ampliar.addEventListener('click', function () { verFotoGrande(fotos, fotoActual, p.nombre, ampliar); });
+      marco.appendChild(ampliar);
+    }
+    galeria.appendChild(marco);
+    // la lupa al estilo marketplace se arma cuando ya existe la columna de informacion (mas abajo)
+    izq.appendChild(galeria);
+    izq.appendChild(confianzaFicha());
+    const descCaja = el('section', 'tm-desc-caja');
+    descCaja.hidden = true;
+    descCaja.setAttribute('aria-labelledby', 'tm-desc-tit');
+    const dt = el('h4', 'tm-desc-tit', 'Descripción del producto');
+    dt.id = 'tm-desc-tit';
+    descCaja.appendChild(dt);
+    const descLarga = el('p', 'tm-desc-largo');
+    descLarga.id = 'tm-desc-largo';
+    descCaja.appendChild(descLarga);
+    const verMas = el('button', 'tm-ver-mas');
+    verMas.type = 'button';
+    verMas.hidden = true;
+    verMas.setAttribute('aria-controls', 'tm-desc-largo');
+    verMas.setAttribute('aria-expanded', 'false');
+    verMas.appendChild(el('span', '', 'Ver más'));
+    verMas.appendChild(svgFicha('abajo'));
+    verMas.addEventListener('click', function () {
+      const abierta = descCaja.classList.toggle('abierta');
+      verMas.setAttribute('aria-expanded', abierta ? 'true' : 'false');
+      verMas.firstChild.textContent = abierta ? 'Ver menos' : 'Ver más';
+    });
+    descCaja.appendChild(verMas);
+    izq.appendChild(descCaja);
 
+    // ---- Derecha: la tarjeta de compra ----
     const info = el('div', 'tm-info');
+    if (fotos.length) {
+      lupaFicha(zona, principal, function () { return info.isConnected ? info : null; }, function () {
+        verFotoGrande(fotos, fotoActual, p.nombre, marco.querySelector('.tm-ampliar'));
+      });
+    }
+    const disp = el('span', 'tm-disp' + (p.disponible ? '' : ' no'));
+    if (p.disponible) disp.appendChild(svgFicha('check', 'tm-disp-ico'));
+    disp.appendChild(document.createTextNode(p.disponible ? 'Disponible' : 'Agotado'));
+    info.appendChild(disp);
     if (p.marca) info.appendChild(el('span', 'tm-marca', p.marca));
     const h = el('h3', 'tm-titulo', p.nombre);
     h.id = 'tm-titulo';
@@ -1666,7 +2014,7 @@
       const op = opiniones.mapa[p.id] || { total: 0, promedio: 0 };
       const ir = el('button', 'tm-cal' + (op.total ? '' : ' sin-op'));
       ir.type = 'button';
-      const linea = lineaCalificacion(op, 'tm-cal-linea', 'Sin opiniones · Sé el primero en calificar');
+      const linea = lineaCalificacion(op, 'tm-cal-linea', 'Sin opiniones');
       while (linea.firstChild) ir.appendChild(linea.firstChild);
       ir.addEventListener('click', function () {
         const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -1677,26 +2025,26 @@
       info.appendChild(ir);
     }
     const precio = el('div', 'tm-precio');
-    precio.appendChild(el('strong', 'ahora', peso.format(precioFinal(p))));
+    const fila1 = el('div', 'tm-precio-fila');
+    fila1.appendChild(el('strong', 'ahora', peso.format(precioFinal(p))));
+    if (enOferta(p)) fila1.appendChild(el('span', 't-off', pctOff(p)));
+    precio.appendChild(fila1);
     if (enOferta(p)) {
-      precio.appendChild(el('s', 'antes', peso.format(p.precio)));
-      precio.appendChild(el('span', 't-off', pctOff(p)));
+      const fila2 = el('div', 'tm-precio-fila tm-precio-antes');
+      fila2.appendChild(el('s', 'antes', peso.format(p.precio)));
+      const ahorro = p.precio - precioFinal(p);
+      if (ahorro > 0) fila2.appendChild(el('span', 'tm-ahorras', 'Ahorras ' + peso.format(ahorro)));
+      precio.appendChild(fila2);
     }
     info.appendChild(precio);
     const venceDetalle = cuentaRegresiva(p, true);
     if (venceDetalle) info.appendChild(venceDetalle);
     // Campanas (SQL 20): regalo gratis y «Bájale el precio» (campanas.js; si no esta, no pasa nada)
     if (window.DCCampanas) window.DCCampanas.ficha(p, info, enOferta(p));
-    if (p.disponible) {
-      info.appendChild(precioFinal(p) >= ENVIO_GRATIS
-        ? el('p', 't-envio', 'Envío gratis en Cartagena')
-        : el('p', 't-retiro', 'Retiro gratis en nuestro taller · envío gratis en Cartagena desde ' + peso.format(ENVIO_GRATIS) + ' · otras ciudades: pedido mínimo ' + peso.format(MINIMO_ENVIO)));
-    }
-
+    if (p.descripcion_corta) info.appendChild(el('p', 'tm-desc', p.descripcion_corta));
     // La disponibilidad la define el campo "disponible" (se maneja a mano). No se muestra el numero de stock:
     // la venta se cierra por WhatsApp y nadie lo descuenta solo, asi que un numero se desactualizaria.
-    const disp = p.disponible ? 'Disponible · confirma por WhatsApp' : 'Agotado';
-    info.appendChild(el('span', 'tm-disp' + (p.disponible ? '' : ' no'), disp));
+    if (p.disponible) info.appendChild(enviosFicha(p));
     const sim = bloqueSimilares(p);
     if (!p.disponible && sim) {
       const ir = el('button', 'tm-ver-sim', 'Ver productos disponibles que te pueden servir');
@@ -1709,9 +2057,6 @@
       });
       info.appendChild(ir);
     }
-
-    const desc = el('div', 'tm-desc', p.descripcion_corta || '');
-    info.appendChild(desc);
     if (p.disponible && window.DCCarrito) {
       const agregar = el('button', 'tm-agregar');
       agregar.type = 'button';
@@ -1720,15 +2065,28 @@
       agregar.addEventListener('click', function () { window.DCCarrito.agregar(p, agregar); });
       info.appendChild(agregar);
     }
-    const wa = el('a', 'btn-primario', 'Consultar por WhatsApp');
+    const wa = el('a', 'btn-primario');
+    wa.appendChild(icono('fab fa-whatsapp'));
+    wa.appendChild(document.createTextNode('Consultar por WhatsApp'));
     wa.href = enlaceWhatsApp(p);
     wa.target = '_blank';
     wa.rel = 'noopener';
     info.appendChild(wa);
     info.appendChild(botonFav(p, 'tm-fav', true));
-    info.appendChild(bloqueCompartir(p));
+    const compartir = bloqueCompartir(p);
+    info.appendChild(compartir);
+    comp.addEventListener('click', function () {
+      // En el celular: el menu de compartir del telefono. En el computador: baja a los botones (WhatsApp, Facebook, enlace)
+      const mas = compartir.querySelector('.tm-red.mas');
+      if (mas && navigator.share && window.matchMedia && matchMedia('(pointer: coarse)').matches) { mas.click(); return; }
+      const quieto = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+      compartir.scrollIntoView({ behavior: quieto ? 'auto' : 'smooth', block: 'center' });
+      const primero = compartir.querySelector('.tm-red');
+      if (primero) primero.focus({ preventScroll: true });
+    });
 
-    cuerpo.appendChild(galeria);
+    cuerpo.appendChild(arriba);
+    cuerpo.appendChild(izq);
     cuerpo.appendChild(info);
     if (opBloque) cuerpo.appendChild(opBloque);
     if (sim) cuerpo.appendChild(sim);
@@ -1738,7 +2096,7 @@
     document.body.style.overflow = 'hidden';
     ponerEnlaceEnBarra(p.codigo);
     $('tm-cerrar').focus();
-    cargarDescripcion(p, desc);
+    cargarDescripcion(p, descLarga, descCaja, verMas);
   }
 
   function cerrarDetalle() {
@@ -2038,7 +2396,7 @@
       b.type = 'button';
       b.className = 'tb-prod';
       b.dataset.codigo = p.codigo;
-      b.setAttribute('aria-label', 'Ver ' + p.nombre);
+      b.setAttribute('aria-label', 'Ver ' + p.nombre + ', ' + peso.format(precioFinal(p)));
       const img = document.createElement('img');
       img.src = p.imagenes[0];
       img.width = 440;
@@ -2093,7 +2451,6 @@
   const RE_VIDEO = /^[a-z0-9-]{8,80}[.](mp4|webm)$/;
   const RE_PORTADA = /^[a-z0-9-]{8,80}[.]webp$/;
   const videos = { cargar: function () {} };
-  function icono(clase) { const i = document.createElement('i'); i.className = clase; i.setAttribute('aria-hidden', 'true'); return i; }
   function armarVideos() {
     const sec = $('t-videos');
     const pista = $('tv-pista');
@@ -2688,15 +3045,20 @@
     setTimeout(function () { a.remove(); }, 300);
   }
   function escAviso(e) { if (e.key === 'Escape') cerrarAvisoCompra(true); }
+  // Mientras este aviso espera su turno, <html data-compra-aviso> le dice a pwa.js que la tarjeta del icono va despues.
+  function marcaCompra(v) { if (v) document.documentElement.dataset.compraAviso = 'espera'; else delete document.documentElement.dataset.compraAviso; }
+  function esperarAvisoCompra() { marcaCompra(true); avisoTimer = setTimeout(mostrarAvisoCompra, 1500); }
   function mostrarAvisoCompra() {
+    marcaCompra(false);
     if (avisoCompra || avisoCerradoHace() < AVISO_DIAS * 864e5) return;
     const tienda = $('tienda');
     if (!tienda || tienda.classList.contains('oculto')) return;
     // primero que conteste el aviso de privacidad (si esta en pantalla)
     const consent = document.querySelector('.dc-consent');
-    if (consent && !consent.hidden && getComputedStyle(consent).display !== 'none') { avisoTimer = setTimeout(mostrarAvisoCompra, 1500); return; }
-    // y que primero salga (o se descarte) la tarjeta de ofertas
-    if (ofertasPendiente()) { avisoTimer = setTimeout(mostrarAvisoCompra, 1500); return; }
+    if (consent && !consent.hidden && getComputedStyle(consent).display !== 'none') { esperarAvisoCompra(); return; }
+    // y que primero salga (o se descarte) la tarjeta de ofertas; tampoco encima de la del icono nuevo (iPhone)
+    const icono = document.querySelector('.ap-icono');
+    if (ofertasPendiente() || (icono && !icono.hidden)) { esperarAvisoCompra(); return; }
 
     const a = el('aside', 'dc-compra');
     a.setAttribute('role', 'dialog');
@@ -2903,6 +3265,8 @@
     return mejor;
   }
   window.DC_TIENDA = {
+    // Pie de pagina > "Mis favoritos": deja la tienda mostrando los favoritos (no los apaga si ya estaban)
+    favoritos: function () { if (!estado.favoritos) verFavoritos(); },
     // Categorias con sus subcategorias, cuantos productos tienen y una foto (lo usa la vista app: app-movil.js)
     arbol: function () {
       if (!estado.cargado) return null;
@@ -2942,8 +3306,8 @@
       if (id === 'tienda' && !estado.cargado) cargar();
       // el aviso sale un momento despues de entrar a la tienda y se va si sale de ella
       clearTimeout(avisoTimer);
-      if (id === 'tienda') { programarOfertas(1800); avisoTimer = setTimeout(mostrarAvisoCompra, 1200); }
-      else { cerrarAvisoCompra(false); cerrarAvisoOfertas(); clearTimeout(avisoOfTimer); if (!avisoOfResuelto) marcaOf(null); }
+      if (id === 'tienda') { programarOfertas(1800); if (avisoCerradoHace() >= AVISO_DIAS * 864e5) marcaCompra(true); avisoTimer = setTimeout(mostrarAvisoCompra, 1200); }
+      else { marcaCompra(false); cerrarAvisoCompra(false); cerrarAvisoOfertas(); clearTimeout(avisoOfTimer); if (!avisoOfResuelto) marcaOf(null); }
     };
   }
   // Entro directo a /tienda (sin pasar por el menu)

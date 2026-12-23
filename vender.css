@@ -24,8 +24,8 @@ html[data-tema="claro"] #vender .vd-volver:hover { border-color: #1655d8; color:
 #vender .tc-pill { background: #191e25; border-color: rgba(255,255,255,.12); box-shadow: none; }
 #vender .vd-pill { padding: 6px 30px 6px 6px; }
 #vender .vd-pill .it-pill-foto { width: 48px; height: 48px; }
-#vender .pq-cabecera h2 { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
-#vender .pq-cabecera h2 span { background: linear-gradient(180deg, #7db8ff, #3d7fe6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#vender .pq-cabecera :is(h1, h2) { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+#vender .pq-cabecera :is(h1, h2) span { background: linear-gradient(180deg, #7db8ff, #3d7fe6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #vender .pq-cabecera p { max-width: 780px; margin: 0; color: var(--pq-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; text-align: center; }
 
 /* Tres ventajas bajo el titulo */
@@ -101,7 +101,7 @@ html[data-tema="claro"] #vender .vd-volver:hover { border-color: #1655d8; color:
 /* ---------- Tema claro: blanco hueso, como papel ---------- */
 html[data-tema="claro"] #vender { --pq-caja: #fbfaf7; --pq-texto: #3a5580; background: #f3f1ec; }
 html[data-tema="claro"] #vender .tc-pill { background: #fbfaf7; border-color: #e2ddd3; }
-html[data-tema="claro"] #vender .pq-cabecera h2, html[data-tema="claro"] #vender .pq-subtitulo,
+html[data-tema="claro"] #vender .pq-cabecera :is(h1, h2), html[data-tema="claro"] #vender .pq-subtitulo,
 html[data-tema="claro"] #vender .pq-caja-titulo { color: #0b1d3f; }
 html[data-tema="claro"] .vd-ventajas li { color: #16305f; }
 html[data-tema="claro"] #vender .pq-caja-titulo i { color: #0a6cff; }
@@ -284,8 +284,8 @@ html[data-tema] #vender .pq-cabecera { box-sizing: border-box; width: min(1500px
   background: radial-gradient(900px 380px at 80% -20%, rgba(23,197,246,.16), transparent 60%), #0b1d3f;
   box-shadow: 0 1px 2px rgba(0,0,0,.12), 0 6px 18px rgba(3,18,48,.10); }
 html[data-tema] #vender .pq-cabecera .tc-pill { background: rgba(255,255,255,.07); border-color: rgba(23,197,246,.4); color: #fff; box-shadow: none; }
-html[data-tema] #vender .pq-cabecera h2 { color: #fff; }
-html[data-tema] #vender .pq-cabecera h2 span { background: linear-gradient(180deg, #6fe0ff, #17c5f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
+html[data-tema] #vender .pq-cabecera :is(h1, h2) { color: #fff; }
+html[data-tema] #vender .pq-cabecera :is(h1, h2) span { background: linear-gradient(180deg, #6fe0ff, #17c5f6); -webkit-background-clip: text; background-clip: text; color: transparent; }
 html[data-tema] #vender .pq-cabecera p { color: #c3d2e8; }
 html[data-tema] #vender .pq-cabecera .vd-ventajas li { color: #e8f1ff; }
 html[data-tema] #vender .pq-cabecera .vd-v-foto { border-color: rgba(23,197,246,.55); box-shadow: none; }

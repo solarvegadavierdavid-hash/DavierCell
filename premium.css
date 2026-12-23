@@ -12,6 +12,8 @@ body {
   --pm-salvia: #dfe9e2; --pm-niebla: #e4ecf4; --pm-durazno: #f6dccb; --pm-lavanda: #e8e4f2;
   --pm-campo: #fbfaf7; --pm-slot: #efe9df; --pm-linea: #e6e0d5; --pm-linea2: #d5dde6; --pm-linea3: #eee8de;
   --pm-tx: #14202b; --pm-tx2: #56616d; --pm-tx3: #3d4853; --pm-acc: #1a4d4b; --pm-acc-h: #0f3331;
+  /* los mismos colores en canales R,G,B: para usarlos con transparencia, rgba(var(--pm-acc-rgb), .45), en todo navegador */
+  --pm-acc-rgb: 26, 77, 75; --pm-salvia-rgb: 223, 233, 226; --pm-niebla-rgb: 228, 236, 244;
   --pm-t-salvia: #2f5d43; --pm-wa: #1b7f4c; --pm-sombra: 0 18px 48px rgba(20,32,43,.16);
   --pm-header: rgba(247,244,238,.94); --pm-boton-tx: #ffffff;
 }
@@ -20,6 +22,7 @@ html[data-tema="oscuro"] body:not([data-vista="tienda"], [data-vista="vender"]) 
   --pm-salvia: #16302a; --pm-niebla: #162536; --pm-durazno: #33241a; --pm-lavanda: #241f38;
   --pm-campo: #101a23; --pm-slot: #1b2631; --pm-linea: #24303b; --pm-linea2: #33414e; --pm-linea3: #1f2a34;
   --pm-tx: #e8edf2; --pm-tx2: #a3b0bd; --pm-tx3: #c2cbd4; --pm-acc: #8fd5c5; --pm-acc-h: #b8e8dc;
+  --pm-acc-rgb: 143, 213, 197; --pm-salvia-rgb: 22, 48, 42; --pm-niebla-rgb: 22, 37, 54;
   --pm-t-salvia: #a3d8b8; --pm-wa: #1f8a53; --pm-sombra: 0 18px 48px rgba(0,0,0,.55);
   --pm-header: rgba(13,20,26,.94); --pm-boton-tx: #ffffff;
 }
@@ -68,7 +71,7 @@ html.dc-vista-app:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data
 /* ---------- Encabezado ---------- */
 html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { background: var(--pm-header); color: var(--pm-tx); }
 html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header::after { background: var(--pm-linea); height: 1px; }
-html.dc-liviano:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { backdrop-filter: none; background: var(--pm-fondo); }
+html.dc-liviano:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--pm-fondo); }
 
 html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto { display: inline-flex; align-items: center; gap: 11px; color: var(--pm-tx); font-size: 18px; }
 html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { flex: none; width: 38px; height: 38px; border-radius: 10px; object-fit: cover; }  /* el "DC" de la marca en verde y durazno */
@@ -122,6 +125,18 @@ html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-v
   html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { padding: 10px 16px; margin-left: 8px; font-size: 14px; }
   html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema { margin-left: 10px; }
 }
+/* Portatil comun (1200-1359, ej. 1280x800 o 1536 con zoom de Windows al 125%): el menu completo no cabia
+   (faltaban hasta 145 px) y "Contactar" tapaba el boton de tema o se salia de la pantalla. Se quita el
+   subtitulo del logo y se aprietan los espacios; el telefono sigue visible. Medido de 1200 a 1359 sin choques. */
+@media (min-width: 1200px) and (max-width: 1359px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { padding-left: clamp(20px, 2vw, 32px); padding-right: clamp(20px, 2vw, 32px); }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-sub { display: none; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu { margin-left: 14px; padding-left: 14px !important; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a:not(.nav-tel):not(.btn-contactar) { padding: 9px 9px; letter-spacing: .3px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.nav-tel { margin-right: 8px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a.btn-contactar { padding: 11px 18px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .btn-tema { margin-left: 10px; }
+}
 @media (max-width: 1023px) {
   html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu { background: var(--pm-fondo); border-top: 1px solid var(--pm-linea); padding: 10px 0 14px; gap: 2px; }
   html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) nav#nav-menu a { font-size: 14px; border-bottom: 0; padding: 13px 14px; border-radius: 10px; }
@@ -141,7 +156,7 @@ html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-v
 
 /* ---------- Pie ---------- */
 html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer.foot2 { background: var(--pm-inv); }
-html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer.foot2 h4 { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-weight: 500;
+html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) footer.foot2 :is(h2, h4) { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-weight: 500;
   text-transform: uppercase; letter-spacing: 1.2px; font-size: 12.5px; color: #8fd5c5; }
 
 /* Botones grandes que tenian degradado menta: verde profundo liso */
@@ -178,7 +193,23 @@ html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-v
   html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { width: 34px; height: 34px; }
   html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.btn-tema, .menu-hamburguesa) { width: 40px; height: 40px; flex: none; }
   html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado { font-size: 10.5px; letter-spacing: .3px; }
-  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado p { white-space: nowrap; }
+  /* una linea si cabe; con letra grande del telefono pasa a dos lineas en vez de salirse de la pantalla */
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado p { white-space: normal; flex-wrap: wrap; row-gap: 2px; }
+  /* tema y menu nunca se salen: si no cabe todo (letra grande), el nombre se recorta con "..." */
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto { min-width: 0; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-txt { min-width: 0; overflow: hidden; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+/* Pantallas minimas (240-299: plegables cerrados o telefono con letra muy grande): logo, tema y menu caben en una
+   linea (el horario ya usa dos lineas desde 374) */
+@media (max-width: 299px) {
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) > header { gap: 6px; padding-left: 12px; padding-right: 12px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto { gap: 7px; min-width: 0; }
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-marca { width: 30px; height: 30px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .logo-texto .logo-nombre { font-size: 13px; letter-spacing: .8px; }
+  html[data-tema]:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) :is(.btn-tema, .menu-hamburguesa) { width: 36px; height: 36px; }
+  html:not([data-ruta="tienda"], [data-ruta="vender"]) body:not([data-vista="tienda"], [data-vista="vender"]) .barra-estado-fila { padding-left: 12px; padding-right: 12px; }
 }
 
 /* =============================================

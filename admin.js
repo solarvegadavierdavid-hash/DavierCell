@@ -2849,6 +2849,10 @@
   const fmtCd = new Intl.DateTimeFormat('es-CO', { timeZone: ZONA, day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' });
   function fechaCd(iso) { const d = new Date(iso); return isNaN(d) ? '—' : fmtCd.format(d); }
   function claveDe(t) { return norm(t).replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40).replace(/-+$/, '') || 'tema'; }
+  // Dos partes (2026-12-23): clave con "tienda-" = Tienda en linea; las demas = Servicio tecnico (igual que en app.js)
+  function parteCd(clave) { return /^tienda-/.test(clave || '') ? 'tienda' : 'taller'; }
+  function pendienteCd(texto) { return /^\s*Pendiente\./.test(texto || ''); }
+  const PARTES_CD = [['taller', 'Servicio técnico'], ['tienda', 'Tienda en línea']];
 
   async function cargarCondiciones() {
     const r = await Promise.all([
@@ -2889,7 +2893,7 @@
     return caja;
   }
   function ayudaCd() {
-    return el('p', 'ad-nota', 'Deja una línea en blanco entre párrafos. Si un párrafo empieza con un emoji (✅ ⚠️ 📱 🔧 ❌ …) la página le pone su icono; «Título: texto» pone el título en negrita; los renglones que empiezan con «• » salen como lista.');
+    return el('p', 'ad-nota', 'Deja una línea en blanco entre párrafos. Si un párrafo empieza con un emoji (✅ ⚠️ 📱 🔧 ❌ …) la página le pone su icono; «Título: texto» pone el título en negrita; los renglones que empiezan con «• » salen como lista. Mientras el texto empiece con «Pendiente.», la página lo muestra como «En preparación».');
   }
 
   function tarjetaCd(t, i, total) {
@@ -2898,6 +2902,7 @@
     const cab = el('div', 'sv-cab');
     cab.appendChild(el('strong', 'sv-num', (i + 1) + '. ' + t.titulo));
     cab.appendChild(el('span', 'ad-chip ' + (t.activo ? 'verde' : 'gris'), t.activo ? 'Se ve en la página' : 'Oculto'));
+    if (pendienteCd(t.texto)) cab.appendChild(el('span', 'ad-chip amarillo', 'Pendiente de escribir'));
     const aviso1 = el('span', 'ad-chip amarillo', 'Cambios sin guardar');
     aviso1.hidden = !cambiadoCd(t);
     cab.appendChild(aviso1);
@@ -2961,8 +2966,8 @@
       aviso(x.data.activo ? '«' + t.titulo + '» vuelve a verse en la página.' : '«' + t.titulo + '» ya no se ve en la página (no se borró).');
       await cargarCondiciones();
     });
-    if (i > 0) boton('Subir', 'fas fa-arrow-up', 'sec', function () { return moverCd(i, -1); });
-    if (i < total - 1) boton('Bajar', 'fas fa-arrow-down', 'sec', function () { return moverCd(i, 1); });
+    if (i > 0) boton('Subir', 'fas fa-arrow-up', 'sec', function () { return moverCd(t, -1); });
+    if (i < total - 1) boton('Bajar', 'fas fa-arrow-down', 'sec', function () { return moverCd(t, 1); });
     acc.appendChild(botonBorrar('Borrar tema', async function () {
       const x = await sb.from('condiciones_temas').delete().eq('clave', t.clave).select('clave');
       if (x.error) { falla('Borrando ' + t.titulo, x.error); return; }
@@ -3004,8 +3009,10 @@
     return det;
   }
 
-  async function moverCd(i, paso) {
-    const lista = st.cd.slice();
+  // Sube o baja un tema dentro de SU parte (la pagina ordena cada parte por separado)
+  async function moverCd(tema, paso) {
+    const lista = st.cd.filter(function (x) { return parteCd(x.clave) === parteCd(tema.clave); });
+    const i = lista.indexOf(tema);
     const t = lista.splice(i, 1)[0];
     lista.splice(i + paso, 0, t);
     // se renumera todo de 10 en 10 (asi nunca quedan dos con el mismo orden)
@@ -3030,6 +3037,12 @@
     lt.appendChild(tit); fila.appendChild(lt);
     const lf = el('div', 'cd-campo'); lf.appendChild(el('span', '', 'Foto del botón'));
     lf.appendChild(selectorFoto(d.foto, function (v) { marcar('foto', v); }, 'Foto del tema nuevo')); fila.appendChild(lf);
+    const lp = el('label', 'cd-campo'); lp.appendChild(el('span', '', 'Parte de la página'));
+    const sp = el('select', 'ad-in');
+    PARTES_CD.forEach(function (p) { const o = el('option', '', p[1]); o.value = p[0]; sp.appendChild(o); });
+    sp.value = d.parte || 'taller';
+    sp.addEventListener('change', function () { marcar('parte', sp.value); });
+    lp.appendChild(sp); fila.appendChild(lp);
     card.appendChild(fila);
     const tx = el('textarea', 'sv-nota cd-texto'); tx.rows = 8; tx.maxLength = 6000; tx.value = d.texto;
     tx.placeholder = 'Escribe el texto del tema. Deja una línea en blanco entre párrafos.';
@@ -3043,17 +3056,21 @@
       const v = st.cdBorrador['__nuevo'] || d;
       const error = revisarCd(v.titulo || '', v.texto || '');
       if (error) { aviso(error, true); return; }
-      let clave = claveDe(v.titulo), n = 2;
+      // La clave dice la parte: "tienda-..." para la tienda; un tema del taller nunca empieza con "tienda-"
+      const parte = v.parte === 'tienda' ? 'tienda' : 'taller';
+      const base = (parte === 'tienda' ? 'tienda-' : (/^tienda(-|$)/.test(claveDe(v.titulo)) ? 'taller-' : '')) + claveDe(v.titulo);
+      const raiz = base.slice(0, 40).replace(/-+$/, '');
+      let clave = raiz, n = 2;
       const usadas = st.cd.map(function (x) { return x.clave; }).concat(st.cdHist.map(function (h) { return h.clave; }));
-      while (usadas.indexOf(clave) !== -1) clave = claveDe(v.titulo).slice(0, 36) + '-' + (n++);
-      const orden = st.cd.reduce(function (m, x) { return Math.max(m, x.orden); }, 0) + 10;
+      while (usadas.indexOf(clave) !== -1) clave = raiz.slice(0, 36).replace(/-+$/, '') + '-' + (n++);
+      const orden = st.cd.filter(function (x) { return parteCd(x.clave) === parte; }).reduce(function (m, x) { return Math.max(m, x.orden); }, 0) + 10;
       g.disabled = true;
       const x = await sb.from('condiciones_temas').insert({ clave: clave, orden: orden, titulo: v.titulo.trim(), texto: v.texto.replace(/\r\n/g, '\n').trim(), foto: v.foto || null }).select().single();
       g.disabled = false;
       if (x.error) { falla('Creando tema', x.error); return; }
       delete st.cdBorrador['__nuevo'];
       cdNuevo = false;
-      aviso('«' + x.data.titulo + '» creado: ya aparece de último en la página. Puedes subirlo con las flechas.');
+      aviso('«' + x.data.titulo + '» creado en «' + (parte === 'tienda' ? 'Tienda en línea' : 'Servicio técnico') + '»: ya aparece de último en esa parte de la página. Puedes subirlo con las flechas.');
       await cargarCondiciones();
     });
     acc.appendChild(g);
@@ -3081,8 +3098,19 @@
     $('cd-resumen').textContent = st.cd.length + (st.cd.length === 1 ? ' tema' : ' temas') + ' · ' + vis + ' se ven en la página · ' +
       st.cdHist.length + (st.cdHist.length === 1 ? ' versión guardada' : ' versiones guardadas') + ' en el historial';
     if (cdNuevo) cont.appendChild(formNuevoCd());
-    if (!st.cd.length && !cdNuevo) cont.appendChild(el('p', 'ad-centro', 'No hay temas: la página muestra los textos de fábrica. Crea uno con «Agregar tema».'));
-    st.cd.forEach(function (t, i) { cont.appendChild(tarjetaCd(t, i, st.cd.length)); });
+    const pend = st.cd.filter(function (t) { return pendienteCd(t.texto); }).length;
+    if (pend) $('cd-resumen').textContent += ' · ' + pend + (pend === 1 ? ' pendiente de escribir' : ' pendientes de escribir');
+    PARTES_CD.forEach(function (p) {
+      const suyos = st.cd.filter(function (t) { return parteCd(t.clave) === p[0]; });
+      cont.appendChild(el('h3', 'ci-dia cd-parte-tit', p[1] + ' (' + suyos.length + ')'));
+      if (!suyos.length) {
+        cont.appendChild(el('p', 'ad-nota', p[0] === 'tienda'
+          ? 'Aún no hay temas de la tienda en la base: la página muestra los 9 temas «En preparación» de fábrica. Para escribirlos aquí, corre el archivo 30_condiciones_tienda.sql en Supabase › SQL Editor (o crea un tema con «Agregar tema» eligiendo «Tienda en línea»).'
+          : 'No hay temas del taller en la base: la página muestra los textos de fábrica. Crea uno con «Agregar tema».'));
+        return;
+      }
+      suyos.forEach(function (t, i) { cont.appendChild(tarjetaCd(t, i, suyos.length)); });
+    });
     // Temas borrados: su ultima version, por si quieres volver a crearlos
     const vivos = st.cd.map(function (t) { return t.clave; });
     const borrados = st.cdHist.filter(function (h, k, a) { return h.accion === 'borrado' && vivos.indexOf(h.clave) === -1 && a.findIndex(function (y) { return y.clave === h.clave && y.accion === 'borrado'; }) === k; });
@@ -3706,10 +3734,10 @@
   const K_IA_MODELO = 'dc-admin-ia-modelo';
   const IA_MODELOS = [
     ['', 'Apagada (solo el motor de siempre)'],
-    ['cadena', 'Como en la página: Llama 8B → Gemma 4 → Mistral → motor de siempre'],
-    ['@cf/meta/llama-3.1-8b-instruct', 'Llama 3.1 8B (rápida, la que más preguntas aguanta)'],
-    ['@cf/google/gemma-4-26b-a4b-it', 'Gemma 4 (equilibrada)'],
-    ['@cf/mistral/mistral-small-3.1-24b-instruct', 'Mistral Small 3.1'],
+    ['cadena', 'Como en la página: Mistral → Llama 4 Scout → Gemma 4 → motor de siempre'],
+    ['@cf/mistralai/mistral-small-3.1-24b-instruct', 'Mistral Small 3.1 (contesta directo)'],
+    ['@cf/meta/llama-4-scout-17b-16e-instruct', 'Llama 4 Scout (rápida)'],
+    ['@cf/google/gemma-4-26b-a4b-it', 'Gemma 4 (piensa antes de contestar, más lenta)'],
     ['@cf/meta/llama-3.3-70b-instruct-fp8-fast', 'Llama 3.3 70B (la más lista, gasta más cupo)']
   ];
   function iaModeloPrueba() {

@@ -2,7 +2,10 @@
   <!-- Robotcito del Asistente DAVIERCELL (dibujo propio). Parpadea; sin animacion si el equipo pide menos movimiento. -->
   <style>
     .ojo { animation: parpadeo 4.5s infinite; transform-origin: center 34px; transform-box: view-box; }
-    .luz { animation: brillo 2.2s ease-in-out infinite; }
+    /* la luz de la antena cambia en 4 pasos (como un LED) y no en 60 cuadros por segundo: dentro de una imagen
+       cada cuadro obliga a redibujar la pantalla; asi un telefono de gama baja deja de gastar ~40% del procesador
+       con la pagina quieta (medido 2026-12-21: 2025 ms -> 329 ms cada 5 s en Inicio) */
+    .luz { animation: brillo 2.2s steps(4, jump-none) infinite; }
     @keyframes parpadeo { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
     @keyframes brillo { 0%, 100% { opacity: 1; } 50% { opacity: .45; } }
     /* el parpadeo y la luz de la antena son pequenos: se dejan tambien con "menos animaciones" (pedido de Davier) */

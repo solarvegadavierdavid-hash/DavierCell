@@ -25,8 +25,8 @@ html[data-tema] body section.pm-pag:is(#inicio, #servicios, #app, #tecnico, #con
 .pm-bloque { padding-top: clamp(56px, 7vw, 96px); padding-bottom: clamp(56px, 7vw, 96px); }
 .pm-sin-arriba { padding-top: 0; }
 
-.pm-pag h1 { color: var(--pm-tx); font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -2px; font-weight: 600; margin-top: 20px; }
-html[data-tema] body .pm-pag h2 { color: var(--pm-tx); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -1px; font-weight: 600;
+.pm-pag h1:where(:not(.pm-titulo)) { color: var(--pm-tx); font-size: clamp(40px, 5.4vw, 76px); line-height: 1.02; letter-spacing: -2px; font-weight: 600; margin-top: 20px; }
+html[data-tema] body .pm-pag :is(h2, h1:where(.pm-titulo)) { color: var(--pm-tx); font-size: clamp(28px, 3.2vw, 44px); line-height: 1.08; letter-spacing: -1px; font-weight: 600;
   margin: 12px 0 0; padding: 0; text-align: left; }
 .pm-pag h3 { color: var(--pm-tx); font-weight: 600; letter-spacing: -.3px; }
 .pm-pag a { text-decoration: none; }
@@ -40,7 +40,7 @@ html[data-tema] body .pm-pag h2 { color: var(--pm-tx); font-size: clamp(28px, 3.
 
 /* Botones */
 .pm-acciones { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 32px; }
-.pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 22px; border-radius: 10px;
+.pm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; max-width: 100%; text-align: center; padding: 0 22px; border-radius: 10px;
   font-weight: 600; font-size: 15.5px; border: 1px solid transparent; cursor: pointer; font-family: inherit; transition: background .2s, border-color .2s, color .2s; }
 .pm-btn-pri { background: var(--pm-pri); border-color: var(--pm-pri); color: #fff !important; }
 .pm-btn-pri:hover { background: var(--pm-pri-h); border-color: var(--pm-pri-h); }
@@ -64,6 +64,8 @@ html[data-tema] body .pm-pag h2 { color: var(--pm-tx); font-size: clamp(28px, 3.
 .pm-durazno .pm-eti, .pm-durazno .pm-mono { color: var(--pm-t-durazno); }
 .pm-lavanda .pm-eti, .pm-lavanda .pm-mono { color: var(--pm-t-lavanda); }
 .pm-durazno-tx { color: #f2b27c !important; }
+/* en tema claro, sobre fondo crema, el durazno no se leia (contraste 1,7): tono tostado legible */
+html[data-tema="claro"] .pm-cal-aside .pm-durazno-tx { color: #9a4f1c !important; }
 
 /* Franja blanca de ancho completo */
 .pm-franja { background: var(--pm-sup); border-top: 1px solid var(--pm-linea); border-bottom: 1px solid var(--pm-linea); }
@@ -301,7 +303,7 @@ html[data-tema] body #calificaciones .pm-form #boton-enviar-calificacion { min-h
   .pm-acciones .pm-btn { flex: 1 1 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .pm-tarjeta, .pm-mini-card, .pm-tienda-card { transition: none; } .pm-tarjeta:hover, .pm-mini-card:hover, .pm-tienda-card:hover { transform: none; } }
-html[data-tema] body #calificaciones #form-calificacion.pm-form { display: grid; gap: 14px; margin: 0; text-align: left; }
+html[data-tema] body #calificaciones #form-calificacion.pm-form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; margin: 0; text-align: left; }
 
 /* ======================= PIEZAS DE PAGINAS INTERNAS ======================= */
 /* Cabecera de pagina: titulo grande a la izquierda, texto a la derecha */
@@ -316,9 +318,11 @@ html[data-tema] body .pm-pag .pm-titulo { font-size: clamp(36px, 5vw, 68px); lin
 /* Rejilla de celdas unidas por lineas finas */
 .pm-rejilla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr)); gap: 1px; overflow: hidden;
   border: 1px solid var(--pm-linea); border-radius: 22px; background: var(--pm-linea); }
-.pm-celda { display: flex; gap: 20px; padding: clamp(20px, 2.6vw, 32px); background: var(--pm-sup); color: var(--pm-tx) !important; transition: background .2s; }
+/* en pantallas muy angostas (o letra grande) el texto baja debajo de la foto en vez de salirse */
+.pm-celda { display: flex; flex-wrap: wrap; gap: 20px; padding: clamp(20px, 2.6vw, 32px); background: var(--pm-sup); color: var(--pm-tx) !important; transition: background .2s; }
 a.pm-celda:hover { background: var(--pm-campo); }
 .pm-celda img { flex: none; width: 96px; height: 96px; object-fit: cover; border-radius: 14px; }
+.pm-celda > div { flex: 1 1 120px; min-width: 0; }
 .pm-celda .pm-mono { font-size: 12px; }
 .pm-celda h3 { margin-top: 4px; font-size: 21px; }
 .pm-celda p:not(.pm-mono) { margin-top: 4px; color: var(--pm-tx2); font-size: 15px; }
@@ -378,8 +382,8 @@ html[data-tema] body .pm-pag .pm-h2-corto { max-width: 680px; }
 /* Motivos sin cuadro (pedido de Davier, 2026-12-14): 8 motivos en 4 columnas, numero en circulo como en el Proceso */
 .pm-motivos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(28px, 3vw, 40px) clamp(20px, 3vw, 40px); margin-top: clamp(28px, 3.5vw, 44px) !important; }
 .pm-motivos li { padding: 0; background: none; }
-.pm-motivos .pm-mono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pm-acc) 45%, transparent);
-  background: color-mix(in srgb, var(--pm-acc) 9%, transparent); font-size: 12px; color: var(--pm-acc); }
+.pm-motivos .pm-mono { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(var(--pm-acc-rgb), .45);
+  background: rgba(var(--pm-acc-rgb), .09); font-size: 12px; color: var(--pm-acc); }
 .pm-motivos p:nth-child(2) { margin-top: 14px; font-weight: 600; font-size: clamp(16.5px, 1.35vw, 18px); }
 .pm-motivos p:nth-child(3) { margin-top: 2px; color: var(--pm-tx2); font-size: 14.5px; }
 @media (max-width: 899px) { .pm-motivos { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
@@ -411,7 +415,7 @@ html[data-tema] body #app .pm-app-portada .ap-telefono { flex: 0 0 auto; width: 
 /* Instalacion sin cuadros (pedido de Davier, 2026-12-14): verde suave de lado a lado y la caja del QR/pasos directa sobre el */
 html[data-tema] body #app .pm-bloque:has(> .pm-app-instalar) { padding-top: clamp(8px, 1.5vw, 20px); padding-bottom: clamp(8px, 1.5vw, 20px); }
 html[data-tema] body #app .pm-app-instalar { padding: clamp(40px, 5vw, 64px) 0; border-radius: 0; background: none;
-  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 25%, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 75%, transparent) fill 0 / 0 / 0 100vmax; }
+  border-image: linear-gradient(180deg, transparent, rgba(var(--pm-salvia-rgb), .5) 25%, rgba(var(--pm-salvia-rgb), .5) 75%, transparent) fill 0 / 0 / 0 100vmax; }
 html[data-tema] body #app .pm-app-instalar .ap-caja { padding: 0; background: none !important; border: 0 !important; border-radius: 0; box-shadow: none !important; }
 html[data-tema] body #app .ap-caja { background: var(--pm-sup); border-color: var(--pm-linea); box-shadow: none; }
 html[data-tema] body #app .ap-caja h3 { color: var(--pm-tx); }
@@ -458,7 +462,6 @@ html[data-tema] body #condiciones.pm-pag .tecnico-hero-fondo { padding: 0 0 clam
 .pm-cond-cab { padding-top: clamp(40px, 5vw, 64px); }
 .pm-claves { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 1px; margin-top: 28px !important; overflow: hidden;
   border: 1px solid var(--pm-linea); border-radius: 16px; background: var(--pm-linea); }
-.pm-claves div { padding: 18px 20px; background: var(--pm-sup); }
 .pm-claves dt { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12px; text-transform: uppercase; color: var(--pm-tx2); }
 .pm-claves dd { font-weight: 600; }
 /* Datos clave sin cuadro (pedido de Davier, 2026-12-14): sobre el fondo, separados solo por lineas verticales finas */
@@ -472,14 +475,12 @@ html[data-tema] body #condiciones.pm-pag .tecnico-hero-fondo { padding: 0 0 clam
 }
 @media (max-width: 479px) {
   .pm-claves { grid-template-columns: 1fr; row-gap: 14px; }
-  .pm-claves div { padding: 0 0 0 14px; border-left: 2px solid color-mix(in srgb, var(--pm-acc) 45%, transparent); }
-  .pm-claves div:nth-child(odd), .pm-claves div:first-child { padding-left: 14px; border-left: 2px solid color-mix(in srgb, var(--pm-acc) 45%, transparent); }
+  .pm-claves div { padding: 0 0 0 14px; border-left: 2px solid rgba(var(--pm-acc-rgb), .45); }
+  .pm-claves div:nth-child(odd), .pm-claves div:first-child { padding-left: 14px; border-left: 2px solid rgba(var(--pm-acc-rgb), .45); }
 }
 .pm-cond-cab .pm-enlace { margin-top: 18px; padding-left: 0; padding-right: 0; }
 /* Los 3 bloques: mismo ancho que el resto y etiqueta tipo codigo */
 html[data-tema] body #condiciones.pm-pag .cd-bloque { box-sizing: border-box; max-width: 1280px; margin: clamp(40px, 5vw, 64px) auto 0; padding: 0 clamp(16px, 3vw, 32px); }
-html[data-tema] body #condiciones.pm-pag .cd-subtitulo.pm-paso { display: block; margin: 0 0 6px; color: var(--pm-acc); font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
-  font-size: 13px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; }
 html[data-tema] body #condiciones.pm-pag .cd-ayuda { margin-left: 0; padding-left: 0; text-align: left; color: var(--pm-tx2); }
 /* Los 3 pasos unidos por un hilo (pedido de Davier, 2026-12-14): numero en circulo a la izquierda y una linea que baja
    de un paso al siguiente, para que se lea como un solo recorrido (consulta -> lee -> acepta) */
@@ -490,12 +491,12 @@ html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso) { position: 
 html[data-tema] body #condiciones.pm-pag .cd-subtitulo.pm-paso { display: flex; align-items: center; min-height: 40px; margin: 0 0 14px; color: var(--pm-tx);
   font-family: inherit; font-size: clamp(18px, 1.6vw, 21px); font-weight: 600; letter-spacing: -.2px; text-transform: none; }
 html[data-tema] body #condiciones.pm-pag .pm-paso-n { position: absolute; left: var(--cd-x); top: 0; z-index: 4; display: grid; place-items: center; width: 40px; height: 40px;
-  border-radius: 50%; border: 1px solid color-mix(in srgb, var(--pm-acc) 55%, transparent); background: var(--pm-fondo); color: var(--pm-acc);
+  border-radius: 50%; border: 1px solid rgba(var(--pm-acc-rgb), .55); background: var(--pm-fondo); color: var(--pm-acc);
   font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12.5px; font-weight: 500; letter-spacing: 0; box-shadow: 0 0 0 6px var(--pm-fondo); }
 html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso)::before { content: ""; position: absolute; z-index: 3; left: calc(var(--cd-x) + 19.5px); top: 40px; bottom: calc(-1 * var(--cd-m));
-  width: 1px; background: linear-gradient(180deg, color-mix(in srgb, var(--pm-acc) 60%, transparent), color-mix(in srgb, var(--pm-acc) 25%, transparent)); }
+  width: 1px; background: linear-gradient(180deg, rgba(var(--pm-acc-rgb), .6), rgba(var(--pm-acc-rgb), .25)); }
 html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso):has(.aceptacion-terminos-bloque)::before { display: none; }
-html[data-tema] body #condiciones.pm-pag .cd-bloque:has(.aceptacion-terminos-bloque) .pm-paso-n { border-color: color-mix(in srgb, var(--pm-acc) 80%, transparent); background: var(--pm-acc); color: var(--pm-fondo); }
+html[data-tema] body #condiciones.pm-pag .cd-bloque:has(.aceptacion-terminos-bloque) .pm-paso-n { border-color: rgba(var(--pm-acc-rgb), .8); background: var(--pm-acc); color: var(--pm-fondo); }
 @media (max-width: 699px) {
   html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso) { padding-left: var(--cd-x); }
   html[data-tema] body #condiciones.pm-pag .cd-bloque:has(> .pm-paso)::before { display: none; }
@@ -514,7 +515,7 @@ html[data-tema] body #condiciones .cd-duda { display: flex; flex-wrap: wrap; ali
 html[data-tema] body #condiciones .cd-duda > div { flex: 1 1 260px; min-width: 0; }
 html[data-tema] body #condiciones .cd-duda-tit { margin: 0; font-weight: 600; font-size: clamp(17px, 1.4vw, 19px); color: var(--pm-tx); }
 html[data-tema] body #condiciones .cd-duda-txt { margin: 4px 0 0; font-size: 14.5px; color: var(--pm-tx2); }
-html[data-tema] body #condiciones .cd-duda .pm-btn { flex: 0 0 auto; }
+html[data-tema] body #condiciones .cd-duda .pm-btn { flex: 0 1 auto; }
 @media (min-width: 900px) {
   html[data-tema] body #condiciones .cd-temas { grid-template-rows: 1fr auto; }
   html[data-tema] body #condiciones .cd-temas > .condiciones-menu { grid-column: 1; grid-row: 1 / span 2; }
@@ -528,7 +529,7 @@ html[data-tema] body #condiciones.pm-pag .condicion-detalle h3 { font-size: clam
 /* Terminos: tarjeta blanca. Aceptacion: tarjeta salvia */
 /* Sin marco (pedido de Davier, 2026-12-14): tono azul suave de lado a lado, como el verde del 03 */
 html[data-tema] body #condiciones.pm-pag .terminos-generales-bloque { background: none; border: 0; border-radius: 0; box-shadow: none; overflow: visible;
-  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-niebla) 50%, transparent) 30%, color-mix(in srgb, var(--pm-niebla) 50%, transparent) 70%, transparent) fill 0 / 0 / 0 100vmax; }
+  border-image: linear-gradient(180deg, transparent, rgba(var(--pm-niebla-rgb), .5) 30%, rgba(var(--pm-niebla-rgb), .5) 70%, transparent) fill 0 / 0 / 0 100vmax; }
 html[data-tema] body #condiciones.pm-pag .cond-banner { padding: clamp(24px, 3vw, 36px) 0; }   /* menos hueco bajo el titulo 02 (2026-12-14) */
 html[data-tema] body #condiciones.pm-pag .cond-banner-icono { border: 0; border-radius: 14px; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
 /* Bloque de Terminos mas pequeno (pedido de Davier, 2026-12-14): foto, titulo, texto y boton en menor tamano */
@@ -543,14 +544,13 @@ html[data-tema] body #condiciones.pm-pag .cond-leer { padding: 10px 18px; font-s
 @media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .cond-banner { max-width: 960px; margin-left: auto; margin-right: auto; } }
 /* Paso 03 pegado a su titulo y del mismo ancho que el bloque de Terminos (pedido de Davier, 2026-12-14) */
 html[data-tema] body #condiciones.pm-pag .cd-subtitulo + .t-form-escena { margin-top: 4px; }
-html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form { padding-top: 0; }
 html[data-tema] body #condiciones.pm-pag .t-form .firma-svg { margin-top: -10px; }
 @media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form > * { max-width: 960px; margin-left: auto; margin-right: auto; } }
 html[data-tema] body #condiciones.pm-pag .cond-marca { color: var(--pm-acc); }
 html[data-tema] body #condiciones.pm-pag .t-form-escena { background: none; padding: 0; }
 /* Verde suave sin cuadro (pedido de Davier, 2026-12-14): el verde aparece y se desvanece de lado a lado, sin bordes */
 html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form { background: none; border: 0; border-radius: 0; box-shadow: none; padding: clamp(48px, 6vw, 72px) 0;
-  border-image: linear-gradient(180deg, transparent, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 30%, color-mix(in srgb, var(--pm-salvia) 50%, transparent) 70%, transparent) fill 0 / 0 / 0 100vmax; }
+  border-image: linear-gradient(180deg, transparent, rgba(var(--pm-salvia-rgb), .5) 30%, rgba(var(--pm-salvia-rgb), .5) 70%, transparent) fill 0 / 0 / 0 100vmax; }
 html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form::before, html[data-tema] body #condiciones.pm-pag .aceptacion-terminos-bloque.t-form::after { display: none; }
 /* Paso 03 sin huecos (pedido de Davier, 2026-12-14): la firma sube cerca del titulo "Acepta los terminos" y el texto
    "Por favor llena el formulario" queda mas cerca de la firma y de los campos */
@@ -576,7 +576,7 @@ html[data-tema] body #pqrs.pm-pag {
   background: transparent; }
 html[data-tema] body #pqrs.pm-pag .pq-cabecera.pm-cabecera { display: flex; flex-direction: row; flex-wrap: wrap; align-items: flex-end;
   text-align: left; max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
-html[data-tema] body #pqrs.pm-pag .pq-cabecera :is(h2, p.pm-eti, .pm-cabecera-tit) { text-align: left; margin-left: 0; }
+html[data-tema] body #pqrs.pm-pag .pq-cabecera :is(h1, h2, p.pm-eti, .pm-cabecera-tit) { text-align: left; margin-left: 0; }
 html[data-tema] body #pqrs.pm-pag .pq-cabecera p.pm-cabecera-txt { margin: 0; text-align: left; color: var(--pm-tx2); max-width: 440px; }
 html[data-tema] body #pqrs.pm-pag .pq-cuerpo { max-width: 1280px; padding-left: clamp(16px, 3vw, 32px); padding-right: clamp(16px, 3vw, 32px); }
 /* PQRS mas compacto arriba (pedido de Davier, 2026-12-14): menos aire sobre el titulo y entre el titulo y el formulario */
@@ -595,7 +595,7 @@ html[data-tema] body #pqrs.pm-pag .pq-caja { padding: 26px 0; }
 html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja:first-child { padding-top: 0; }
 html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja + .pq-caja { border-top: 1px solid var(--pm-linea) !important; }
 html[data-tema] body #pqrs.pm-pag .pq-urgente { margin: 0 -16px; padding: 26px 16px !important;
-  background: radial-gradient(farthest-side, color-mix(in srgb, var(--pm-salvia) 70%, transparent) 30%, transparent) !important; }
+  background: radial-gradient(farthest-side, rgba(var(--pm-salvia-rgb), .7) 30%, transparent) !important; }
 html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-urgente + .pq-caja, html[data-tema] body #pqrs.pm-pag .pq-lado > .pq-caja + .pq-urgente { border-top: 0 !important; }
 @media (min-width: 1000px) {
   html[data-tema] body #pqrs.pm-pag .pq-cuerpo { column-gap: clamp(32px, 4vw, 56px); }
@@ -659,7 +659,33 @@ html[data-tema] body section#privacidad.pm-pag {
   --p-boton: var(--pm-pri); --p-boton-texto: #fff; --p-sombra: none;
   background: transparent; }
 html[data-tema] body #privacidad.pm-pag p.pm-eti { color: var(--pm-acc); opacity: 1; }
-html[data-tema] body #privacidad.pm-pag .pv-intro h2.pm-titulo-m { margin: 14px 0 12px; padding: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -1.5px; color: var(--pm-tx); }
+html[data-tema] body #privacidad.pm-pag .pv-intro :is(h1, h2).pm-titulo-m { margin: 14px 0 12px; padding: 0; font-size: clamp(32px, 4.2vw, 56px); line-height: 1.05; letter-spacing: -1.5px; color: var(--pm-tx); }
 html[data-tema] body #privacidad.pm-pag :is(.pv-ficha, .pv-sec, .pv-indice) { border-radius: 22px; box-shadow: none; }
 html[data-tema] body #privacidad.pm-pag .pv-esencial-tit, html[data-tema] body #privacidad.pm-pag .pv-ficha-tit { font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace;
   text-transform: uppercase; letter-spacing: 1.2px; font-size: 12.5px; color: var(--pm-acc); }
+/* ===== Condiciones en dos partes (2026-12-23): pestanas "Servicio tecnico | Tienda en linea" ===== */
+html[data-tema] body #condiciones.pm-pag .cd-partes { display: inline-flex; flex-wrap: wrap; gap: 4px; margin-top: clamp(18px, 2.4vw, 26px); padding: 4px; border: 1px solid var(--pm-linea2); border-radius: 999px; background: var(--pm-sup); }
+html[data-tema] body #condiciones.pm-pag .cd-tab { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0 clamp(16px, 2vw, 22px); border: 0; border-radius: 999px; background: none;
+  color: var(--pm-tx2); font: inherit; font-size: 15px; font-weight: 600; cursor: pointer; transition: background .15s, color .15s; }
+html[data-tema] body #condiciones.pm-pag .cd-tab i { font-size: 14px; }
+html[data-tema] body #condiciones.pm-pag .cd-tab:hover { background: rgba(var(--pm-acc-rgb), .08); color: var(--pm-tx); }
+html[data-tema] body #condiciones.pm-pag .cd-tab[aria-selected="true"] { background: var(--pm-pri); color: #fff; }
+html[data-tema] body #condiciones.pm-pag .cd-tab:focus-visible { outline: 2px solid var(--pm-acc); outline-offset: 2px; }
+@media (max-width: 479px) {
+  html[data-tema] body #condiciones.pm-pag .cd-partes { display: flex; }
+  html[data-tema] body #condiciones.pm-pag .cd-tab { flex: 1 1 0; justify-content: center; gap: 7px; padding: 0 10px; font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { html[data-tema] body #condiciones.pm-pag .cd-tab { transition: none; } }
+/* Cada parte trae su frase y sus datos clave, pegados a las pestanas (sin repetir el espacio de arriba) */
+html[data-tema] body #condiciones.pm-pag .pm-cond-cab.cd-cab-parte { padding-top: clamp(18px, 2.4vw, 26px); }
+#condiciones .cd-parte[hidden] { display: none !important; }
+/* El hilo que une los pasos no sigue de largo despues del ultimo paso de la parte de la tienda */
+html[data-tema] body #condiciones.pm-pag .cd-parte > .cd-bloque:last-child::before { display: none; }
+#condiciones .cd-detalle { position: relative; z-index: 2; scroll-margin-top: 90px; }
+/* Tema o bloque PENDIENTE (Davier aun no escribe el texto): "En preparacion", borde punteado y suave */
+html[data-tema] body #condiciones.pm-pag .cd-pendiente { margin-top: 4px; padding: clamp(18px, 2.2vw, 26px); border: 1px dashed var(--pm-linea2); border-radius: 18px; background: rgba(var(--pm-acc-rgb), .04); }
+@media (min-width: 900px) { html[data-tema] body #condiciones.pm-pag .cd-angosto > .cd-pendiente { max-width: 960px; margin-left: auto; margin-right: auto; } }
+html[data-tema] body #condiciones.pm-pag .cd-pend-eti { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 5px 12px; border-radius: 999px; background: rgba(var(--pm-acc-rgb), .12);
+  color: var(--pm-acc); font-family: 'IBM Plex Mono', ui-monospace, Consolas, monospace; font-size: 12px; font-weight: 500; letter-spacing: .06em; text-transform: uppercase; }
+html[data-tema] body #condiciones.pm-pag .cd-pendiente p { max-width: 70ch; margin: 0 0 8px; color: var(--pm-tx2); font-size: .98rem; line-height: 1.6; }
+html[data-tema] body #condiciones.pm-pag .cd-pendiente p:last-child { margin-bottom: 0; }

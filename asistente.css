@@ -205,6 +205,6 @@ html[data-tema="claro"] .as-fuente { color: #5b6b85; }
 .as-prueba-barra p { margin: 0 0 6px; }
 .as-prueba-crudo { margin: 0 0 6px; }
 .as-prueba-crudo summary { cursor: pointer; }
-.as-prueba-crudo pre { margin: 6px 0 0; white-space: pre-wrap; word-break: break-word; font-size: .74rem; max-height: 180px; overflow: auto; }
+.as-prueba-crudo pre { margin: 6px 0 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: .74rem; max-height: 180px; overflow: auto; }
 .as-prueba-acc { display: flex; flex-wrap: wrap; gap: 6px; }
 .as-prueba-acc .as-opcion { font-size: .78rem; min-height: 32px; padding: 5px 10px; }

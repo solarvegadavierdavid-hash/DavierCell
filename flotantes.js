@@ -42,7 +42,7 @@
     opAs.type = 'button';
     const icoAs = el('span', 'fl-op-ico');
     const foto = el('img');
-    foto.src = '/img/asistente-robot.svg';
+    foto.src = '/img/asistente-robot.svg?v=2';
     foto.alt = '';
     foto.width = 40;
     foto.height = 40;
@@ -61,7 +61,7 @@
     boton.setAttribute('aria-label', 'Contáctanos: WhatsApp o asistente');
     boton.append(icono('fab fa-whatsapp fl-ico-wa'), icono('fas fa-xmark fl-ico-x'));
     const mini = el('img', 'fl-mini');
-    mini.src = '/img/asistente-robot.svg';
+    mini.src = '/img/asistente-robot.svg?v=2';
     mini.alt = '';
     mini.width = 24;
     mini.height = 24;

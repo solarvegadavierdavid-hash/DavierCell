@@ -30,7 +30,13 @@
   const WHATSAPP = '573205972997';
   const API = SUPABASE_URL + '/rest/v1/';
   const CAB = { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + SUPABASE_KEY };
-  const K_HIST = 'dc-asistente';
+  const K_HIST = 'dc-asistente';          // version vieja (guardaba la conversacion para siempre): se borra
+  const K_CONV = 'dc-asistente-conv';     // { u: ultima actividad, m: mensajes }
+  const INACTIVO = 30 * 60e3;             // 30 min sin escribir = conversacion nueva (como un asesor que atiende a otro cliente)
+  const DIAS_ASESOR = 3;                  // las respuestas de un asesor se conservan 3 dias aunque la conversacion se reinicie
+  const SABER_CLARO = 0.85;               // con la IA encendida, «Lo que sabe» contesta directo solo si coincide claramente
+  const CUBRE_CLARO = 0.85;               // ...y si explica casi toda la pregunta ("quien es tecnomovilshop" no la explica)
+  const CUBRE_MINIMO = 0.7;               // sin IA: por debajo de esto mejor "no se" + asesor que una respuesta que no viene al caso
   const K_TOKEN = 'dc-asistente-token';
   const K_PEND = 'dc-asistente-pend';
   const MAX_HIST = 40;
@@ -61,18 +67,42 @@
   let buscador = null;          // motor.crear(conocimiento) cuando ya cargo
   let buscadorPagina = null;    // motor.crear(texto de toda la pagina), se arma en la primera pregunta
   let cargando = null;          // promesa de la carga del conocimiento
-  let sinConocimiento = false;  // la base no respondio (sin internet o sin el SQL 16)
   let burbuja, aviso, panel, lista, campo, rapidas;
   let construido = false;
   let abierto = false;
   let reloj = null;
   let revisando = false;
-  let historial = PRUEBA ? [] : leer(K_HIST, []);
+  let historial = PRUEBA ? [] : leerConversacion();
+  let bienvenidaPendiente = false;   // la conversacion esta vacia: al abrir el chat se saluda "escribiendo"
+  let relojBienvenida = null;
+  let puntosBienvenida = null;
   let pendientes = PRUEBA ? [] : leer(K_PEND, []).filter(function (p) { return p && p.n && Date.now() - p.t < DIAS_PEND * 864e5; });
 
   // ---------- almacenamiento local ----------
   function leer(k, def) { try { const v = JSON.parse(localStorage.getItem(k)); return Array.isArray(def) ? (Array.isArray(v) ? v : def) : (v || def); } catch (e) { return def; } }
   function guardar(k, v) { if (PRUEBA) return; try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* modo privado */ } }
+  // La conversacion dura mientras el cliente la use: tras 30 min sin escribir empieza de cero.
+  // Solo se conservan las respuestas recientes de un asesor (para que no se pierdan).
+  function leerConversacion() {
+    try { localStorage.removeItem(K_HIST); } catch (e) { /* sin almacenamiento */ }
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(K_CONV)); } catch (e) { c = null; }
+    const m = c && Array.isArray(c.m) ? c.m : [];
+    return c && Date.now() - (Number(c.u) || 0) < INACTIVO ? m : soloAsesor(m);
+  }
+  function soloAsesor(m) {
+    return m.filter(function (x) { return x && x.de === 'asesor' && x.h && Date.now() - x.h < DIAS_ASESOR * 864e5; });
+  }
+  function guardarConversacion() {
+    if (PRUEBA) return;
+    try { localStorage.setItem(K_CONV, JSON.stringify({ u: Date.now(), m: historial })); } catch (e) { /* modo privado */ }
+  }
+  function conversacionVencida() {
+    if (PRUEBA) return false;
+    let c = null;
+    try { c = JSON.parse(localStorage.getItem(K_CONV)); } catch (e) { c = null; }
+    return !!(c && Date.now() - (Number(c.u) || 0) >= INACTIVO && c.m && c.m.length);
+  }
   function token() {
     let t = null;
     try { t = localStorage.getItem(K_TOKEN); } catch (e) { /* modo privado */ }
@@ -86,7 +116,7 @@
   function anotar(m) {
     historial.push(m);
     if (historial.length > MAX_HIST) historial = historial.slice(-MAX_HIST);
-    guardar(K_HIST, historial);
+    guardarConversacion();
   }
 
   // ---------- utilidades de pantalla ----------
@@ -116,7 +146,7 @@
   }
   const ICO_ENVIAR = 'M22 2 11 13|M22 2 15 22l-4-9-9-4 20-7z';
   const ICO_X = 'M18 6 6 18|M6 6l12 12';
-  const ICO_BORRAR = 'M3 6h18|M8 6V4h8v2|M19 6l-1 14H6L5 6';
+  const ICO_NUEVA = 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8|M3 3v5h5';
   const ICO_WA = 'M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3L3 21z';
   function pesos(n) { return '$ ' + Math.round(Number(n) || 0).toLocaleString('es-CO'); }
   function esCelular() { return window.matchMedia('(max-width: 640px)').matches; }
@@ -273,7 +303,7 @@
     burbuja.setAttribute('aria-expanded', 'false');
     burbuja.setAttribute('aria-controls', 'as-panel');
     const img = el('img', 'as-burbuja-foto');
-    img.src = '/img/asistente-robot.svg';
+    img.src = '/img/asistente-robot.svg?v=2';
     img.alt = '';
     img.width = 64;
     img.height = 64;
@@ -299,7 +329,7 @@
 
     const cab = el('div', 'as-cab');
     const foto = el('img', 'as-cab-foto');
-    foto.src = '/img/asistente-robot.svg';
+    foto.src = '/img/asistente-robot.svg?v=2';
     foto.alt = '';
     foto.width = 64;
     foto.height = 64;
@@ -311,9 +341,9 @@
     tit.appendChild(el('p', 'as-sub', PRUEBA ? 'Modo prueba: te respondo como a un cliente · no se guarda nada' : 'Respuestas al instante · un asesor revisa lo que no sepa'));
     const borrar = el('button', 'as-cab-btn');
     borrar.type = 'button';
-    borrar.setAttribute('aria-label', 'Borrar la conversación');
-    borrar.title = 'Borrar la conversación';
-    borrar.appendChild(ico(ICO_BORRAR));
+    borrar.setAttribute('aria-label', 'Empezar una conversación nueva');
+    borrar.title = 'Conversación nueva';
+    borrar.appendChild(ico(ICO_NUEVA));
     borrar.addEventListener('click', borrarConversacion);
     const x = el('button', 'as-cab-btn');
     x.type = 'button';
@@ -379,14 +409,54 @@
   }
 
   function pintarHistorial() {
+    cancelarBienvenida();
     lista.textContent = '';
+    bienvenidaPendiente = false;
     if (!historial.length) {
-      mensaje('bot', '¡Hola! Soy el asistente de DAVIERCELL. Te respondo al instante sobre reparaciones, la tienda, horarios, garantía y más.\n\nSi no sé algo, le paso tu pregunta a un asesor y te responde aquí mismo.', null, true);
+      // En la pagina el saludo llega "escribiendo" al abrir el chat; en el panel de prueba sale de una vez
+      if (PRUEBA) mensaje('bot', textoBienvenida(), null, true);
+      else bienvenidaPendiente = true;
     } else {
       historial.forEach(function (m) { pintar(m); });
     }
+    rapidas.hidden = bienvenidaPendiente || historial.some(function (m) { return m.de === 'yo'; });
+    bajar();
+  }
+  function textoBienvenida() {
+    const h = new Date().getHours();
+    const hola = h >= 5 && h < 12 ? '¡Buenos días!' : h >= 12 && h < 19 ? '¡Buenas tardes!' : '¡Buenas noches!';
+    return hola + ' Soy el asistente virtual de DAVIERCELL. ¿En qué te puedo ayudar hoy?\n\nPuedo contarte sobre reparaciones, la tienda, horarios, garantía y más. Si no sé algo, le paso tu pregunta a un asesor y te responde aquí mismo.';
+  }
+  function puntosEscribiendo() {
+    const e = el('div', 'as-msg as-bot as-escribiendo');
+    e.setAttribute('aria-label', 'Escribiendo');
+    e.appendChild(el('span'));
+    e.appendChild(el('span'));
+    e.appendChild(el('span'));
+    lista.appendChild(e);
+    bajar();
+    return e;
+  }
+  // Al abrir con la conversacion vacia: "escribiendo..." y luego el saludo (como un asesor que te recibe)
+  function bienvenida() {
+    if (!bienvenidaPendiente || relojBienvenida) return;
+    puntosBienvenida = puntosEscribiendo();
+    const lento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    relojBienvenida = setTimeout(terminarBienvenida, lento ? 300 : 1100);
+  }
+  // Pinta el saludo ya (si el cliente escribe antes de que termine, el saludo sale primero)
+  function terminarBienvenida() {
+    if (!bienvenidaPendiente) return;
+    cancelarBienvenida();
+    bienvenidaPendiente = false;
+    mensaje('bot', textoBienvenida(), null, true);
     rapidas.hidden = historial.some(function (m) { return m.de === 'yo'; });
     bajar();
+  }
+  function cancelarBienvenida() {
+    clearTimeout(relojBienvenida);
+    relojBienvenida = null;
+    if (puntosBienvenida) { puntosBienvenida.remove(); puntosBienvenida = null; }
   }
 
   // ---------- mensajes ----------
@@ -492,7 +562,7 @@
     condiciones: 'Condiciones', pqrs: 'PQRS', privacidad: 'Política de privacidad', pie: 'Contacto' };
   // Partes que no se leen: formularios, ventanas, el chat, y lo que se arma con datos de la base (productos, reseñas)
   // o que se lee aparte (paneles de Condiciones y preguntas frecuentes, desde sus datos en app.js)
-  const NO_LEER = 'form, dialog, script, template, select, .as-panel, #t-grid, #t-videos, #cal-grid, #lista-faq, #detalle-condicion, [aria-hidden="true"], .solo-navegador';
+  const NO_LEER = 'form, dialog, script, template, select, .as-panel, #t-grid, #t-videos, #cal-grid, #lista-faq, #detalle-condicion, .cd-detalle, .cd-pendiente, [aria-hidden="true"], .solo-navegador';
   function limpio(t) { return String(t || '').replace(/\s+/g, ' ').trim(); }
   // Texto de un elemento sin pegar las partes: <strong>Envías tu solicitud</strong><span>Con los datos...</span>
   // queda "Envías tu solicitud. Con los datos..." (y no "solicitudCon")
@@ -542,6 +612,7 @@
       const conds = (window.DC_CONTENIDO && window.DC_CONTENIDO.condiciones) || {};
       Object.keys(conds).forEach(function (id) {
         const c = conds[id];
+        if (/^\s*Pendiente\./.test(sinHtml(c.texto))) return;   // tema de la tienda que Davier aun no escribe
         const b = nuevo(c.titulo, 'condiciones', { sec: 'condiciones', cond: id });
         sinHtml(c.texto).split('\n').forEach(function (l) { l = limpio(l); if (l) b.partes.push(l); });
       });
@@ -626,7 +697,7 @@
     if (sec && typeof window.mostrarSeccion === 'function') window.mostrarSeccion(sec);
     setTimeout(function () {
       let destino = null;
-      if (ir.cond && typeof window.mostrarCondicion === 'function') { window.mostrarCondicion(ir.cond, true); destino = document.getElementById('detalle-condicion'); }
+      if (ir.cond && typeof window.mostrarCondicion === 'function') { destino = window.mostrarCondicion(ir.cond, true) || document.getElementById('detalle-condicion'); }
       else if (typeof ir.faq === 'number') {
         const r = document.getElementById('faq-' + ir.faq);
         if (r && r.classList.contains('oculto') && typeof window.toggleFaq === 'function') window.toggleFaq(ir.faq);
@@ -699,11 +770,9 @@
       return r.json();
     }).then(function (filas) {
       buscador = motor.crear(filas);
-      sinConocimiento = false;
       return true;
     }).catch(function (e) {
       console.warn('Asistente: no se pudo cargar lo que sabe', e);
-      sinConocimiento = true;
       cargando = null;   // se reintenta en la proxima pregunta
       return false;
     });
@@ -715,16 +784,13 @@
     texto = String(texto || '').replace(/\s+/g, ' ').trim().slice(0, 300);
     if (!texto) return;
     iaFallo = null;   // el aviso de la barra de prueba es solo de esta pregunta
+    iaIntentos = [];
+    if (conversacionVencida()) { historial = soloAsesor(historial); pintarHistorial(); }   // volvio despues de 30 min
+    terminarBienvenida();
     quitarTemporales();
     rapidas.hidden = true;
     mensaje('yo', texto);
-    const escribiendo = el('div', 'as-msg as-bot as-escribiendo');
-    escribiendo.setAttribute('aria-label', 'Escribiendo');
-    escribiendo.appendChild(el('span'));
-    escribiendo.appendChild(el('span'));
-    escribiendo.appendChild(el('span'));
-    lista.appendChild(escribiendo);
-    bajar();
+    const escribiendo = puntosEscribiendo();
     const espera = new Promise(function (r) { setTimeout(r, 450); });   // que se sienta natural, no instantaneo
     let resp = null;
     ultimoOrigen = null;
@@ -805,20 +871,36 @@
     if (!(r.nivel === 'seguro' && (kb.frase || kb.puntaje >= 1))) { try { rp = paginaLista().buscar(texto); } catch (e) { rp = null; } }
     // en la pagina un mismo tema sale en varias partes: se toma la mejor aunque haya otras parecidas
     const pag = rp && rp.lista[0] && rp.lista[0].puntaje >= 0.55 ? rp.lista[0] : null;
-    if (r.nivel === 'seguro' && (!pag || pag.puntaje < kb.puntaje + 0.25)) {
+    // 2026-12-22: con la IA encendida, el TEXTO DE LA PAGINA ya no se pega tal cual: se le pasa a la IA para que
+    // conteste solo si de verdad responde la pregunta (antes "desde cuando se fundo" pegaba los pasos de la app
+    // porque compartian palabras). Lo ENSENADO en «Lo que sabe» sigue contestando directo (rapido y sin gastar cupo),
+    // salvo que sea una pregunta de seguimiento ("¿y eso cuanto demora?"), que necesita la conversacion.
+    const conIA = iaModelo() !== null;
+    const sigue = conIA && esSeguimiento(texto);
+    const saberDirecto = r.nivel === 'seguro' && (!pag || pag.puntaje < kb.puntaje + 0.25);
+    const paginaDirecta = pag && (r.nivel !== 'duda' || pag.puntaje >= kb.puntaje);
+    // Con IA: lo ensenado contesta directo solo si coincide CLARAMENTE (la frase tal cual o casi todas las palabras).
+    // Si coincide a medias, la IA revisa si esa respuesta de verdad contesta lo que pregunto (la recibe como informacion).
+    // Tambien debe explicar la pregunta completa (cubre) y no ser una pregunta de conocimiento general
+    // ("¿que es un IMEI?" no es "no hacemos cambio de IMEI"): esas las contesta la IA.
+    const saberClaro = saberDirecto && (kb.frase || kb.puntaje >= SABER_CLARO) && (kb.cubre === undefined || kb.cubre >= CUBRE_CLARO) && !esGeneral(texto);
+    if (saberDirecto && (!conIA || (saberClaro && !sigue)) && cubreBien(kb)) {
       ultimoOrigen = { tipo: 'saber', k: kb.k };
       return function () { contestar(kb.k); };
     }
-    if (pag && (r.nivel !== 'duda' || pag.puntaje >= kb.puntaje)) {
+    if (paginaDirecta && !conIA && cubreBien(pag)) {
       ultimoOrigen = { tipo: 'pagina', k: pag.k };
       return function () { contestarPagina(pag.k, texto); };
     }
-    // Lo que el motor no sabe o le da duda: la IA, si esta encendida (si falla, sigue igual que siempre)
-    if (iaModelo() !== null) {
+    // Lo que el motor no sabe, le da duda, el texto de la pagina o un seguimiento: la IA (si falla, lo de siempre)
+    if (conIA) {
       if (!rp) { try { rp = paginaLista().buscar(texto); } catch (e) { rp = null; } }
       const cods = enTienda && enTienda.lista ? enTienda.lista.map(function (x) { return x.codigo; }) : [];
       const ia = await preguntarIA(texto, r, rp, quiereProducto || r.nivel === 'ninguno' ? motor.textoProducto(texto) : '', cods);
       if (ia) return contestarIA(texto, ia, enTienda && enTienda.lista);
+      // la IA no contesto (cupo, demora, sin permiso): igual que antes
+      if (saberDirecto && cubreBien(kb)) { ultimoOrigen = { tipo: 'saber', k: kb.k }; return function () { contestar(kb.k); }; }
+      if (paginaDirecta && cubreBien(pag)) { ultimoOrigen = { tipo: 'pagina', k: pag.k }; return function () { contestarPagina(pag.k, texto); }; }
     }
     if (r.nivel === 'duda') {
       ultimoOrigen = { tipo: 'duda' };
@@ -834,6 +916,21 @@
     return null;
   }
 
+  // ¿La respuesta explica la pregunta? (si no, mejor no contestarla: "no se" + asesor)
+  function cubreBien(x) { return !!x && (x.cubre === undefined || x.cubre >= CUBRE_MINIMO); }
+  // Preguntas de conocimiento general: "¿que es...?", "¿para que sirve...?", "¿como funciona...?", "diferencia entre..."
+  function esGeneral(texto) {
+    const t = String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[¿?¡!]/g, '').trim();
+    return /^(que|q) (es|son|significa|quiere decir)\b|para que (sirve|sirven)|como funciona|diferencia entre|que diferencia/.test(t);
+  }
+  // ¿La pregunta depende de lo que se hablo antes? ("¿y eso cuanto demora?", "¿y para iPhone?", "¿ese tiene garantia?")
+  function esSeguimiento(texto) {
+    const t = String(texto || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+    if (t.length > 70) return false;
+    const antes = historial.slice(0, -1).filter(function (m) { return m.de === 'yo'; }).length;
+    if (!antes) return false;
+    return /^(y|e|pero|entonces|osea|o sea|ok y|vale y|bueno y)\b/.test(t) || /\b(eso|ese|esa|esos|esas|esto|ahi|alli|lo mismo|tambien|el mismo|la misma|cual de|de cual)\b/.test(t);
+  }
   function contestar(k) {
     const fila = mensaje('bot', k.respuesta, { enlace: k.enlace, enlace_texto: k.enlace_texto, accion: k.accion, wa: k.accion === 'whatsapp' ? 'Hola DAVIERCELL, tengo una pregunta.' : null });
     sirvio(fila, function () {
@@ -923,12 +1020,14 @@
                                 // para apagarla sin publicar: update asistente_ia_ajustes set activo = false where id = 1;
   const IA_ESPERA = 15000;
   let iaFallo = null;           // por que no contesto la IA (para la barra del modo prueba)
+  let iaIntentos = [];          // que le paso a cada motor de Cloudflare (solo llega en la prueba del panel)
   function iaModelo() {
     if (PRUEBA) { try { return prueba && prueba.ia ? prueba.ia() : null; } catch (e) { return null; } }
     return IA_EN_PAGINA ? '' : null;
   }
   async function preguntarIA(texto, r, rp, q, codigos) {
     iaFallo = null;
+    iaIntentos = [];
     const modelo = iaModelo();
     if (modelo === null) return null;
     const frags = [];
@@ -958,6 +1057,8 @@
       const j = await res.json().catch(function () { return null; });
       if (j && (j.accion === 'responder' || j.accion === 'whatsapp')) return j;
       iaFallo = (j && j.motivo) || 'http_' + res.status;
+      // en la prueba del panel la funcion dice que le paso a cada motor (asi se ve el error real de Cloudflare)
+      iaIntentos = j && Array.isArray(j.intentos) ? j.intentos : [];
     } catch (e) { iaFallo = 'red'; }
     finally { if (reloj) clearTimeout(reloj); }
     return null;
@@ -969,7 +1070,9 @@
       const cods = (ia.fuentes || []).map(function (f) { return f.codigo; }).filter(Boolean);
       const tarj = (prods || []).filter(function (p) { return cods.indexOf(p.codigo) >= 0; });
       const fila = mensaje('bot', ia.texto, tarj.length ? { productos: tarj } : null);
-      if (ia.tipo === 'respuesta') sirvio(fila, function () { return texto; });
+      if (ia.tipo === 'respuesta' || ia.tipo === 'general') sirvio(fila, function () { return texto; });
+      // "no tengo esa informacion" (otra empresa, otro tema): lo dice con honestidad, queda anotado y puede preguntarle a un asesor
+      if (ia.tipo === 'fuera') { opciones(fila, [waBoton(texto, 'Preguntarle a un asesor')]); anotarNoSupo(texto, 'no_supo'); }
     };
   }
   // Cuando la IA no esta segura: se pasa a WhatsApp con un mensaje humano, con la pregunta ya escrita
@@ -997,14 +1100,29 @@
   const IA_FALLOS = {
     faltan_llaves: 'La IA todavía no está conectada: faltan las llaves de Cloudflare en Supabase.',
     no_admin: 'La IA de prueba solo funciona con tu sesión de administrador (vuelve a entrar al panel).',
-    ia_no_contesto: 'Cloudflare no contestó (cupo del día agotado o demora): siguió el motor de siempre.',
+    ia_no_contesto: 'Ningún motor de Cloudflare contestó bien (mira abajo el motivo de cada uno): siguió el motor de siempre.',
+    ia_cupo: 'Se acabó el cupo gratis de Cloudflare de hoy (vuelve a las 7 p. m. de Colombia): siguió el motor de siempre.',
+    ia_demora: 'Cloudflare tardó demasiado en contestar: siguió el motor de siempre.',
+    sin_permiso: 'En la página la IA está apagada o llegó al tope del día (SQL 27): siguió el motor de siempre.',
     red: 'No se pudo hablar con la función de la IA (¿ya está desplegada en Supabase?): siguió el motor de siempre.'
   };
+
+  // Lo que le paso a un motor de Cloudflare, en palabras (lo manda la funcion en la prueba del panel)
+  function porQueMotor(m) {
+    if (IA_MOTIVOS[m]) return IA_MOTIVOS[m];
+    if (m === 'cupo') return 'cupo del día agotado';
+    if (m === 'demora' || m === 'no_contesto') return 'no contestó a tiempo';
+    if (m === 'sin_texto') return 'contestó vacío';
+    if (m === 'red') return 'no se pudo conectar con Cloudflare';
+    if (m === 'http_401' || m === 'http_403') return 'Cloudflare rechazó el token (' + m.slice(5) + '): hay que crear uno nuevo';
+    if (m === 'http_400' || m === 'http_404') return 'Cloudflare no reconoce ese modelo o la cuenta (' + m.slice(5) + ')';
+    return m || 'falló';
+  }
 
   // ---------- modo prueba (panel): de donde salio la respuesta y botones para corregirla ----------
   function nombreModelo(m) {
     const n = String(m || '').split('/').pop();
-    return n.indexOf('gemma') === 0 ? 'Gemma 4' : n.indexOf('mistral') === 0 ? 'Mistral Small' : n.indexOf('llama-3.3') === 0 ? 'Llama 70B' : n.indexOf('llama') === 0 ? 'Llama 8B' : n || 'IA';
+    return n.indexOf('gemma') === 0 ? 'Gemma 4' : n.indexOf('mistral') === 0 ? 'Mistral Small' : n.indexOf('llama-3.3') === 0 ? 'Llama 70B' : n.indexOf('llama-4') === 0 ? 'Llama 4 Scout' : n.indexOf('llama') === 0 ? 'Llama 8B' : n || 'IA';
   }
   function barraPrueba(texto, o) {
     if (iaFallo && o && o.tipo === 'intencion' && o.nombre !== 'humano') o = { tipo: 'intencion', nombre: 'charla' };
@@ -1018,7 +1136,9 @@
     else if (o.tipo === 'tienda') dice = o.n ? 'Encontró ' + o.n + ' producto(s) en la tienda.' : 'Responde lo que ves arriba.';
     else if (o.tipo === 'ia' && o.ia.accion === 'responder') {
       const usadas = (o.ia.fuentes || []).map(function (f) { return f.fuente; });
-      dice = 'Respondió la IA (' + nombreModelo(o.ia.modelo) + ')' + (usadas.length ? ' con: ' + usadas.join(' · ') + '.' : ', como charla.') + ' Si quieres que lo diga siempre así, enséñaselo.';
+      dice = o.ia.tipo === 'general' ? 'Respondió la IA (' + nombreModelo(o.ia.modelo) + ') con conocimiento general (no es información de la página). Si quieres que lo diga siempre así, enséñaselo.'
+        : o.ia.tipo === 'fuera' ? 'La IA (' + nombreModelo(o.ia.modelo) + ') dijo con honestidad que no tiene esa información (otra empresa u otro tema) y ofreció un asesor.'
+          : 'Respondió la IA (' + nombreModelo(o.ia.modelo) + ')' + (usadas.length ? ' con: ' + usadas.join(' · ') + '.' : ', como charla.') + ' Si quieres que lo diga siempre así, enséñaselo.';
     }
     else if (o.tipo === 'ia') dice = 'La IA (' + nombreModelo(o.ia.modelo) + ') no estuvo segura (' + (IA_MOTIVOS[o.ia.motivo] || o.ia.motivo || '') + ') y pasó al cliente a WhatsApp con un mensaje amable.';
     else if (o.tipo === 'intencion') dice = 'Respuesta fija (' + (o.nombre === 'humano' ? 'pide un asesor' : o.nombre === 'falla' ? 'cuenta una falla sin decir cuál' : o.nombre === 'charla' ? 'saludo, gracias o despedida' : 'pide ayuda sin decir el tema') + ').';
@@ -1028,8 +1148,18 @@
     caja.appendChild(el('p', '', dice));
     // cadena de motores: cuales fallaron antes del que contesto
     const intentos = o.tipo === 'ia' && Array.isArray(o.ia.intentos) ? o.ia.intentos : [];
-    if (intentos.length) caja.appendChild(el('p', '', 'Antes probó: ' + intentos.map(function (x) { return nombreModelo(x.modelo) + ' (' + (IA_MOTIVOS[x.motivo] || (x.motivo === 'no_contesto' ? 'no contestó a tiempo' : x.motivo || '')) + ')'; }).join(' · ') + '.'));
-    if (iaFallo && o.tipo !== 'ia') caja.appendChild(el('p', '', IA_FALLOS[iaFallo] || ('La IA no contestó (' + iaFallo + '): siguió el motor de siempre.')));
+    if (intentos.length) caja.appendChild(el('p', '', 'Antes probó: ' + intentos.map(function (x) { return nombreModelo(x.modelo) + ' (' + porQueMotor(x.motivo) + ')'; }).join(' · ') + '.'));
+    if (iaFallo && o.tipo !== 'ia') {
+      caja.appendChild(el('p', '', IA_FALLOS[iaFallo] || ('La IA no contestó (' + iaFallo + '): siguió el motor de siempre.')));
+      if (iaIntentos.length) caja.appendChild(el('p', '', 'Qué pasó con cada motor: ' + iaIntentos.map(function (x) { return nombreModelo(x.modelo) + ' (' + porQueMotor(x.motivo) + ')'; }).join(' · ') + '.'));
+    }
+    // lo que dijo cada motor que no paso la revision (para afinarlos)
+    intentos.concat(iaIntentos).filter(function (x) { return x && x.crudo; }).forEach(function (x) {
+      const d = el('details', 'as-prueba-crudo');
+      d.appendChild(el('summary', '', 'Ver lo que contestó ' + nombreModelo(x.modelo) + ' (no pasó la revisión)'));
+      d.appendChild(el('pre', '', x.crudo));
+      caja.appendChild(d);
+    });
     if (o.tipo === 'ia' && o.ia.crudo) {
       const d = el('details', 'as-prueba-crudo');
       d.appendChild(el('summary', '', 'Ver lo que contestó la IA, tal cual'));
@@ -1163,7 +1293,7 @@
       const filas = await r.json();
       if (!Array.isArray(filas) || !filas.length) return;
       filas.forEach(function (f) {
-        const m = { de: 'asesor', t: 'Sobre tu pregunta ' + f.numero + ' («' + String(f.pregunta || '').slice(0, 120) + '»):\n\n' + f.respuesta };
+        const m = { de: 'asesor', h: Date.now(), t: 'Sobre tu pregunta ' + f.numero + ' («' + String(f.pregunta || '').slice(0, 120) + '»):\n\n' + f.respuesta };
         anotar(m);
         if (construido) pintar(m);
         pendientes = pendientes.filter(function (p) { return p.n !== f.numero; });
@@ -1200,7 +1330,10 @@
     burbuja.classList.remove('as-nuevo');
     burbuja.setAttribute('aria-label', 'Cerrar el asistente');
     requestAnimationFrame(function () { panel.classList.add('visible'); });
+    // dejo la pagina abierta y volvio despues de 30 min: conversacion nueva
+    if (conversacionVencida()) { pararVoz(); historial = soloAsesor(historial); guardarConversacion(); pintarHistorial(); }
     bajar();
+    bienvenida();
     campo.focus({ preventScroll: true });
     cargarConocimiento();
     if (pendientes.length) revisar();
@@ -1218,12 +1351,15 @@
     if (document.activeElement && panel.contains(document.activeElement)) burbuja.focus({ preventScroll: true });
     programar();
   }
+  // Boton de la cabecera: empieza de cero (las preguntas enviadas a un asesor siguen llegando aqui)
   function borrarConversacion() {
-    if (!PRUEBA && !confirm('¿Borrar la conversación de este navegador? Las preguntas que enviaste a un asesor siguen llegando aquí.')) return;
     pararVoz();
+    quitarTemporales();
     historial = [];
-    guardar(K_HIST, historial);
+    guardarConversacion();
     pintarHistorial();
+    bienvenida();
+    if (!esCelular()) campo.focus({ preventScroll: true });
   }
 
   // Modo prueba: el panel monta el chat dentro de "contenedor"

@@ -1,7 +1,16 @@
 /* =============================================
    DAVIERCELL - Estilos generales
-   METODOLOGÍA: MOBILE FIRST
-   Breakpoints: 320 (base) / 480 / 768 / 1024 / 1366 / 1920
+   METODOLOGÍA: MOBILE FIRST (primero celular; las pantallas grandes se agregan con min-width)
+   ORDEN DE LAS HOJAS (index.htm): style -> rediseno -> hojas de cada seccion -> premium -> premium-paginas.
+   Una hoja de mas abajo gana a la de arriba con el mismo selector.
+   TAMAÑOS QUE IMPORTAN (revisados 2026-12-21 con herramientas/pruebas/auditoria_total.mjs, 240 a 3840 px):
+     240-299  pantallas minimas: plegables cerrados o telefono con letra muy grande (premium.css)
+     300-759  celular; hasta 760 la "vista app" con barra de abajo (app-movil.css)
+     600-899  tableta vertical
+     900-1023 tableta horizontal / portatil pequeño: menu con boton ☰
+     1024+    menu completo; 1024-1199 y 1200-1359 compactos para que todo quepa (premium.css)
+     1360+    menu con todos sus espacios; 1760+ pantallas grandes y TV (el contenido se centra)
+   Antes de publicar un cambio de diseño: auditoria_total.mjs + regresion_visual.mjs (comparar).
 ============================================= */
 
 * {
@@ -22,6 +31,12 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
+  /* una palabra o enlace muy largo se parte solo si no cabe en su linea (pantallas angostas, letra grande) */
+  overflow-wrap: break-word;
+  /* iPhone con notch acostado (viewport-fit=cover en index.htm): el contenido no queda debajo del notch.
+     En telefonos sin notch y en PC esto vale 0. */
+  padding-left: env(safe-area-inset-left, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   width: 100%;
 }
 body:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background-color: #050d1f; } /* tienda y vender: estilo original */
@@ -121,14 +136,15 @@ section {
   margin: 0 auto;
 }
 
-section h2 {
+/* titulos de seccion; el titulo principal de cada pagina es h1 (desde 2026-12-22) y lleva lo mismo, menos el del inicio */
+section :is(h2, h1:where(:not(#inicio *))) {
   color: #8fd5c5;
   font-size: 1.3rem;
   font-weight: 800;
   margin-bottom: 20px;
   padding-bottom: 8px;
 }
-section h2:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19c8ff; } /* tienda y vender: estilo original */
+section :is(h2, h1:where(:not(#inicio *))):where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #19c8ff; } /* tienda y vender: estilo original */
 
 /* =============================================
    HERO BANNER (base = celular 320px)
@@ -210,8 +226,14 @@ footer::before {
 }
 footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *)::before { background-color: #14407a; } /* tienda y vender: estilo original */
 
+/* un correo es una sola "palabra" muy larga: en pantallas angostas se puede partir en cualquier punto */
+a[href^="mailto:"] { overflow-wrap: anywhere; }
+/* los fieldset no se encogen por defecto (min-inline-size: min-content): con letra grande empujaban el formulario fuera de la pantalla */
+fieldset { min-width: 0; min-inline-size: 0; }
+
 .redes-iconos {
   display: flex;
+  flex-wrap: wrap;
   gap: 12px;
   justify-content: center;
 }
@@ -257,6 +279,9 @@ footer:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-
   color: #8fd5c5;
   font-size: 0.78rem;
   font-weight: 600;
+  /* zona de toque mas alta para el dedo (minimo 24 px) sin mover nada: el margen negativo compensa el relleno */
+  padding: 4px 0;
+  margin: -4px 0;
   text-decoration: none;
   transition: color 0.3s ease;
 }
@@ -559,12 +584,12 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
   padding: 35px 16px; overflow: hidden; background-color: #0d141a;
 }
 
-#tecnico h2 {
+#tecnico :is(h1, h2) {
   position: relative; z-index: 2; margin: 0 auto;
 }
-#tecnico h2 { max-width: 100%; }
+#tecnico :is(h1, h2) { max-width: 100%; }
 
-#tecnico h2 { margin-bottom: 20px; }
+#tecnico :is(h1, h2) { margin-bottom: 20px; }
 
 /* =============================================
    CONDICIONES (base = celular)
@@ -572,7 +597,7 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
 
 #condiciones { padding: 0; max-width: 100%; }
 
-#condiciones h2, #condiciones .condiciones-menu, #condiciones #detalle-condicion {
+#condiciones :is(h1, h2), #condiciones .condiciones-menu, #condiciones #detalle-condicion {
   position: relative; z-index: 2;
 }
 
@@ -582,8 +607,8 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
 
 #pqrs { padding: 0; max-width: 100%; }
 
-#pqrs h2, #pqrs p { position: relative; z-index: 2; }
-#pqrs h2, #pqrs > .tecnico-hero-fondo > p { text-align: center; }
+#pqrs :is(h1, h2), #pqrs p { position: relative; z-index: 2; }
+#pqrs :is(h1, h2), #pqrs > .tecnico-hero-fondo > p { text-align: center; }
 #pqrs p { font-weight: 500; }
 
 /* =============================================
@@ -596,7 +621,7 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
   padding: 30px 16px;
 }
 
-#privacidad h2 {
+#privacidad :is(h1, h2) {
   color: #000000;
 }
 
@@ -661,6 +686,8 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
   gap: 18px;
   text-align: left;
 }
+/* sin esto, el ancho natural de las casillas no deja encoger la columna y se salen en pantallas angostas */
+.form-aceptacion-grid > * { min-width: 0; }
 
 .campo-aceptacion label {
   display: block;
@@ -763,7 +790,7 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
 @media (min-width: 768px) {
 
   section { padding: 50px 30px; max-width: 900px; }
-  section h2 { font-size: 1.6rem; margin-bottom: 26px; }
+  section :is(h2, h1:where(:not(#inicio *))) { font-size: 1.6rem; margin-bottom: 26px; }
   .condiciones-menu { grid-template-columns: 1fr 1fr; padding: 24px; }
 
   /* tablet y PC: WhatsApp, asistente y carrito en fila abajo a la derecha (antes en columna tapaban "Buscar con foto") */
@@ -780,7 +807,7 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
   nav#nav-menu a { font-size: 0.95rem; letter-spacing: 1px; }
 
   section { padding: 60px 20px; max-width: 1000px; }
-  section h2 { font-size: 1.8rem; margin-bottom: 30px; }
+  section :is(h2, h1:where(:not(#inicio *))) { font-size: 1.8rem; margin-bottom: 30px; }
 
   .condiciones-menu { grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 30px; }
 }
@@ -789,7 +816,7 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
    BREAKPOINT 4: 1366px — PC estándar
 ============================================================= */
 @media (min-width: 1366px) {
-  section h2 { font-size: 1.9rem; }
+  section :is(h2, h1:where(:not(#inicio *))) { font-size: 1.9rem; }
 }
 
 /* =============================================================
@@ -831,8 +858,8 @@ html footer.foot2 { padding-bottom: calc(100px + env(safe-area-inset-bottom, 0px
   background: radial-gradient(1200px 600px at 50% 0%, rgba(255, 255, 255, .025), transparent 70%), #12161c; }
 #app .tc-pill { padding: 6px 30px 6px 6px; background: #191e25; border-color: rgba(255, 255, 255, .12); box-shadow: none; }
 
-#app .pq-cabecera h2 { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
-#app .pq-cabecera h2 span { background: linear-gradient(180deg, #a3d8b8, #2b766f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#app .pq-cabecera :is(h1, h2) { margin: 18px 0 10px; padding: 0; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
+#app .pq-cabecera :is(h1, h2) span { background: linear-gradient(180deg, #a3d8b8, #2b766f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #app .pq-cabecera p { max-width: 760px; margin: 0; color: var(--ap-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; text-align: center; }
 
 /* Telefono con una captura real de la tienda */
@@ -1002,7 +1029,7 @@ html.ap-guia-visible .boton-whatsapp-flotante, html.ap-guia-visible .as-burbuja,
 /* Tema claro */
 html[data-tema="claro"] #app { --ap-caja: #fbfaf7; --ap-linea: #e2ddd3; --ap-texto: #56616d; background: #f3f1ec; }
 html[data-tema="claro"] #app .tc-pill { background: #fbfaf7; border-color: #e2ddd3; }
-html[data-tema="claro"] #app .pq-cabecera h2, html[data-tema="claro"] .ap-caja h3, html[data-tema="claro"] .ap-pasos b,
+html[data-tema="claro"] #app .pq-cabecera :is(h1, h2), html[data-tema="claro"] .ap-caja h3, html[data-tema="claro"] .ap-pasos b,
 html[data-tema="claro"] .ap-preguntas summary, html[data-tema="claro"] .ap-preguntas p b { color: #14202b; }
 html[data-tema="claro"] .ap-btn-sec { color: #1a4d4b; border-color: rgba(26,77,75, .4); }
 html[data-tema="claro"] .ap-pasos li::before { background: #e8edf2; color: #1a4d4b; }

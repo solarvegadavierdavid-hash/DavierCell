@@ -413,6 +413,10 @@ input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-
 .cd-version-cab { display: flex; flex-wrap: wrap; gap: 6px 12px; align-items: baseline; }
 .cd-version-txt { margin: 0; white-space: pre-line; font-size: .84rem; color: var(--suave); max-height: 220px; overflow: auto; overflow-wrap: anywhere; align-self: stretch; }
 .cd-borrados { margin-top: 6px; }
+/* Condiciones en dos partes (2026-12-23): titulo de cada parte y, en el tema nuevo, la parte en una tercera columna */
+.cd-parte-tit { margin: 22px 0 10px; }
+.cd-parte-tit:first-child { margin-top: 4px; }
+@media (min-width: 761px) { .cd-nuevo .cd-fila { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) minmax(0, 1fr); } }
 @media (max-width: 760px) { .cd-fila { grid-template-columns: 1fr; } .cd-pie { flex-direction: column; } }
 
 /* Asistente de la pagina (chat) */

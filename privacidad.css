@@ -25,8 +25,8 @@ html[data-tema="claro"] section#privacidad {
 #privacidad .pv-cabecera { display: grid; grid-template-columns: minmax(0, 1fr); gap: 32px; align-items: start; }
 @media (min-width: 1000px) { #privacidad .pv-cabecera { grid-template-columns: minmax(0, 1fr) 340px; gap: clamp(32px, 3.6vw, 56px); } }
 
-#privacidad .pv-intro h2 { margin: 20px 0 14px; padding: 0; border: 0; color: var(--p-titulo); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.12; text-align: left; }
-#privacidad .pv-intro h2 span { color: var(--p-acento); }
+#privacidad .pv-intro :is(h1, h2) { margin: 20px 0 14px; padding: 0; border: 0; color: var(--p-titulo); font-size: clamp(1.9rem, 3vw, 2.6rem); font-weight: 800; line-height: 1.12; text-align: left; }
+#privacidad .pv-intro :is(h1, h2) span { color: var(--p-acento); }
 #privacidad .pv-intro > p:not([class]) { max-width: 760px; margin: 0; color: var(--p-texto); font-size: clamp(1rem, 1.15vw, 1.12rem); font-weight: 400; line-height: 1.7; }
 
 /* Lo esencial: tres frases de la propia politica */
@@ -48,6 +48,8 @@ html[data-tema="claro"] section#privacidad {
 #privacidad .pv-ficha dd { margin: 0; color: var(--p-titulo); font-size: 1rem; font-weight: 400; line-height: 1.45; overflow-wrap: anywhere; }
 #privacidad .pv-ficha dd strong { font-weight: 700; }
 #privacidad .pv-ficha dd a { color: var(--p-acento); font-weight: 600; text-decoration: none; }
+/* enlaces dentro del texto (telefono, correo): color de la pagina y subrayado para distinguirlos sin depender del color */
+#privacidad .pv-sec a { color: var(--p-acento); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
 #privacidad .pv-ficha dd a:hover { text-decoration: underline; }
 #privacidad .pv-boton { display: flex; align-items: center; justify-content: center; gap: 10px; width: 100%; padding: 14px 20px; border-radius: 999px; background: var(--p-boton);
   color: var(--p-boton-texto); font-size: .98rem; font-weight: 700; text-decoration: none; box-shadow: 0 4px 12px rgba(26,77,75,.18); transition: transform .2s, filter .2s; }

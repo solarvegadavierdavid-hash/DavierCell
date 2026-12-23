@@ -225,6 +225,9 @@
   let icono = null, iconoTimer = null, iconoIntentos = 0;
   function otroAviso() {
     const vis = function (sel) { const n = document.querySelector(sel); return !!n && !n.hidden && getComputedStyle(n).display !== 'none'; };
+    // ofertas y "Comprar aqui es facil" van primero: mientras deciden (data-ofertas-aviso / data-compra-aviso,
+    // los pone tienda.js) el icono espera
+    if (raiz.dataset.ofertasAviso || raiz.dataset.compraAviso) return true;
     return vis('.dc-consent') || vis('.dc-compra') || vis('.t-of-aviso') || vis('.cp-bienv') || vis('.cp-modal') || vis('.ct-modal') || vis('.t-modal') || vis('.cx-drawer');
   }
   function cerrarIcono(como) {

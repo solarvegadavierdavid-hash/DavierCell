@@ -3,7 +3,7 @@
 
   <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>DAVIERCELL | Reparación de Celulares y Tienda en Cartagena</title>
   <meta name="description" content="Servicio técnico de celulares en Cartagena: microelectrónica, pantallas, baterías y software. Tienda en línea 24/7 de accesorios y tecnología con envíos.">
   <link rel="canonical" href="https://daviercell.com/">
@@ -69,19 +69,19 @@
 </head>
   
   <body>
-<div class="barra-estado" id="barra-estado">
+<div class="barra-estado" id="barra-estado" role="region" aria-label="Horario del taller">
   <div class="barra-estado-fila">
     <p><span class="be-punto" aria-hidden="true"></span><span id="be-estado">Taller</span> &middot; L&ndash;V y dom 9:00&ndash;19:00</p>
     <p class="be-dir"><span class="be-vivo"><span class="be-latido" aria-hidden="true"></span><span>Tienda<span class="be-largo"> en l&iacute;nea</span> 24/7</span></span><span class="be-sitio"> &middot; <span translate="no">Cra. 60 #3-18 &middot; 20 de Julio &middot; Cartagena</span></span></p>
   </div>
 </div>
 <header>
-  <a class="logo-texto" translate="no" href="/" data-seccion="inicio" aria-label="DAVIERCELL, ir al inicio"><img class="logo-marca" src="/img/logo-dc-verde-96.webp" width="96" height="96" alt="" decoding="async"><span class="logo-txt"><span class="logo-nombre">DAVIER<span>CELL</span></span><span class="logo-sub">taller &middot; tienda &middot; cartagena</span></span></a>
+  <a class="logo-texto" translate="no" href="/" data-seccion="inicio"><img class="logo-marca" src="/img/logo-dc-verde-96.webp" width="96" height="96" alt="" decoding="async"><span class="logo-txt"><span class="logo-nombre">DAVIER<span>CELL</span></span><span class="logo-sub">taller &middot; tienda &middot; cartagena</span></span></a>
   <button type="button" id="btn-tema" class="btn-tema" aria-label="Cambiar a modo claro" aria-pressed="false" title="Modo claro"><i class="fas fa-sun" aria-hidden="true"></i></button>
-  <button class="menu-hamburguesa" data-accion="menu" aria-label="Abrir men&uacute;">
+  <button type="button" class="menu-hamburguesa" data-accion="menu" aria-label="Abrir men&uacute;">
     <i class="fas fa-bars" aria-hidden="true"></i>
   </button>
-  <nav id="nav-menu">
+  <nav id="nav-menu" aria-label="Men&uacute; principal">
     <a href="/" data-seccion="inicio">Inicio</a>
     <a href="/servicios" data-seccion="servicios">Servicios</a>
     <a href="/tienda" data-seccion="tienda">Tienda</a>
@@ -95,7 +95,7 @@
 </header>
 
 <!-- INICIO -->
-<section id="inicio" class="pm-pag">
+<section id="inicio" class="pm-pag" role="main">
   <!-- PORTADA -->
   <div class="pm-ancho pm-portada">
     <div class="pm-portada-txt">
@@ -238,7 +238,7 @@
       </div>
 
       <div class="pm-cal-bloque">
-        <aside class="pm-cal-aside">
+        <aside class="pm-cal-aside" aria-label="Califica nuestro servicio">
           <p class="pm-eti" translate="no">DAVIERCELL</p>
           <h3>Califica nuestro servicio</h3>
           <p>Cu&eacute;ntanos c&oacute;mo te fue con tu equipo. Tu opini&oacute;n ayuda a otros clientes a decidir y a nosotros a mejorar.</p>
@@ -274,12 +274,12 @@
 </section>
 
 <!-- SERVICIOS -->
-<section id="servicios" class="oculto pm-pag">
+<section id="servicios" class="oculto pm-pag" role="main">
   <!-- Cabecera -->
   <div class="pm-ancho pm-cabecera">
     <div class="pm-cabecera-tit">
       <p class="pm-eti">/ Servicios</p>
-      <h2 class="pm-titulo">Soluciones rápidas, seguras y confiables.</h2>
+      <h1 class="pm-titulo">Soluciones rápidas, seguras y confiables.</h1>
     </div>
     <p class="pm-cabecera-txt">Ofrecemos servicio técnico especializado en la reparación de dispositivos móviles, con repuestos de alta calidad y garantía en cada trabajo.</p>
   </div>
@@ -333,7 +333,7 @@
 </section>
 
 <!-- TIENDA -->
-<section id="tienda" class="oculto">
+<section id="tienda" class="oculto" role="main">
   <!-- Barra de busqueda de la tienda (estilo marketplace) -->
   <div class="ml-barra">
     <div class="ml-barra-in">
@@ -365,7 +365,7 @@
     <div class="t-banner">
       <div class="tb-texto">
         <p class="tb-ceja"><i class="fas fa-location-dot" aria-hidden="true"></i> Cartagena &middot; Env&iacute;os a toda Colombia</p>
-        <h2 class="tb-titulo">Tienda <span>DavierCell</span></h2>
+        <h1 class="tb-titulo">Tienda <span>DavierCell</span></h1>
         <p class="tb-sub">Encuentra los mejores productos y accesorios con la mejor calidad y precio.</p>
       </div>
       <!-- Vitrina: arranca con 4 fotos livianas; cuando cargan los productos, van pasando todos uno por uno (tienda.js > armarVitrina) -->
@@ -400,7 +400,7 @@
       <div class="tv-fila"><ul class="tv-pista" id="tv-pista" aria-label="Videos de productos"></ul></div>
     </div>
     <div class="t-layout">
-      <aside class="t-lateral">
+      <aside class="t-lateral" aria-label="Categor&iacute;as y filtros">
         <div class="ml-filtro">
           <h3>Categor&iacute;as</h3>
           <nav id="t-cats" aria-label="Categor&iacute;as"></nav>
@@ -457,9 +457,9 @@
         <div id="t-subchips" class="t-chips t-subchips"></div>
         <div id="t-grid" class="t-grid"></div>
         <nav id="t-paginas" class="t-paginas" aria-label="P&aacute;ginas" hidden>
-          <button type="button" id="t-ant" class="t-pag ml-pag-txt"><i class="fas fa-chevron-left" aria-hidden="true"></i><span>Anterior</span></button>
+          <button type="button" id="t-ant" class="t-pag ml-pag-txt" aria-label="P&aacute;gina anterior"><i class="fas fa-chevron-left" aria-hidden="true"></i><span>Anterior</span></button>
           <div id="t-pag-nums" class="ml-pag-nums"></div>
-          <button type="button" id="t-sig" class="t-pag ml-pag-txt"><span>Siguiente</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
+          <button type="button" id="t-sig" class="t-pag ml-pag-txt" aria-label="P&aacute;gina siguiente"><span>Siguiente</span><i class="fas fa-chevron-right" aria-hidden="true"></i></button>
         </nav>
         <div class="ml-vende">
           <span class="ml-vende-ico"><img src="/img/vd-v-pago.webp" width="96" height="96" alt="" loading="lazy" decoding="async"></span>
@@ -472,11 +472,11 @@
 </section>
 
 <!-- VENDE CON NOSOTROS (consignacion: el cliente trae el producto, se revisa en el taller y se vende en la tienda) -->
-<section id="vender" class="oculto">
+<section id="vender" class="oculto" role="main">
   <div class="vd-barra"><a class="vd-volver" href="/tienda" data-seccion="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Volver a la tienda</a></div>
   <div class="pq-cabecera">
     <span class="tc-pill vd-pill"><span class="it-pill-foto"><img src="/img/pq-repuestos.webp" width="160" height="160" alt="" loading="lazy" decoding="async"></span>Vende con nosotros</span>
-    <h2>Vende tu equipo <span>sin complicarte</span></h2>
+    <h1>Vende tu equipo <span>sin complicarte</span></h1>
     <p>¿Tienes un celular, una tablet o un accesorio que ya no usas? Tráelo a DAVIERCELL: nuestro equipo técnico lo revisa, lo publicamos en nuestra tienda y te pagamos cuando se venda. Tú no atiendes compradores ni haces envíos.</p>
     <ul class="vd-ventajas">
       <li><span class="vd-v-foto"><img loading="lazy" src="/img/vd-v-tienda.webp" width="96" height="96" alt="" decoding="async"></span>Lo publicamos por ti</li>
@@ -580,7 +580,7 @@
       </div>
     </form>
 
-    <aside class="pq-lado">
+    <aside class="pq-lado" aria-label="C&oacute;mo funciona la venta">
       <div class="pq-caja">
         <h3 class="pq-caja-titulo">¿Cómo funciona?</h3>
         <ol class="pq-pasos">
@@ -612,12 +612,12 @@
 </section>
 
 <!-- TECNICO -->
-<section id="app" class="oculto pm-pag">
+<section id="app" class="oculto pm-pag" role="main">
   <!-- App instalable (PWA). pwa.js decide que caja se ve segun el equipo (Android, iPhone, computador o ya instalada) -->
   <div class="pm-ancho pm-app-portada">
     <div class="pm-app-txt">
       <p class="pm-eti">/ App DAVIERCELL · Gratis</p>
-      <h2 class="pm-titulo">La tienda en tu celular, a un toque.</h2>
+      <h1 class="pm-titulo">La tienda en tu celular, a un toque.</h1>
       <p class="pm-lead">Instala gratis la app de DAVIERCELL: abre directo en la tienda, carga más rápido y casi no ocupa espacio. Funciona en Android y en iPhone, sin pasar por la Play Store.</p>
       <ul class="pm-flechas">
         <li>Abre directo en la tienda</li>
@@ -639,7 +639,7 @@
     </div>
   </div>
 
-  <div class="pm-ancho pm-capturas" aria-label="Así se ve la app">
+  <div class="pm-ancho pm-capturas" role="group" aria-label="Así se ve la app">
     <figure><img src="/img/app-telefono-3.webp" width="520" height="1125" alt="La app: inicio de la tienda" loading="lazy" decoding="async"><figcaption>Inicio</figcaption></figure>
     <figure><img src="/img/app-tel-categorias.webp" width="520" height="1125" alt="La app: categorías con fotos" loading="lazy" decoding="async"><figcaption>Categorías con fotos</figcaption></figure>
     <figure><img src="/img/app-tel-mas.webp" width="520" height="1125" alt="La app: todo en un solo lugar" loading="lazy" decoding="async"><figcaption>Todo en un solo lugar</figcaption></figure>
@@ -836,7 +836,7 @@
   </div>
 </section>
 
-<section id="tecnico" class="oculto pm-pag">
+<section id="tecnico" class="oculto pm-pag" role="main">
   <div class="pm-ancho pm-perfil">
     <div class="pm-perfil-foto">
       <img data-foto="tecnico-perfil" src="/img/davier-tecnico.jpeg" width="419" height="400" alt="Davier David Solar Vega, técnico especializado en dispositivos móviles" loading="lazy" decoding="async">
@@ -844,7 +844,7 @@
     </div>
     <div class="pm-perfil-txt">
       <p class="pm-eti">/ Conóceme</p>
-      <h2 class="pm-titulo">Davier David Solar Vega</h2>
+      <h1 class="pm-titulo">Davier David Solar Vega</h1>
       <p class="pm-mono pm-cargo">Técnico especializado en dispositivos móviles</p>
       <p class="pm-cita">«Tu confianza es mi mayor motivación.»</p>
       <p class="pm-perfil-desc">Más de <strong>5 años de experiencia</strong> en reparación de celulares y dispositivos móviles. Me apasiona la tecnología y siempre busco brindar un servicio de calidad, con honestidad y compromiso.</p>
@@ -880,13 +880,23 @@
 </section>
 
 <!-- CONDICIONES -->
-<section id="condiciones" class="oculto pm-pag">
+<section id="condiciones" class="oculto pm-pag" role="main">
   <div class="tecnico-hero-fondo cond-escena">
 
     <!-- Encabezado: que es esto y lo mas importante en 4 datos -->
     <div class="pm-ancho pm-cond-cab">
-      <p class="pm-eti">/ Condiciones de servicio</p>
-      <h2 class="pm-titulo">Todo lo que necesitas saber.</h2>
+      <p class="pm-eti">/ Condiciones</p>
+      <h1 class="pm-titulo">Todo lo que necesitas saber.</h1>
+      <!-- Dos partes (2026-12-23): Servicio tecnico | Tienda en linea. /condiciones?parte=tienda abre la de la tienda -->
+      <div class="cd-partes" role="tablist" aria-label="Qué condiciones quieres ver">
+        <button type="button" role="tab" id="cd-tab-taller" class="cd-tab" aria-selected="true" aria-controls="cd-parte-taller" data-parte="taller"><i class="fas fa-screwdriver-wrench" aria-hidden="true"></i> Servicio técnico</button>
+        <button type="button" role="tab" id="cd-tab-tienda" class="cd-tab" aria-selected="false" aria-controls="cd-parte-tienda" data-parte="tienda" tabindex="-1"><i class="fas fa-bag-shopping" aria-hidden="true"></i> Tienda en línea</button>
+      </div>
+    </div>
+
+    <!-- ===== Parte 1: Servicio tecnico ===== -->
+    <div class="cd-parte" id="cd-parte-taller" data-parte="taller" role="tabpanel" aria-labelledby="cd-tab-taller">
+    <div class="pm-ancho pm-cond-cab cd-cab-parte">
       <p class="pm-lead">Antes de dejarnos tu equipo, aquí tienes claro cómo trabajamos: tiempos, pagos, garantía y lo que no hacemos. Sin letra pequeña.</p>
       <dl class="pm-claves">
         <div><dt>Revisión</dt><dd>Gratis si eres cliente nuevo</dd></div>
@@ -1042,16 +1052,69 @@
       </div>
     </div>
     </div>
+    </div>
+
+    <!-- ===== Parte 2: Tienda en linea =====
+         Estructura lista; los textos son PENDIENTES (los escribe Davier en /admin > Condiciones, parte "Tienda en linea").
+         Los datos clave de arriba son hechos ya publicados en la tienda (pedidos por WhatsApp, envios, medios de pago). -->
+    <div class="cd-parte" id="cd-parte-tienda" data-parte="tienda" role="tabpanel" aria-labelledby="cd-tab-tienda" hidden>
+    <div class="pm-ancho pm-cond-cab cd-cab-parte">
+      <p class="pm-lead">Antes de comprar en nuestra tienda en línea, aquí tienes claro cómo funciona: pedidos, pagos, envíos, cambios y garantía de los productos.</p>
+      <dl class="pm-claves">
+        <div><dt>Pedidos</dt><dd>Por WhatsApp, 24/7</dd></div>
+        <div><dt>Envíos</dt><dd>A toda Colombia</dd></div>
+        <div><dt>Medios de pago</dt><dd>Nequi, Bancolombia o efectivo</dd></div>
+        <div><dt>Ley 1480 de 2011</dt><dd>Estatuto del Consumidor</dd></div>
+      </dl>
+      <a class="pm-enlace" href="#" data-accion="ir-menu-condiciones">Ver condiciones por tema &rarr;</a>
+    </div>
+
+    <div class="cd-bloque">
+      <h3 class="cd-subtitulo pm-paso"><span class="pm-paso-n" aria-hidden="true">01</span><span class="pm-sr">Paso 01: </span>Consulta por tema</h3>
+      <p class="cd-ayuda">Elige un tema para ver el detalle.</p>
+      <div class="cd-temas">
+        <div class="condiciones-menu" role="group" aria-label="Temas de la tienda en línea">
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-como-comprar"><b class="cond-icono"><i class="fas fa-cart-shopping" aria-hidden="true"></i></b><strong class="cond-nombre">Cómo comprar</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-precios"><b class="cond-icono"><i class="fas fa-bag-shopping" aria-hidden="true"></i></b><strong class="cond-nombre">Precios y disponibilidad</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-pagos"><b class="cond-icono"><i class="fas fa-credit-card" aria-hidden="true"></i></b><strong class="cond-nombre">Medios de pago</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-envios"><b class="cond-icono"><i class="fas fa-truck" aria-hidden="true"></i></b><strong class="cond-nombre">Envíos y entregas</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-cambios"><b class="cond-icono"><i class="fas fa-box-open" aria-hidden="true"></i></b><strong class="cond-nombre">Cambios y devoluciones</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-garantia"><b class="cond-icono"><i class="fas fa-shield-halved" aria-hidden="true"></i></b><strong class="cond-nombre">Garantía de productos</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-consignacion"><b class="cond-icono"><i class="fas fa-hand-holding-dollar" aria-hidden="true"></i></b><strong class="cond-nombre">Productos en consignación</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-promociones"><b class="cond-icono"><i class="fas fa-gift" aria-hidden="true"></i></b><strong class="cond-nombre">Promociones y campañas</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+      <button type="button" class="cond-item" aria-pressed="false" data-condicion="tienda-cuenta"><b class="cond-icono"><i class="fas fa-user" aria-hidden="true"></i></b><strong class="cond-nombre">Tu cuenta y opiniones</strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b></button>
+        </div>
+        <div id="detalle-condicion-tienda" class="cd-detalle" aria-live="polite"></div>
+        <div class="cd-duda">
+          <div>
+            <p class="cd-duda-tit">¿Te quedó alguna duda?</p>
+            <p class="cd-duda-txt">Escríbenos por WhatsApp y te la explicamos antes de hacer tu pedido.</p>
+          </div>
+          <a class="pm-btn pm-btn-pri" href="https://wa.me/573205972997?text=Hola%20DAVIERCELL%2C%20tengo%20una%20duda%20sobre%20una%20compra%20en%20la%20tienda" target="_blank" rel="noopener noreferrer"><i class="fab fa-whatsapp" aria-hidden="true"></i> Preguntar por WhatsApp</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="cd-bloque cd-angosto">
+      <h3 class="cd-subtitulo pm-paso"><span class="pm-paso-n" aria-hidden="true">02</span><span class="pm-sr">Paso 02: </span>Términos y condiciones de compra</h3>
+      <!-- PENDIENTE: texto completo de compra (Davier + abogado). Mientras tanto, aviso "En preparacion". -->
+      <div class="cd-pendiente">
+        <span class="cd-pend-eti"><i class="fas fa-clock" aria-hidden="true"></i> En preparación</span>
+        <p>Aquí vas a encontrar los términos completos de compra en nuestra tienda en línea. Estamos preparando esta información para que sea clara y completa.</p>
+        <p>Si tienes una duda ahora, escríbenos por WhatsApp y te respondemos.</p>
+      </div>
+    </div>
+    </div>
   </div>
 </section>
 
 <!-- PQRS -->
-<section id="pqrs" class="oculto pm-pag">
+<section id="pqrs" class="oculto pm-pag" role="main">
   <!-- 1. Encabezado del centro de atencion -->
   <div class="pq-cabecera pm-ancho pm-cabecera">
     <div class="pm-cabecera-tit">
       <p class="pm-eti">/ Centro de atención</p>
-      <h2 class="pm-titulo">PQRS: queremos escucharte.</h2>
+      <h1 class="pm-titulo">PQRS: queremos escucharte.</h1>
     </div>
     <p class="pm-cabecera-txt">Peticiones, quejas, reclamos, sugerencias y felicitaciones. Cada solicitud queda registrada y la revisamos personalmente.</p>
   </div>
@@ -1105,7 +1168,7 @@
       </div>
     </form>
 
-    <aside class="pq-lado">
+    <aside class="pq-lado" aria-label="C&oacute;mo funciona la PQRS">
       <div class="pq-caja">
         <h3 class="pq-caja-titulo">¿Cómo funciona?</h3>
         <ol class="pq-pasos">
@@ -1229,12 +1292,12 @@
 
 
 <!-- PRIVACIDAD -->
-<section id="privacidad" class="oculto pm-pag">
+<section id="privacidad" class="oculto pm-pag" role="main">
   <div class="pv-escena">
     <div class="pv-cabecera">
       <div class="pv-intro">
         <p class="pm-eti">/ Protección de datos</p>
-        <h2 class="pm-titulo pm-titulo-m">Pol&iacute;ticas de Privacidad y Tratamiento de Datos</h2>
+        <h1 class="pm-titulo pm-titulo-m">Pol&iacute;ticas de Privacidad y Tratamiento de Datos</h1>
         <p>Esta política explica cómo <strong>Davier David Solar Vega</strong>, persona natural que presta servicio técnico de celulares y vende productos con el nombre comercial <strong>DAVIERCELL</strong>, recoge, guarda, usa y protege la información personal que usted entrega en este sitio web, sus formularios, la app y los demás canales de atención. El tratamiento se hace conforme a la Ley 1581 de 2012, el Decreto 1377 de 2013 (compilado en el Decreto 1074 de 2015) y las demás normas colombianas aplicables.</p>
         <p class="pv-esencial-tit">Lo esencial</p>
         <ul class="pv-esencial">
@@ -1428,27 +1491,42 @@
       <img class="logo-footer" src="/img/daviercell-pie-verde.webp" alt="DAVIERCELL" width="544" height="154" loading="lazy" decoding="async">
       <p>Reparamos tu celular, conectamos contigo.</p>
       <div class="redes-iconos">
-        <a href="https://www.facebook.com/profile.php?id=61589917534078" target="_blank" rel="noopener noreferrer" title="Facebook"><i class="fab fa-facebook"></i></a>
-        <a href="https://www.instagram.com/daviercell/" target="_blank" rel="noopener noreferrer" title="Instagram"><i class="fab fa-instagram"></i></a>
-        <a href="https://wa.me/573205972997" target="_blank" rel="noopener noreferrer" title="WhatsApp"><i class="fab fa-whatsapp"></i></a>
-        <a href="https://vm.tiktok.com/ZS9YFqtqdn9D5-9AmPR/" target="_blank" rel="noopener noreferrer" title="TikTok"><i class="fab fa-tiktok"></i></a>
-        <a href="https://www.youtube.com/channel/UCeSBLBEZMYw1h6n8QNp6Reg" target="_blank" rel="noopener noreferrer" title="YouTube"><i class="fab fa-youtube"></i></a>
+        <a href="https://www.facebook.com/profile.php?id=61589917534078" target="_blank" rel="noopener noreferrer" title="Facebook" aria-label="Facebook (abre en otra pesta&ntilde;a)"><i class="fab fa-facebook" aria-hidden="true"></i></a>
+        <a href="https://www.instagram.com/daviercell/" target="_blank" rel="noopener noreferrer" title="Instagram" aria-label="Instagram (abre en otra pesta&ntilde;a)"><i class="fab fa-instagram" aria-hidden="true"></i></a>
+        <a href="https://wa.me/573205972997" target="_blank" rel="noopener noreferrer" title="WhatsApp" aria-label="WhatsApp (abre en otra pesta&ntilde;a)"><i class="fab fa-whatsapp" aria-hidden="true"></i></a>
+        <a href="https://vm.tiktok.com/ZS9YFqtqdn9D5-9AmPR/" target="_blank" rel="noopener noreferrer" title="TikTok" aria-label="TikTok (abre en otra pesta&ntilde;a)"><i class="fab fa-tiktok" aria-hidden="true"></i></a>
+        <a href="https://www.youtube.com/channel/UCeSBLBEZMYw1h6n8QNp6Reg" target="_blank" rel="noopener noreferrer" title="YouTube" aria-label="YouTube (abre en otra pesta&ntilde;a)"><i class="fab fa-youtube" aria-hidden="true"></i></a>
       </div>
     </div>
     <div class="foot-col">
-      <h4>Enlaces rápidos</h4>
+      <h2>Enlaces rápidos</h2>
       <a href="/" data-seccion="inicio">Inicio</a>
       <a href="/servicios" data-seccion="servicios">Servicios</a>
       <a href="/tienda" data-seccion="tienda">Tienda</a>
       <a href="/vender" data-seccion="vender">Vende con nosotros</a>
-      <a href="/tecnico" data-seccion="tecnico">Sobre el técnico</a>
-      <a href="/condiciones" data-seccion="condiciones">Condiciones</a>
-      <a href="/pqrs" data-seccion="pqrs">PQRS</a>
       <a href="/calificaciones" data-seccion="calificaciones">Calificaciones</a>
       <a class="solo-navegador" href="/app" data-seccion="app">Descarga la app</a>
     </div>
+    <!-- Empresa y Tu cuenta (2026-12-23). Envios, cambios y pagos abren su tema en Condiciones > Tienda en linea -->
     <div class="foot-col">
-      <h4>Contacto</h4>
+      <h2>Empresa</h2>
+      <a href="/tecnico" data-seccion="tecnico">Nosotros</a>
+      <a href="/condiciones" data-seccion="condiciones" data-parte="taller">Condiciones del servicio técnico</a>
+      <a href="/condiciones?parte=tienda" data-seccion="condiciones" data-parte="tienda">Condiciones de la tienda</a>
+      <a href="/condiciones?parte=tienda" data-seccion="condiciones" data-parte="tienda" data-ir-tema="tienda-envios">Envíos y entregas</a>
+      <a href="/condiciones?parte=tienda" data-seccion="condiciones" data-parte="tienda" data-ir-tema="tienda-cambios">Cambios y devoluciones</a>
+      <a href="/condiciones?parte=tienda" data-seccion="condiciones" data-parte="tienda" data-ir-tema="tienda-pagos">Medios de pago</a>
+      <a href="/privacidad" data-seccion="privacidad">Política de privacidad</a>
+    </div>
+    <div class="foot-col">
+      <h2>Tu cuenta</h2>
+      <a href="/tienda" data-accion="cuenta">Mi cuenta</a>
+      <a href="/tienda" data-accion="favoritos">Mis favoritos</a>
+      <a href="/tienda" data-accion="carrito">Carrito</a>
+      <a href="/pqrs" data-seccion="pqrs">Soporte y PQRS</a>
+    </div>
+    <div class="foot-col">
+      <h2>Contacto</h2>
       <p><i class="fas fa-map-marker-alt"></i> <a translate="no" href="https://www.google.com/maps/place/DAVIERCELL/@10.3730437,-75.5001781,17z/data=!3m1!4b1!4m6!3m5!1s0x8ef625ff89223067:0xc71d326e6ec5488f!8m2!3d10.3730384!4d-75.4976032!16s%2Fg%2F11njp815mk" target="_blank" rel="noopener">Cra. 60 #3-18, 20 de Julio, Cartagena de Indias, Bol&#237;var</a></p>
       <p><i class="fas fa-phone-alt"></i> <a href="tel:+573205972997">+57 320 597 2997</a></p>
       <p><i class="far fa-envelope"></i> <a href="mailto:solarvegadavierdavid@gmail.com">solarvegadavierdavid@gmail.com</a></p>

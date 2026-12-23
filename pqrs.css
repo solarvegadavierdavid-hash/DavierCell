@@ -14,8 +14,8 @@
 
 /* ---------- 1. Encabezado ---------- */
 .pq-cabecera { padding-top: clamp(30px, 4vw, 60px); text-align: center; display: flex; flex-direction: column; align-items: center; }
-#pqrs .pq-cabecera h2 { margin: 18px 0 10px; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; }
-#pqrs .pq-cabecera h2 span { background: linear-gradient(180deg, #a3d8b8, #2b766f); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#pqrs .pq-cabecera :is(h1, h2) { margin: 18px 0 10px; text-align: center; color: #fff; font-size: clamp(1.9rem, 3.4vw, 3.4rem); font-weight: 800; line-height: 1.1; overflow-wrap: anywhere; }
+#pqrs .pq-cabecera :is(h1, h2) span { background: linear-gradient(180deg, #a3d8b8, #2b766f); -webkit-background-clip: text; background-clip: text; color: transparent; }
 #pqrs .pq-cabecera p { max-width: 760px; margin: 0; color: var(--pq-texto); font-size: clamp(.95rem, 1.15vw, 1.15rem); line-height: 1.6; font-weight: 400; }
 
 #pqrs .pq-subtitulo { display: flex; align-items: center; gap: 12px; margin: 0; color: #fff; font-size: clamp(1.2rem, 1.6vw, 1.6rem); font-weight: 700; }
@@ -23,7 +23,8 @@
   color: #070b10; background: linear-gradient(180deg, #a3d8b8, #2b766f); box-shadow: 0 0 14px rgba(120,195,185,.45); }
 
 /* ---------- 2. Formulario ---------- */
-.pq-cuerpo { padding-top: clamp(28px, 3vw, 46px); display: grid; gap: 24px; align-items: start; }
+/* una columna que nunca pasa del ancho de la pantalla (sin minmax(0,1fr) un texto grande la ensanchaba) */
+.pq-cuerpo { padding-top: clamp(28px, 3vw, 46px); display: grid; gap: 24px; align-items: start; grid-template-columns: minmax(0, 1fr); }
 #pqrs .pq-form { display: flex; flex-direction: column; gap: 20px; margin: 0; width: auto; padding: clamp(20px, 2.4vw, 36px);
   border: 1px solid var(--pq-linea); border-radius: 16px; background: var(--pq-caja); box-shadow: 0 0 26px rgba(68,152,141,.12); }
 
@@ -37,9 +38,9 @@
 .pq-radicar { margin: 0; padding: 0; border: 0; min-width: 0; }
 .pq-radicar legend { padding: 0; margin-bottom: 10px; }
 .pq-segmentos { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); }
-.pq-seg { position: relative; display: block; cursor: pointer; }
+.pq-seg { position: relative; display: block; min-width: 0; cursor: pointer; }
 .pq-seg input { position: absolute; left: 50%; bottom: 0; width: 1px; height: 1px; margin: 0; opacity: 0; pointer-events: none; }
-.pq-seg span { display: grid; place-items: center; height: 50px; padding: 0 10px; border: 1px solid rgba(143,213,197,.4); border-radius: 12px;
+.pq-seg span { display: grid; place-items: center; min-height: 50px; padding: 4px 10px; overflow-wrap: break-word; line-height: 1.2; border: 1px solid rgba(143,213,197,.4); border-radius: 12px;
   background: rgba(3,9,24,.6); color: var(--pq-texto); font-size: .92rem; font-weight: 500; text-align: center; transition: border-color .2s, background .2s, box-shadow .2s, color .2s; }
 .pq-seg:hover span { border-color: rgba(143,213,197,.8); color: #fff; }
 .pq-seg input:checked + span { border: 2px solid #a3d8b8; background: linear-gradient(180deg, rgba(78,172,160,.55), rgba(27,41,53,.85)); color: #fff; font-weight: 700;
@@ -65,7 +66,8 @@
 .pq-zona .pqrs-archivos-msg { margin: 0; }
 
 /* Privacidad y boton */
-#pqrs .pq-form .pqrs-legal { gap: 12px; }
+/* el correo va escrito como texto: con letra grande debe poder partirse o empuja el formulario fuera de la pantalla */
+#pqrs .pq-form .pqrs-legal { gap: 12px; min-width: 0; overflow-wrap: anywhere; }
 #pqrs .pq-form .pqrs-legal .nota-datos { font-size: .82rem; }
 #pqrs .pq-form .pqrs-legal .nota-datos a { white-space: nowrap; }
 #pqrs .pq-form button.pq-enviar { align-self: flex-start; height: 50px; padding: 0 34px; border-radius: 999px; font-size: 1rem; }
@@ -104,7 +106,6 @@
 #pqrs .pq-faq-intro { margin: -8px 0 18px; color: var(--pq-texto); font-weight: 400; }
 #pqrs .pq-faq-lista { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr) !important; align-items: start; margin-top: 0; }
 #pqrs .faq-item { padding: 0; border-radius: 10px; background: var(--pq-caja) !important; border: 1px solid var(--pq-linea) !important; box-shadow: none; }
-#pqrs .faq-item:hover { border-color: rgba(143,213,197,.7) !important; }
 #pqrs .faq-pregunta { padding: 16px 18px; font-size: .92rem; font-weight: 600; }
 #pqrs .faq-mas { flex: 0 0 auto; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--pq-linea); font-size: 1.1rem; }
 #pqrs .faq-respuesta { margin: 0; padding: 0 18px 16px; border-top: 0; }
@@ -130,16 +131,13 @@
 @media (prefers-reduced-motion: reduce) { .pq-seg span, .pq-zona { transition: none; } }
 
 /* ---------- Tema claro ---------- */
-html[data-tema="claro"] #pqrs { background: radial-gradient(900px 480px at 85% 0%, rgba(82,178,165,.1), transparent 65%), #f7f4ee; }
 html[data-tema="claro"] #pqrs .pq-cabecera p, html[data-tema="claro"] .pq-pasos span, html[data-tema="claro"] #pqrs .pq-caja p,
 html[data-tema="claro"] .pq-datos li, html[data-tema="claro"] .pq-datos a, html[data-tema="claro"] #pqrs .pq-faq-intro,
 html[data-tema="claro"] #pqrs .faq-respuesta p, html[data-tema="claro"] .pq-seg span { color: #56616d; }
 html[data-tema="claro"] .pq-pasos span:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #3a5580; } /* tienda y vender: estilo original */
-html[data-tema="claro"] #pqrs .pq-cabecera h2, html[data-tema="claro"] #pqrs .pq-subtitulo, html[data-tema="claro"] #pqrs .pq-caja-titulo,
+html[data-tema="claro"] #pqrs .pq-cabecera :is(h1, h2), html[data-tema="claro"] #pqrs .pq-subtitulo, html[data-tema="claro"] #pqrs .pq-caja-titulo,
 html[data-tema="claro"] .pq-pasos strong, html[data-tema="claro"] .pq-campo > span, html[data-tema="claro"] .pq-radicar legend { color: #14202b; }
 html[data-tema="claro"] .pq-pasos strong:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .pq-campo > span:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *), html[data-tema="claro"] .pq-radicar legend:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #0b1d3f; } /* tienda y vender: estilo original */
-html[data-tema="claro"] #pqrs .pq-form, html[data-tema="claro"] .pq-caja, html[data-tema="claro"] #pqrs .faq-item {
-  background: #fff !important; border-color: rgba(26,77,75,.25) !important; box-shadow: 0 6px 22px rgba(20,32,43,.08); }
 html[data-tema="claro"] .pq-caja:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { border-color: rgba(10,100,220,.25) !important; box-shadow: 0 6px 22px rgba(10,60,160,.08); } /* tienda y vender: estilo original */
 html[data-tema="claro"] .pq-seg span { background: #fff; border-color: rgba(26,77,75,.3); }
 html[data-tema="claro"] .pq-seg input:checked + span { background: #e8edf2; border-color: #1a4d4b; color: #14202b; box-shadow: 0 0 0 3px rgba(26,77,75,.15); }

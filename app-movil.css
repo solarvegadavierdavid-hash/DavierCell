@@ -96,6 +96,8 @@
     padding: 0; border: 0; background: none; color: var(--am-gris); font: inherit; font-size: .7rem; font-weight: 600; cursor: pointer; touch-action: manipulation;
     -webkit-tap-highlight-color: transparent; }
   .am-tab-ico { position: relative; font-size: 1.32rem; line-height: 1; }
+  /* con letra grande o pantalla muy angosta el nombre no se monta en la pestana vecina: se corta con "..." */
+  .am-tab-txt { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .am-tab.activa { color: var(--am-azul); }
   .am-tab:focus-visible { outline: 2px solid var(--am-azul); outline-offset: -4px; border-radius: 10px; }
   .am-tab-num { position: absolute; top: -8px; left: 60%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: var(--am-azul);

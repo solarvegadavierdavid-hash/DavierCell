@@ -174,6 +174,61 @@
 .cx-btn.texto:hover { color: var(--cx-rojo); }
 .cx-btn.texto.peligro { background: var(--cx-rojo); color: #fff; font-weight: 600; }
 .cx-acciones { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+/* Pasos del pedido (carrito > datos > enviar), formulario de entrega y resumen con numero PED-xxxx */
+.cx-pasos { display: flex; gap: 6px; margin: 12px 0 4px; padding: 0; list-style: none; }
+.cx-pasos li { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 4px; border-radius: 999px;
+  border: 1px solid var(--cx-linea); color: var(--cx-tx2); font-size: .74rem; font-weight: 600; }
+.cx-paso-n { display: grid; place-items: center; width: 18px; height: 18px; border-radius: 50%; background: var(--cx-sup); font-size: .66rem; }
+.cx-pasos li.activo { border-color: var(--cx-acc); background: var(--cx-acc-fondo); color: var(--cx-tx); }
+.cx-pasos li.activo .cx-paso-n { background: var(--cx-acc); color: var(--cx-acc-tx); }
+.cx-pasos li.hecho .cx-paso-n { background: rgba(31,168,85,.85); color: #fff; }
+.cx-btn.principal { min-height: 50px; background: var(--cx-acc); color: var(--cx-acc-tx); font-size: .96rem; }
+.cx-btn.principal:hover { filter: brightness(1.08); }
+.cx-btn.principal:disabled { opacity: .6; cursor: wait; }
+.cx-btn.mini { min-height: 36px; padding: 0 14px; font-size: .8rem; }
+.cx-link { padding: 0; border: 0; background: none; color: var(--cx-acc); font: inherit; font-size: .78rem; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.cx-invita { display: flex; gap: 12px; margin: 12px 0 2px; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--cx-linea2); background: var(--cx-sup); }
+.cx-invita > i { margin-top: 3px; color: var(--cx-acc); }
+.cx-invita-txt { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; line-height: 1.45; color: var(--cx-tx2); }
+.cx-invita-txt strong { color: var(--cx-tx); font-size: .86rem; }
+.cx-invita-bot { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.cx-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 10px; padding: 14px 0 18px; }
+.cx-form-tit { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; margin: 0; font-size: .86rem; font-weight: 600; color: var(--cx-tx); }
+.cx-form-tit i { color: var(--cx-acc); }
+.cx-form-tit .cx-link { margin-left: auto; }
+.cx-form > .cx-envio { grid-column: 1 / -1; font-size: .78rem; }
+.cx-campo { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.cx-campo.ancho { grid-column: 1 / -1; }
+.cx-campo label { font-size: .76rem; font-weight: 600; color: var(--cx-tx2); }
+.cx-campo :is(input, select) { width: 100%; height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--cx-linea2); background: var(--cx-sup);
+  color: var(--cx-tx); font: inherit; font-size: 1rem; }
+.cx-campo :is(input, select) { box-shadow: none; }
+.cx-campo select option { background: var(--cx-fondo); color: var(--cx-tx); }
+.cx-campo :is(input, select):focus { outline: 2px solid var(--cx-acc); outline-offset: 1px; border-color: var(--cx-acc); }
+.cx-campo [aria-invalid="true"] { border-color: var(--cx-rojo); box-shadow: 0 0 0 1px var(--cx-rojo); }
+.cx-campo input.fijo { opacity: .75; }
+.cx-campo small { font-size: .7rem; line-height: 1.4; color: var(--cx-tx2); }
+.cx-fijo { grid-column: 1 / -1; margin: 0; font-size: .76rem; color: var(--cx-tx2); }
+.cx-check { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: .76rem; line-height: 1.45; color: var(--cx-tx2); cursor: pointer; }
+.cx-check input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--cx-acc); }
+.cx-check input[aria-invalid="true"] { outline: 2px solid var(--cx-rojo); outline-offset: 2px; }
+.cx-check a { color: var(--cx-acc); }
+.cx-error { grid-column: 1 / -1; margin: 0; padding: 9px 12px; border-radius: 10px; background: rgba(255,107,112,.12); border: 1px solid rgba(255,107,112,.35); color: var(--cx-rojo); font-size: .8rem; }
+.cx-error[hidden] { display: none; }
+.cx-listo { display: flex; gap: 12px; align-items: center; margin: 14px 0 12px; padding: 14px; border-radius: 12px; background: rgba(31,168,85,.12); border: 1px solid rgba(31,168,85,.3); }
+.cx-listo > i { font-size: 1.6rem; color: #2fc36b; }
+.cx-listo div { display: flex; flex-direction: column; gap: 3px; }
+.cx-listo strong { font-size: 1rem; color: var(--cx-tx); }
+.cx-listo span { font-size: .78rem; color: var(--cx-tx2); }
+.cx-resumen { margin-bottom: 16px; padding: 4px 14px 12px; border-radius: 12px; border: 1px solid var(--cx-linea); }
+.cx-resumen ul { margin: 0; padding: 0; list-style: none; }
+.cx-resumen li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--cx-linea); font-size: .84rem; color: var(--cx-tx); }
+.cx-resumen li strong { white-space: nowrap; }
+.cx-resumen dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 12px 0 10px; font-size: .8rem; }
+.cx-resumen dt { color: var(--cx-tx2); }
+.cx-resumen dd { margin: 0; color: var(--cx-tx); overflow-wrap: anywhere; }
+.cx-cuerpo > .cx-envio { margin-bottom: 12px; }
+@media (max-width: 380px) { .cx-form { grid-template-columns: 1fr; } .cx-pasos li { font-size: .68rem; gap: 4px; } }
 @keyframes cx-fade { from { opacity: 0; } }
 @keyframes cx-desliza { from { transform: translateX(40px); opacity: 0; } }
 @media (max-width: 520px) {
@@ -212,5 +267,8 @@ html[data-tema="claro"] .cx-pie { box-shadow: 0 -10px 24px rgba(11,29,63,.05); }
 html[data-tema="claro"] .cx-envio.ok { background: #ecf8f1; border-color: #c4ead4; color: #13683a; }
 html[data-tema="claro"] .cx-envio.minimo { background: #fff8e8; border-color: #f3dfa6; color: #6b4e00; }
 html[data-tema="claro"] .cx-envio.minimo strong { color: #4a3600; }
+html[data-tema="claro"] .cx-listo { background: #ecf8f1; border-color: #c4ead4; }
+html[data-tema="claro"] .cx-listo > i { color: #1a9a4d; }
+html[data-tema="claro"] .cx-error { background: #fdecec; border-color: #f4c3c5; }
 html[data-tema="claro"] .cx-cambio:hover { background: #ffefc2; }
 html[data-tema="claro"] .tm-agregar { color: #fff; }

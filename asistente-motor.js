@@ -165,6 +165,7 @@
       const total = pesos.reduce(function (a, b) { return a + b; }, 0) || 1;
       const res = entradas.map(function (e) {
         let suma = 0;
+        let cubiertas = 0;   // peso de las palabras de la pregunta que SI estan en esta respuesta (sin premios)
         let enTitulo = 0;
         let fuertesHalladas = 0;
         qs.forEach(function (q, i) {
@@ -175,6 +176,7 @@
           if (mejor < 1) for (const t in e.debiles) { const s = parecido(q, t) * 0.25; if (s > mejor) { mejor = s; fuerte = false; } }
           if (fuerte && q !== 'celular') fuertesHalladas++;   // "celular" solo no dice de que tema se trata
           suma += mejor * pesos[i];
+          if (mejor >= 0.8) cubiertas += pesos[i];
         });
         let cobertura = suma / total;
         let frase = false;
@@ -182,7 +184,9 @@
         if (frase) cobertura += 0.3;                       // la frase tal cual ("no carga") desempata
         cobertura += premioTitulo * enTitulo / total;     // y que las palabras esten en la pregunta principal
         if (!fuertesHalladas && !frase) cobertura = Math.min(cobertura, 0.2);   // solo coincide con el texto de la respuesta
-        return { k: e.k, puntaje: Math.round(cobertura * 100) / 100, frase: frase };
+        // cubre: que parte de la pregunta explica esta respuesta. "quien es tecnomovilshop" coincide con la frase
+        // "quien es" del tecnico, pero "tecnomovilshop" no esta: cubre bajo = no es la respuesta a esa pregunta.
+        return { k: e.k, puntaje: Math.round(cobertura * 100) / 100, frase: frase, cubre: Math.round(cubiertas / total * 100) / 100 };
       }).filter(function (r) { return r.puntaje > 0; }).sort(function (a, b) {
         return b.puntaje - a.puntaje || (a.k.orden || 100) - (b.k.orden || 100);
       });

@@ -103,7 +103,9 @@ html[data-tema="claro"] #condiciones .cd-ico-aviso { color: #b86e00; }
 #condiciones .terminos-generales-bloque h3 { margin: 0 0 6px; color: var(--c-titulo); font-size: clamp(1.2rem, 1.8vw, 1.5rem); font-weight: 700; }
 #condiciones .cond-marca { color: var(--c-acento); }
 #condiciones .cond-banner-texto p { max-width: 110ch; margin: 0; color: var(--c-texto); font-size: .98rem; font-weight: 400; line-height: 1.6; }
-#condiciones .cond-leer { margin: 0; padding: 13px 24px; font-size: .95rem; white-space: nowrap; }
+#condiciones .cond-leer { margin: 0; padding: 13px 24px; font-size: .95rem; white-space: nowrap; max-width: 100%; }
+/* con letra muy grande el boton no cabe en una linea: se permite partir el texto */
+@media (max-width: 459px) { #condiciones .cond-leer { white-space: normal; text-align: left; } }
 @media (max-width: 899px) { #condiciones .cond-leer { justify-self: start; } }
 #condiciones .cond-leer i { transition: transform .2s; }
 #condiciones .cond-leer[aria-expanded="true"] i { transform: rotate(90deg); }

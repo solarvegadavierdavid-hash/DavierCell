@@ -219,25 +219,56 @@ function parrafoCond(p) {
   return icono ? '<div class="cd-punto">' + icono + '<div class="cd-txt"><p>' + html + '</p>' + lista + '</div></div>' : '<p>' + html + '</p>' + lista;
 }
 
-function mostrarCondicion(id, sinMover) {
+// Dos partes (2026-12-23): "Servicio tecnico" y "Tienda en linea". Un tema es de la tienda si su clave empieza
+// con "tienda-"; cada parte tiene su lista, su detalle y su pestana. Un texto que empieza con "Pendiente." es un
+// tema que Davier aun no escribe: sale como "En preparacion" (y el asistente no lo usa).
+function parteDeCondicion(id) { return /^tienda-/.test(id || '') ? 'tienda' : 'taller'; }
+function esCondicionPendiente(texto) { return /^Pendiente\./.test(String(texto || '').replace(/^\s+/, '')); }
+function cambiarParte(parte, opciones) {
+  const tab = document.getElementById('cd-tab-' + parte);
+  if (!tab) return;
+  document.querySelectorAll('#condiciones .cd-tab').forEach((b) => {
+    const si = b === tab;
+    b.setAttribute('aria-selected', si ? 'true' : 'false');
+    b.tabIndex = si ? 0 : -1;
+  });
+  document.querySelectorAll('#condiciones .cd-parte').forEach((p) => { p.hidden = p.dataset.parte !== parte; });
+  // La direccion recuerda la parte (para compartir el enlace), solo si se esta en /condiciones
+  if (!(opciones && opciones.sinUrl) && location.pathname === '/condiciones' && /^https?:$/.test(location.protocol)) {
+    history.replaceState(history.state, '', parte === 'tienda' ? '/condiciones?parte=tienda' : '/condiciones');
+  }
+}
+// quieto = pintar sin cambiar la pestana que se ve (al cargar o al llegar los temas del panel)
+function mostrarCondicion(id, sinMover, quieto) {
   // Lista de temas a la izquierda y detalle al lado: la lista ya no se oculta, se marca el tema activo
   const condicion = condiciones[id];
-  const detalle = document.getElementById("detalle-condicion");
-  if (!condicion || !detalle) return;
-  document.querySelectorAll('.cond-item').forEach(b => {
+  const parte = parteDeCondicion(id);
+  const caja = document.getElementById('cd-parte-' + parte);
+  const detalle = caja ? caja.querySelector('.cd-detalle') : document.getElementById('detalle-condicion');
+  if (!condicion || !detalle) return null;
+  if (caja && caja.hidden && !quieto) cambiarParte(parte, { sinUrl: !!sinMover });
+  (caja || document).querySelectorAll('.cond-item').forEach(b => {
     const activo = b.dataset.condicion === id;
     b.classList.toggle('activo', activo);
     b.setAttribute('aria-pressed', activo ? 'true' : 'false');
   });
-  const parrafos = condicion.texto.split('<br><br>').map(parrafoCond).join('');
+  let cuerpo;
+  if (esCondicionPendiente(condicion.texto)) {
+    const resto = condicion.texto.replace(/^\s*Pendiente\.\s*/, '');
+    cuerpo = '<div class="cd-pendiente"><span class="cd-pend-eti"><i class="fas fa-clock" aria-hidden="true"></i> En preparación</span>' +
+      resto.split('<br><br>').map((p) => '<p>' + p + '</p>').join('') + '</div>';
+  } else {
+    cuerpo = condicion.texto.split('<br><br>').map(parrafoCond).join('');
+  }
   detalle.innerHTML = `
     <div class="condicion-detalle">
       <h3>${condicion.titulo}</h3>
-      ${parrafos}
+      ${cuerpo}
     </div>
   `;
   // En celular el detalle queda debajo de la lista: se baja hasta el
   if (!sinMover && window.matchMedia('(max-width: 899px)').matches) detalle.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  return detalle;
 }
 
 // Temas de "Consulta por tema" editables desde el panel (SQL 28). La pagina trae los textos de fabrica
@@ -265,36 +296,45 @@ async function leerCondicionesBase() {
   } catch (e) { return null; }
 }
 function aplicarCondicionesBase(filas) {
-  const menu = document.querySelector('.condiciones-menu');
   filas = (Array.isArray(filas) ? filas : []).filter((f) => f && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(f.clave || '') && f.titulo && f.texto);
-  if (!menu || !filas.length) return false;
-  const botones = {};
-  menu.querySelectorAll('.cond-item').forEach((b) => { botones[b.dataset.condicion] = b; });
-  Object.keys(condiciones).forEach((k) => { delete condiciones[k]; });   // mismo objeto que lee el asistente
-  filas.forEach((f) => {
-    condiciones[f.clave] = { titulo: escaparCond(f.titulo), texto: escaparCond(f.texto).replace(/\r?\n/g, '<br>') };
-    let b = botones[f.clave];
-    if (!b) {   // tema nuevo creado en el panel
-      b = document.createElement('button');
-      b.type = 'button'; b.className = 'cond-item'; b.setAttribute('aria-pressed', 'false'); b.dataset.condicion = f.clave;
-      b.innerHTML = '<b class="cond-icono"><i class="fas fa-file-contract" aria-hidden="true"></i></b><strong class="cond-nombre"></strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b>';
-    }
-    delete botones[f.clave];
-    const nombre = b.querySelector('.cond-nombre');
-    if (nombre) nombre.textContent = f.titulo;
-    if (f.foto && /^cd-tema-[a-z]+\.webp$/.test(f.foto)) {
-      let ico = b.querySelector('.cond-icono');
-      if (ico && !ico.classList.contains('cond-foto')) { ico.className = 'cond-icono cond-foto'; ico.innerHTML = '<img width="160" height="160" alt="" loading="lazy" decoding="async">'; }
-      const img = ico && ico.querySelector('img');
-      if (img && img.getAttribute('src') !== '/img/' + f.foto) img.src = '/img/' + f.foto;
-    }
-    menu.appendChild(b);   // queda en el orden de la base
+  if (!filas.length) return false;
+  let cambio = false;
+  // Cada parte por separado: si la base tiene temas de esa parte, mandan ellos (titulo, texto, foto, orden y
+  // cuales se ven); si no tiene ninguno, esa parte se queda con los de fabrica (contenido.js).
+  ['taller', 'tienda'].forEach((parte) => {
+    const caja = document.getElementById('cd-parte-' + parte);
+    const menu = caja ? caja.querySelector('.condiciones-menu') : (parte === 'taller' ? document.querySelector('.condiciones-menu') : null);
+    const suyas = filas.filter((f) => parteDeCondicion(f.clave) === parte);
+    if (!menu || !suyas.length) return;
+    cambio = true;
+    const botones = {};
+    menu.querySelectorAll('.cond-item').forEach((b) => { botones[b.dataset.condicion] = b; });
+    Object.keys(condiciones).forEach((k) => { if (parteDeCondicion(k) === parte) delete condiciones[k]; });   // mismo objeto que lee el asistente
+    suyas.forEach((f) => {
+      condiciones[f.clave] = { titulo: escaparCond(f.titulo), texto: escaparCond(f.texto).replace(/\r?\n/g, '<br>') };
+      let b = botones[f.clave];
+      if (!b) {   // tema nuevo creado en el panel
+        b = document.createElement('button');
+        b.type = 'button'; b.className = 'cond-item'; b.setAttribute('aria-pressed', 'false'); b.dataset.condicion = f.clave;
+        b.innerHTML = '<b class="cond-icono"><i class="fas fa-file-contract" aria-hidden="true"></i></b><strong class="cond-nombre"></strong><b class="cond-ir"><i class="fas fa-arrow-right" aria-hidden="true"></i></b>';
+      }
+      delete botones[f.clave];
+      const nombre = b.querySelector('.cond-nombre');
+      if (nombre) nombre.textContent = f.titulo;
+      if (f.foto && /^cd-tema-[a-z]+\.webp$/.test(f.foto)) {
+        let ico = b.querySelector('.cond-icono');
+        if (ico && !ico.classList.contains('cond-foto')) { ico.className = 'cond-icono cond-foto'; ico.innerHTML = '<img width="160" height="160" alt="" loading="lazy" decoding="async">'; }
+        const img = ico && ico.querySelector('img');
+        if (img && img.getAttribute('src') !== '/img/' + f.foto) img.src = '/img/' + f.foto;
+      }
+      menu.appendChild(b);   // queda en el orden de la base
+    });
+    Object.keys(botones).forEach((k) => botones[k].remove());   // ocultos o borrados en el panel
+    const activo = menu.querySelector('.cond-item[aria-pressed="true"]');
+    const id = activo ? activo.dataset.condicion : (menu.querySelector('.cond-item') || { dataset: {} }).dataset.condicion;
+    if (id && condiciones[id]) mostrarCondicion(id, true, true);
   });
-  Object.keys(botones).forEach((k) => botones[k].remove());   // ocultos o borrados en el panel
-  const activo = menu.querySelector('.cond-item[aria-pressed="true"]');
-  const id = activo ? activo.dataset.condicion : (menu.querySelector('.cond-item') || { dataset: {} }).dataset.condicion;
-  if (id && condiciones[id]) mostrarCondicion(id, true);
-  return true;
+  return cambio;
 }
 async function cargarCondicionesBase() {
   if (!document.querySelector('.condiciones-menu')) return;
@@ -446,6 +486,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!enlace) return;
     e.preventDefault();
     mostrarSeccion(enlace.dataset.seccion);
+    // Un enlace a Condiciones sin data-parte (ej. "Garantia de hasta 4 meses") es del servicio tecnico:
+    // no se queda en la parte de la tienda que se vio antes
+    if (enlace.dataset.seccion === 'condiciones' && !enlace.dataset.parte && typeof cambiarParte === 'function') cambiarParte('taller', { sinUrl: true });
   });
 
   // Resto de acciones declarativas (sin onclick en linea, para poder usar una politica de seguridad estricta)
@@ -460,12 +503,55 @@ document.addEventListener('DOMContentLoaded', () => {
     else if (accion === 'terminos') toggleTerminos();
     else if (accion === 'ir-menu-condiciones') {
       e.preventDefault();
-      const menu = document.querySelector('.condiciones-menu');
+      const menu = document.querySelector('#condiciones .cd-parte:not([hidden]) .condiciones-menu') || document.querySelector('.condiciones-menu');
       if (menu) menu.scrollIntoView({ behavior: 'smooth' });
+    }
+    // Columna "Tu cuenta" del pie: el enlace lleva a /tienda si el script de la tienda o del carrito no esta
+    else if (accion === 'cuenta') {
+      const a = document.getElementById('mi-cuenta');
+      if (a && window.DCCuenta && window.DCCuenta.activo()) { e.preventDefault(); a.click(); }
+    } else if (accion === 'carrito') {
+      if (window.DCCarrito) { e.preventDefault(); window.DCCarrito.abrir(); }
+    } else if (accion === 'favoritos') {
+      e.preventDefault();
+      mostrarSeccion('tienda');
+      if (window.DC_TIENDA && window.DC_TIENDA.favoritos) window.DC_TIENDA.favoritos();
     }
   });
 
-  if (document.getElementById('detalle-condicion')) mostrarCondicion('revision-presupuesto', true);
+  // Condiciones en dos partes: pestanas (clic y flechas del teclado) y enlaces del pie con data-parte
+  // (y data-ir-tema para abrir un tema). Ojo: los paneles .cd-parte tambien llevan data-parte; por eso el selector.
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest ? e.target.closest('.cd-tab, a[data-parte]') : null;
+    if (!t) return;
+    e.preventDefault();
+    cambiarParte(t.dataset.parte);
+    const tema = t.dataset.irTema;
+    if (t.tagName === 'A') setTimeout(() => {   // despues de que mostrarSeccion suba al inicio
+      if (tema && condiciones[tema]) mostrarCondicion(tema, true);
+      const zona = document.querySelector('#cd-parte-' + t.dataset.parte + (tema ? ' .cd-temas' : ''));
+      if (zona && tema) zona.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 80);
+  });
+  document.addEventListener('keydown', (e) => {
+    const tab = e.target.closest ? e.target.closest('.cd-tab') : null;
+    if (!tab || ['ArrowRight', 'ArrowLeft', 'Home', 'End'].indexOf(e.key) === -1) return;
+    const tabs = Array.from(document.querySelectorAll('#condiciones .cd-tab'));
+    let i = tabs.indexOf(tab);
+    i = e.key === 'Home' ? 0 : e.key === 'End' ? tabs.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+    e.preventDefault();
+    tabs[i].focus();
+    cambiarParte(tabs[i].dataset.parte);
+  });
+
+  if (document.getElementById('detalle-condicion')) {
+    mostrarCondicion('revision-presupuesto', true, true);
+    const primeraTienda = document.querySelector('#cd-parte-tienda .cond-item');
+    if (primeraTienda) mostrarCondicion(primeraTienda.dataset.condicion, true, true);
+    let parteUrl = null;
+    try { parteUrl = new URLSearchParams(location.search).get('parte'); } catch (e) { /* navegador viejo */ }
+    if (parteUrl === 'tienda' && location.pathname === '/condiciones') cambiarParte('tienda', { sinUrl: true });
+  }
   // y despues, en un momento libre, lo que Davier haya cambiado en el panel (SQL 28)
   (window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); })(function () { cargarCondicionesBase(); }, { timeout: 4000 });
   // Se abre la seccion de la direccion con la que se entro (ej. daviercell.com/tienda), sin tocar

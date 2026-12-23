@@ -1,6 +1,7 @@
 // =============================================
 // CUENTAS DE CLIENTES DAVIERCELL
-// Registro obligatorio al agregar al carrito (Supabase Auth + perfil + Cloudflare Turnstile).
+// Cuenta OPCIONAL (Supabase Auth + perfil + Cloudflare Turnstile): se puede comprar sin cuenta; con cuenta los datos
+// de envio quedan guardados y vienen llenos en el carrito. Solo "Bajale el precio" exige cuenta.
 // - Apagado por defecto: se enciende con DC_CONFIG.registroActivo (config.js).
 // - La libreria de Supabase vive en vendor/supabase y solo se carga cuando hace falta.
 // - Todo texto del cliente se pone con textContent (nunca innerHTML).
@@ -11,7 +12,7 @@
 
   const cfg = window.DC_CONFIG || {};
   if (!cfg.registroActivo || typeof SUPABASE_URL === 'undefined' || typeof SUPABASE_KEY === 'undefined') {
-    window.DCCuenta = { activo: function () { return false; }, listo: function () { return true; }, datosPedido: function () { return null; } };
+    window.DCCuenta = { activo: function () { return false; }, listo: function () { return true; }, datosEnvio: function () { return null; } };
     return;
   }
 
@@ -23,9 +24,20 @@
   let sb = null, iniciando = null, user = null, perfil = null;
   // Casilla de ofertas por correo (SQL 19). Si la base todavia no tiene la columna, la casilla no se muestra.
   let hayOfertas = true;
+  // Datos para las guias de envio (SQL 31). Si la base todavia no los tiene, la cuenta sigue como antes.
+  let hayEnvio = true;
   const CAMPOS_PERFIL = 'nombre,telefono,ciudad,direccion';
-  function camposPerfil() { return hayOfertas ? CAMPOS_PERFIL + ',acepta_ofertas' : CAMPOS_PERFIL; }
-  function faltaColumna(err) { return !!err && (err.code === '42703' || err.code === 'PGRST204' || /acepta_ofertas/.test(err.message || '')); }
+  const CAMPOS_ENVIO = ',apellidos,cedula,departamento,barrio';
+  function camposPerfil() { return CAMPOS_PERFIL + (hayEnvio ? CAMPOS_ENVIO : '') + (hayOfertas ? ',acepta_ofertas' : ''); }
+  function faltaColumna(err) { return !!err && (err.code === '42703' || err.code === 'PGRST204'); }
+  // Columna que falta: primero las de envio (SQL 31), luego la de ofertas (SQL 19). Devuelve true si apago alguna.
+  function apagarColumna(err) {
+    if (!faltaColumna(err)) return false;
+    const m = String(err.message || '');
+    if (hayEnvio && (/apellidos|cedula|departamento|barrio/.test(m) || !/acepta_ofertas/.test(m))) { hayEnvio = false; return true; }
+    if (hayOfertas) { hayOfertas = false; return true; }
+    return false;
+  }
   let modal = null, caja = null, capToken = '', capId = null, ultimoFoco = null, enviando = false;
 
   // ---------- utilidades ----------
@@ -97,8 +109,7 @@
   async function cargarPerfil() {
     if (!user) { perfil = null; return; }
     let r = await sb.from('perfiles').select(camposPerfil()).eq('id', user.id).maybeSingle();
-    if (r.error && hayOfertas && faltaColumna(r.error)) {
-      hayOfertas = false;
+    for (let i = 0; i < 2 && r.error && apagarColumna(r.error); i++) {
       r = await sb.from('perfiles').select(camposPerfil()).eq('id', user.id).maybeSingle();
     }
     if (r.error) console.error('Error leyendo el perfil:', r.error.message);
@@ -138,11 +149,12 @@
     return user ? { sb: sb, user: user } : null;
   }
   // Abre "Inicia sesion" para algo que no es el carrito: al entrar no se exigen los datos de entrega
-  let soloEntrar = false;
+  let soloEntrar = false, motivo = '';
   async function entrar(nota) {
     try {
       await iniciarCliente();
       soloEntrar = true;
+      motivo = 'opinion';
       abrir('login', nota || '');
     } catch (e) { abrir('fallo'); }
   }
@@ -221,7 +233,7 @@
     caja = el('div', 'ct-caja');
     caja.setAttribute('role', 'dialog');
     caja.setAttribute('aria-modal', 'true');
-    caja.setAttribute('aria-labelledby', 'ct-titulo');
+    caja.setAttribute('aria-labelledby', 'cu-titulo');   // 'ct-titulo' ya es el de "Agenda tu cita" (index.htm)
     modal.appendChild(fondo);
     modal.appendChild(caja);
     document.body.appendChild(modal);
@@ -269,7 +281,7 @@
     i.id = 'ct-' + id;
     i.name = id;
     i.type = tipo;
-    i.required = true;
+    i.required = !o.opcional;
     if (o.auto) i.autocomplete = o.auto;
     if (o.modo) i.inputMode = o.modo;
     if (o.max) i.maxLength = o.max;
@@ -281,6 +293,24 @@
     if (o.ayuda) fila.appendChild(el('small', '', o.ayuda));
     form.appendChild(fila);
     return i;
+  }
+  // Departamentos de Colombia (para la guia de la transportadora): la lista vive en carrito.js (se carga antes)
+  function selectDepartamento(form, valorActual) {
+    const fila = el('div', 'ct-fila');
+    const l = el('label', '', 'Departamento');
+    l.htmlFor = 'ct-departamento';
+    const s = el('select');
+    s.id = 'ct-departamento';
+    s.name = 'departamento';
+    s.autocomplete = 'address-level1';
+    const vacio = el('option', '', 'Elige tu departamento');
+    vacio.value = '';
+    s.appendChild(vacio);
+    ((window.DCCarrito && window.DCCarrito.departamentos) || []).forEach(function (d) { const o = el('option', '', d); o.value = d; if (d === valorActual) o.selected = true; s.appendChild(o); });
+    fila.appendChild(l);
+    fila.appendChild(s);
+    form.appendChild(fila);
+    return s;
   }
   function boton(texto, clase, alClic) {
     const b = el('button', 'ct-btn ' + (clase || ''), texto);
@@ -320,7 +350,7 @@
     caja.appendChild(x);
     const t = TITULOS[modo] || TITULOS.fallo;
     const h = el('h2', '', t[0]);
-    h.id = 'ct-titulo';
+    h.id = 'cu-titulo';
     caja.appendChild(h);
     if (t[1]) caja.appendChild(el('p', 'ct-sub', t[1]));
     const aviso = el('p', 'ct-aviso');
@@ -395,9 +425,13 @@
       form.appendChild(boton('Guardar contraseña'));
     } else if (modo === 'perfil' || modo === 'cuenta') {
       const p = perfil || {};
-      campo(form, 'nombre', 'Nombre completo', 'text', { auto: 'name', max: 60, min: 2, valor: p.nombre || '' });
+      campo(form, 'nombre', hayEnvio ? 'Nombres' : 'Nombre completo', 'text', { auto: hayEnvio ? 'given-name' : 'name', max: 60, min: 2, valor: p.nombre || '' });
+      if (hayEnvio) campo(form, 'apellidos', 'Apellidos', 'text', { auto: 'family-name', max: 60, min: 2, valor: p.apellidos || '', opcional: true });
       campo(form, 'telefono', 'Teléfono / WhatsApp', 'tel', { auto: 'tel', modo: 'tel', max: 20, ph: '3205972997', valor: p.telefono || '', ayuda: 'Un número por cuenta. Solo números.' });
+      if (hayEnvio) campo(form, 'cedula', 'Cédula', 'text', { modo: 'numeric', max: 15, min: 5, valor: p.cedula || '', opcional: true, ayuda: 'La piden Coordinadora e Interrapidísimo para la guía. Solo la vemos tú y nosotros.' });
+      if (hayEnvio) selectDepartamento(form, p.departamento || '');
       campo(form, 'ciudad', 'Ciudad', 'text', { auto: 'address-level2', max: 60, min: 2, valor: p.ciudad || '' });
+      if (hayEnvio) campo(form, 'barrio', 'Barrio', 'text', { max: 60, min: 2, valor: p.barrio || '', opcional: true });
       campo(form, 'direccion', 'Dirección de entrega', 'text', { auto: 'street-address', max: 120, min: 5, valor: p.direccion || '' });
       if (hayOfertas) {
         // Autorizacion expresa para ofertas: siempre apagada hasta que el cliente la marque
@@ -481,9 +515,13 @@
         // la sesion aparte: al volver a la app hay que ingresar con correo y contrasena.
         abrir('exito', document.documentElement.classList.contains('dc-app')
           ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a la app y toca Ingresa con tu correo y contraseña.'
-          : soloEntrar
+          : soloEntrar && motivo === 'carrito'
+            ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página e inicia sesión: tu carrito te estará esperando.'
+          : soloEntrar && motivo === 'opinion'
             ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a la tienda, abre el producto y toca Calificar este producto.'
-            : '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.');
+          : leerPendiente()
+            ? '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página y tu producto se agregará al carrito.'
+            : '¡Casi listo! Te enviamos un correo para confirmar tu cuenta. Después de confirmarlo, vuelve a esta página e inicia sesión.');
       } else if (modo === 'login') {
         const r = await sb.auth.signInWithPassword({ email: email, password: form.elements.password.value, options: cap });
         if (r.error) { mostrarAviso(mensajeError(r.error, modo), true); return; }
@@ -525,14 +563,18 @@
     if (!/^[0-9]{7,15}$/.test(datos.telefono)) { mostrarAviso('Escribe un teléfono válido (solo números, mínimo 7).', true); return; }
     if (datos.ciudad.length < 2) { mostrarAviso('Escribe tu ciudad.', true); return; }
     if (datos.direccion.length < 5) { mostrarAviso('Escribe tu dirección de entrega.', true); return; }
+    if (hayEnvio && form.elements.cedula) {
+      datos.apellidos = valor(form, 'apellidos');
+      datos.cedula = valor(form, 'cedula').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+      datos.departamento = valor(form, 'departamento');
+      datos.barrio = valor(form, 'barrio');
+      if (datos.apellidos && datos.apellidos.length < 2) { mostrarAviso('Escribe tus apellidos.', true); return; }
+      if (datos.cedula && !/^[0-9A-Z]{5,15}$/.test(datos.cedula)) { mostrarAviso('Revisa tu cédula: solo números (de 5 a 15).', true); return; }
+      if (datos.barrio && datos.barrio.length < 2) { mostrarAviso('Escribe tu barrio.', true); return; }
+    }
     const casilla = form.elements.acepta_ofertas;
     if (hayOfertas && casilla) datos.acepta_ofertas = !!casilla.checked;
-    let r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
-    if (r.error && hayOfertas && faltaColumna(r.error)) {
-      hayOfertas = false;
-      delete datos.acepta_ofertas;
-      r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
-    }
+    let r = await guardarFila(datos);
     if (r.error) {
       if (r.error.code === '23505') {
         const a = $('ct-aviso');
@@ -553,6 +595,48 @@
     actualizarEnlace();
     if (modo === 'perfil') { if (!cumplirPendiente()) cerrar(); }
     else mostrarAviso('Datos guardados.', false);
+  }
+
+  // Guarda en perfiles; si la base aun no tiene alguna columna (SQL 19 o 31), la quita y vuelve a intentar
+  async function guardarFila(datos) {
+    let r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
+    for (let i = 0; i < 2 && r.error && apagarColumna(r.error); i++) {
+      if (!hayOfertas) delete datos.acepta_ofertas;
+      if (!hayEnvio) { delete datos.apellidos; delete datos.cedula; delete datos.departamento; delete datos.barrio; }
+      r = await sb.from('perfiles').upsert(datos, { onConflict: 'id' }).select(camposPerfil()).single();
+    }
+    return r;
+  }
+  // Datos de envio para el carrito (con sesion): lo que haya en la cuenta + el correo de la cuenta
+  function datosEnvio() {
+    if (!user) return null;
+    const p = perfil || {};
+    return { nombre: p.nombre || '', apellidos: p.apellidos || '', cedula: p.cedula || '', telefono: p.telefono || '',
+      correo: user.email || '', departamento: p.departamento || '', ciudad: p.ciudad || '', barrio: p.barrio || '', direccion: p.direccion || '' };
+  }
+  // El carrito guarda en la cuenta lo que el cliente escribio al pedir (asi la proxima vez ya viene lleno).
+  // Solo se mandan los datos que trae; nunca borra uno guardado con un valor vacio.
+  async function guardarEnvio(d) {
+    if (!sb || !user) return false;
+    const datos = { id: user.id };
+    ['nombre', 'telefono', 'ciudad', 'direccion'].concat(hayEnvio ? ['apellidos', 'cedula', 'departamento', 'barrio'] : [])
+      .forEach(function (k) { if (d && d[k]) datos[k] = String(d[k]).trim(); });
+    try {
+      const r = await guardarFila(datos);
+      if (r.error) { console.error('No se guardaron los datos de envio:', r.error.message); return false; }
+      perfil = Object.assign({}, perfil || {}, r.data);
+      actualizarEnlace();
+      return true;
+    } catch (e) { console.error(e); return false; }
+  }
+  // Desde el carrito: entrar o crear cuenta sin que se exijan los datos de entrega en la ventana de la cuenta
+  async function desdeCarrito(modo) {
+    try {
+      await iniciarCliente();
+      soloEntrar = true;
+      motivo = 'carrito';
+      abrir(modo === 'signup' ? 'signup' : 'login');
+    } catch (e) { abrir('fallo'); }
   }
 
   async function cerrarSesion() {
@@ -596,7 +680,9 @@
   function alClicEnlace(modoSinSesion) {
     return async function (e) {
       e.preventDefault();
-      soloEntrar = false;
+      // "Crear cuenta" / "Ingresa": la cuenta es opcional, asi que entrar no exige los datos de entrega
+      soloEntrar = true;
+      motivo = 'general';
       try {
         await iniciarCliente();
         const s = await sb.auth.getSession();
@@ -659,7 +745,9 @@
     activo: function () { return true; },
     listo: listo,
     pedirRegistro: pedirRegistro,
-    datosPedido: function () { return listo() ? { nombre: perfil.nombre, telefono: perfil.telefono, ciudad: perfil.ciudad, direccion: perfil.direccion } : null; },
+    datosEnvio: datosEnvio,
+    guardarEnvio: guardarEnvio,
+    desdeCarrito: desdeCarrito,
     abrir: abrir,
     sesion: sesion,
     entrar: entrar

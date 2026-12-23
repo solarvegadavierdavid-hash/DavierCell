@@ -4,7 +4,7 @@ body{background:radial-gradient(1200px 600px at 75% -10%,#16302a 0%,transparent 
 body:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: radial-gradient(1200px 600px at 75% -10%,#0b2a5c 0%,transparent 60%),#050d1f; } /* tienda y vender: estilo original */
 
 /* Header + nav */
-header{background:rgba(13,20,26,.92);backdrop-filter:blur(8px);position:sticky;top:0;z-index:200}
+header{background:rgba(13,20,26,.92);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);position:sticky;top:0;z-index:200}
 header:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { background: rgba(5,13,31,.92); } /* tienda y vender: estilo original */
 header::after{background:var(--line)}
 nav#nav-menu{align-items:center}
@@ -31,7 +31,7 @@ html{scroll-behavior:smooth}
 #servicios,#tecnico,#pqrs,#calificaciones{max-width:100%!important;padding:0!important}
 
 /* FAQ + PQRS */
-#pqrs h2{text-align:left;color:#fff;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:10px 0 12px;padding:0}
+#pqrs :is(h1, h2){text-align:left;color:#fff;font-size:clamp(1.7rem,4vw,2.4rem);line-height:1.15;margin:10px 0 12px;padding:0}
 #lista-faq{grid-template-columns:1fr!important;margin-top:18px}
 .faq-item{background:rgba(21,31,40,.6)!important;border:1px solid var(--line)!important;border-radius:8px}
 .faq-pregunta{font-size:.85rem;font-weight:500}
@@ -62,13 +62,17 @@ html{scroll-behavior:smooth}
 
 /* Footer */
 footer.foot2{background:#040a18;padding:36px 20px 20px}
-.foot-grid{max-width:1200px;margin:0 auto 24px;display:grid;gap:26px}
-@media(min-width:800px){.foot-grid{grid-template-columns:1.4fr 1fr 1.2fr}}
+.foot-grid{max-width:1200px;margin:0 auto 24px;display:grid;grid-template-columns:minmax(0,1fr);gap:26px}
+/* Pie con 5 columnas (2026-12-23): marca | Enlaces rapidos | Empresa | Tu cuenta | Contacto */
+@media(max-width:599px){.foot-grid{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:18px}.foot-marca,.foot-grid>.foot-col:last-child{grid-column:1/-1}}
+@media(min-width:600px) and (max-width:1099px){.foot-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.foot-marca,.foot-grid>.foot-col:last-child{grid-column:1/-1}}
+@media(min-width:1100px){.foot-grid{grid-template-columns:1.25fr 1fr 1.1fr 1fr 1.35fr}}
 .foot-marca img{width:170px;margin-bottom:12px}
 .foot-marca p{color:#e2ece7;margin-bottom:14px;font-size:.9rem}
 .foot-marca p:where([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender], :is([data-ruta=tienda], [data-ruta=vender], [data-vista=tienda], [data-vista=vender]) *) { color: #cfe0ff; } /* tienda y vender: estilo original */
-.foot-col h4{color:#fff;margin-bottom:12px;font-size:.95rem}
-.foot-col a{display:block;color:var(--muted);text-decoration:none;font-size:.85rem;margin-bottom:8px;cursor:pointer}
+.foot-col :is(h2, h4){color:#fff;margin-bottom:12px;font-size:.95rem}
+/* relleno de 4 px arriba y abajo = zona de toque comoda; el margen negativo deja todo en el mismo lugar */
+.foot-col a{display:block;color:var(--muted);text-decoration:none;font-size:.85rem;padding:4px 0;margin:-4px 0 4px;cursor:pointer}
 .foot-col a:hover{color:var(--cyan)}
 .foot-col p{color:var(--muted);font-size:.85rem;margin-bottom:10px;display:flex;gap:10px;align-items:flex-start}
 .foot-col p i{color:var(--cyan);margin-top:3px;width:16px}
@@ -166,7 +170,7 @@ footer.foot2, #condiciones .tecnico-hero-fondo { padding-left: var(--margen); pa
     radial-gradient(900px 500px at 50% 0%, rgba(86,179,167,.35), transparent 70%), #111a22; }
 .aceptacion-terminos-bloque.t-form { max-width: none; margin: 0; padding: 18px clamp(18px, 4vw, 56px) 40px; text-align: center;
   background: linear-gradient(180deg, rgba(40,60,78,.55), rgba(19,28,36,.78)); border: 2px solid #67baaf; border-radius: 44px;
-  box-shadow: 0 0 0 1px rgba(103,186,175,.35), 0 0 36px rgba(79,176,163,.55), inset 0 0 44px rgba(79,176,163,.28); backdrop-filter: blur(4px); }
+  box-shadow: 0 0 0 1px rgba(103,186,175,.35), 0 0 36px rgba(79,176,163,.55), inset 0 0 44px rgba(79,176,163,.28); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); }
 .t-form .firma-img { display: block; width: min(420px, 70%); height: auto; margin: 0 auto 2px; }
 .aceptacion-terminos-bloque.t-form h3 { color: #fff; font-style: italic; font-weight: 700; font-size: clamp(1.05rem, 2vw, 1.55rem); text-align: center; margin: 0 0 28px; }
 .t-form h3 span { color: #a3d8b8; }
